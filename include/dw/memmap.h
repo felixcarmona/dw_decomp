@@ -91,7 +91,8 @@
  * It is above every sound bank staged at GENERAL_BUFFER (the largest: an ESALL chunk of 124 sectors,
  * to 0x8004E000; SB.VHB to 0x8004D000), the evolution model area (EVO_MMD_ADDR, to 0x80048800) and
  * DOOA_SHARD, and below the battle prefix (0x80052AE0). (A battle's EFE heap covers it: no card
- * operation runs in a battle.)
+ * operation runs in a battle.) The Cheats menu also keeps its lists' sort keys here while it is open
+ * (LAB_KEYS, mod_lab_menu.inc); prepareSaveFile clears the extension before it writes one.
  */
 /* NPC CD reads are sector-rounded; compact in field scratch, then copy to
  * the heap. Never retain a pointer here. Drained sound staging may reuse it. */
