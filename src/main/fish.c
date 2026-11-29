@@ -137,7 +137,6 @@ void checkFishingMap(uint32_t mapId)
 			FISH_init();
 		}
 
-		getFishingAvailability();
 	}
 
 	startGameTime();
