@@ -277,6 +277,7 @@ static int32_t MOD_OPTIONS_BACK; /* MOD (options): the title menu comes back fro
 #define MOD_OPT_SHORTCUTS_BIT 2
 #define MOD_OPT_FULL_FINISHER_BIT 4 /* the Cheats menu's full finisher gauge */
 static int32_t MOD_SAVE_NUMBER; /* MOD (options): the highest save number seen in a save header (modTitleOptions) */
+static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modCardOptions already read */
 #define MOD_OPT_ROW_CARDS 3
 #define MOD_OPT_ROW_STORY	4 /* MOD (story): EXTENDED STORY, under NEW CARDS */
 #define MOD_OPT_ROW_DIFF	5 /* MOD (difficulty): DIFFICULTY, under EXTENDED STORY */
@@ -4937,6 +4938,7 @@ static int32_t modHeaderSaveNumber(const uint8_t *header)
  * MOD (options): OPTIONS opened at the title before any change shows the options of the newest save on the cards
  * (the highest header save number), the ones a Continue of it applies. A card missing, unformatted or unreadable is
  * skipped without the card error screens.
+ * Each slot's saves are read once (MOD_CARDS_READ): at boot, and at OPTIONS only for a card put in since.
  */
 static void modCardOptions(void)
 {
@@ -4951,9 +4953,10 @@ static void modCardOptions(void)
 	int32_t c;
 	int32_t i;
 
-	if (MOD_OPT_TOUCHED) {
-		return;
+	if (MOD_OPT_TOUCHED || (CONNECTED_CARDS & ~MOD_CARDS_READ & 0x11) == 0) {
+		return; /* read at boot: OPTIONS opens at once, unless a card came in since */
 	}
+	MOD_CARDS_READ |= CONNECTED_CARDS;
 	bestNumber = -1;
 	bestLen = 0;
 	for (c = 0; c < 2; c++) {
