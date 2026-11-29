@@ -4092,7 +4092,9 @@ void recalculatePPandArena(void)
 
 	recalculateProsperity();
 	pp = readPStat(3);
-	if ((pp < 0) || (pp >= 0x17)) {
+	/* MOD (cup rules): the original's last cup was 22, so a higher id meant no cup; the new cups go up to NUM_CUPS - 1,
+	 * and their registration was cancelled at every save and every load */
+	if ((pp < 0) || (pp >= NUM_CUPS)) {
 		if (isTriggerSet(0x25) != 0) {
 			unsetTrigger(0x25);
 		}
