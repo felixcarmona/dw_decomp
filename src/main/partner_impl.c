@@ -664,7 +664,7 @@ void modInitializeStarterTechniques(int32_t type)
 	for (i = 0; base >= 0 && i < 16; i++) {
 		move = para->moves[i];
 		if ((uint32_t)(move - base) <= (uint32_t)window &&
-		    (best == 0xff || (MOVE_DATA[best].power > MOVE_DATA[move].power && MOVE_DATA[move].power != 0))) {
+		    (best == 0xff || (uint16_t)(MOVE_DATA[best].power - 1) > (uint16_t)(MOVE_DATA[move].power - 1))) { /* MOD (damaging gift) */
 			best = move;
 			slot = i;
 		}
