@@ -51,6 +51,12 @@ $(BUILD_DIR)/%_REL.BIN: $(ELF) $(CPPLDSCRIPT)
 	@mkdir -p $(dir $@)
 	$(OBJCOPY) -j $(@:$(BUILD_DIR)/%_REL.BIN=.%) -O binary $< $@
 
+# MOD (shop overlay): the game checks SHOP_REL.BIN's seal before it runs it (tools/overlay_seal.py)
+$(BUILD_DIR)/SHOP_REL.BIN: $(ELF) $(CPPLDSCRIPT) tools/overlay_seal.py
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -j .SHOP -O binary $< $@
+	$(PYTHON) tools/overlay_seal.py seal $@
+
 $(ELF): $(OBJ) $(CPPLDSCRIPT) $(UNDEFINED_SYMS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@

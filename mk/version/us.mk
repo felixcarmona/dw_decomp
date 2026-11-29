@@ -143,6 +143,8 @@ SHOP_C_SRC := \
 	src/shop/script_menu.c
 
 $(eval $(call unit,SHOP,shop))
+# MOD (shop overlay): its code is linked into .SHOP (config/us/overlay.ld), read where the original read SHOP_REL.BIN
+OVERLAY += SHOP
 
 BTL_C_SRC := \
 	src/btl/battle_effect.c \

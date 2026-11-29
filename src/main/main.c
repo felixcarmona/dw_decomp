@@ -101,6 +101,7 @@ uint16_t MAIN_func_800F19B0(int32_t param_1, int32_t param_2);
 
 void renderMainMenuBackground(void);
 void checkShopMap(int32_t mapId);
+void modShopOverlayEnsure(void); /* MOD (shop overlay), script_common.c */
 uint32_t playSound(int32_t vabId, int32_t val);
 void tickMainMenu(void);
 void renderMainMenu(void);
@@ -3861,6 +3862,7 @@ void newGameScene(void)
 
 	done = 0;
 	checkShopMap(0xda);
+	modShopOverlayEnsure(); /* MOD (shop overlay): the naming box and the questions run from the SHOP slot */
 	initializeNamingBuffer(0);
 	initializeTextbox();
 	fadeFromBlack(0x14);

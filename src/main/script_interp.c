@@ -1653,6 +1653,11 @@ void scriptInstruction64to7E(op)
 		case 0x0e:
 		case 0x12:
 		case 0x2f:
+			/* MOD (shop overlay): these routines run code from the SHOP slot (script_common.c) */
+			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
+			    byteArg1 == 0x0e || (byteArg1 == 0x08 && isTriggerSet(TRIGGER_3))) {
+				modShopOverlayEnsure();
+			}
 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
 			SCRIPT_STATE_2 = 0;
 			SCRIPT_TEXTBOX_MODE = 0;
@@ -1774,6 +1779,7 @@ void scriptInstruction64to7E(op)
 			writePStat(0xf4, SHOP_VARIABLE & 0xff);
 			break;
 		case 0x20:
+			modShopOverlayEnsure(); /* MOD (shop overlay) */
 			initializeNamingBuffer(readPStat(0xfe));
 			longjmp(SCRIPT_JMP_BUF, 2);
 		case 0x21:
