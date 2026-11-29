@@ -6,6 +6,8 @@
 #include <dw/math.h>
 #include <dw/world_object.h>
 
+extern int32_t MOD_RENDER_ALPHA; /* MOD (smooth motion): main.c */
+
 #define NUM_BUTTERFLIES		2
 
 typedef struct {
@@ -96,6 +98,7 @@ void renderButterfly(int32_t instanceId)
 	DVECTOR screen;
 	int32_t angle;
 	int32_t depth;
+	int32_t time;
 
 	butterfly = &BUTTERFLIES[instanceId];
 
@@ -105,11 +108,14 @@ void renderButterfly(int32_t instanceId)
 
 	translateConditionFXToEntity(butterfly->entity, &pos);
 
-	angle = lerp(0, 0x200, 0, 0x3c, butterfly->frame);
+	/* MOD (smooth motion): the circle (a turn in 60 ticks) and the bob (three) go on between ticks: the frame in
+	 * 1/4096 of a tick, a turn being 512 */
+	time = butterfly->frame * 4096 + MOD_RENDER_ALPHA - 4096;
+	angle = time / 480;
 	pos.vx += (_sin(angle) * 150) / 4096;
 	pos.vz += (_cos(angle) * 150) / 4096;
 
-	angle = lerp(0, 0x600, 0, 0x3c, butterfly->frame);
+	angle = time / 160;
 	pos.vy += ((_sin(angle) * 50) / 4096) - 100;
 
 	depth = worldPosToScreenPos(&pos, &screen);
