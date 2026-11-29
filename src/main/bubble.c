@@ -834,7 +834,7 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
 		int32_t screenLeft = x + ((left * k) >> 16) + DRAWING_OFFSET_X;
 		int32_t screenRight = x + ((right * k) >> 16) + DRAWING_OFFSET_X;
 		int32_t inset = 3;
-		int32_t clockRight = CLOCK_OFFSET_X + 160 + 50;
+		int32_t clockRight = modClockX() + 160 + 50;
 		/* The sliding clock occupies the upper-left corner, including its
 		 * digital plate. Its HUD origin is fixed at 160, independent of the
 		 * world camera offset. Keep the group beside those visible pixels. */
