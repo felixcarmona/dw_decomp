@@ -3713,13 +3713,11 @@ void initializeFramebuffer(void)
 void runLandingScreen(void)
 {
 	int32_t done;
-	int32_t timer;
 #if VERSION_IS(JP_TRIAL) || VERSION_IS(JP_BOMBOM)
 	int32_t i;
 #endif
 
 	done = 0;
-	timer = 0x258;
 #if VERSION_IS(JP_TRIAL) || VERSION_IS(JP_BOMBOM)
 	SECRET_CODE = -1;
 #endif
@@ -3731,7 +3729,9 @@ void runLandingScreen(void)
 	FADE_OUT_CURRENT = 0;
 	fadeFromBlack(0x28);
 
-	while (--timer > 0) {
+	/* MOD (title stays): the original went back to the intro movie after 600 frames; the title now
+	   waits for START */
+	for (;;) {
 		pollInputMenu();
 
 #if VERSION_IS(JP_TRIAL) || VERSION_IS(JP_BOMBOM)
