@@ -112,6 +112,25 @@ $(BUILD_DIR)/asm/main/psyq/libetc.vwait.s: $(ASM_DIR)/main/psyq/libetc.s
 	sed '/^glabel v_wait$$/,/^endlabel v_wait$$/s/C02B0500 \*\/  sll\( *\)\$$a1, \$$a1, 15$$/802C0500 *\/  sll\1$$a1, $$a1, 18/' $< > $@
 	test "$$(diff $< $@ | grep -c '^>')" = 1
 
+# MOD (heap): libgte without rcossin_tbl (16 KB). RotMatrix, RotMatrixYXZ and RotMatrixZYX read a
+# packed sin/cos word from that 4096-entry table; tools/gte_quarter.py turns each of the 18 reads into
+# a call to rcsQuarter, which builds the same word from rsin_tbl (the quarter wave rsin/rcos already
+# use), and drops the table from the data. Bit-exact for every angle; the build fails unless exactly
+# 18 reads and one table are replaced.
+$(BUILD_DIR)/asm/main/psyq/libgte.s.o: $(BUILD_DIR)/asm/main/psyq/libgte.quarter.s
+	$(assemble)
+
+$(BUILD_DIR)/asm/main/psyq/libgte.quarter.s: $(ASM_DIR)/main/psyq/libgte.s tools/gte_quarter.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) tools/gte_quarter.py text $< $@
+
+$(BUILD_DIR)/asm/main/data/psyq/libgte.data.s.o: $(BUILD_DIR)/asm/main/data/psyq/libgte.quarter.data.s
+	$(assemble)
+
+$(BUILD_DIR)/asm/main/data/psyq/libgte.quarter.data.s: $(ASM_DIR)/main/data/psyq/libgte.data.s tools/gte_quarter.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) tools/gte_quarter.py data $< $@
+
 MAIN_ASM_EXCLUDE := shop vs
 
 $(eval $(call unit,MAIN,main))
