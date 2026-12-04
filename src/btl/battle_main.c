@@ -855,6 +855,47 @@ void BTL_onlineRefSeed(uint32_t seed, uint32_t limit)
 	BTL_onlineHash(0);
 }
 
+/* a fight set up on the start state of another with the same screen, species and techniques (the referee's kit, so
+ * its models, sounds and effect scripts are the ones loaded): the TMatchStart in the in ring is taken as the game takes
+ * it, then what the set-up takes from the stats, and the fight starts again from its places. 1: set up, tick 0
+ * hashed; 0: not this screen or these species */
+void BTL_initializeCommands(void); /* battle_setup.c */
+int32_t BTL_onlineRefSetup(void)
+{
+	int32_t i;
+	FighterData *f;
+	Stats *s;
+	int16_t *dst;
+
+	BTL_onlineStart();
+	if (!BTL_OL.active) return 0;
+	/* what BTL_initializeCombat takes from the stats (its sprites, objects and resets are the kit's already) */
+	for (i = 0; i < 2; i++) {
+		s = &BTL_olFighter(i)->stats;
+		f = &COMBAT_DATA_PTR->fighter[i];
+		dst = (int16_t *)&INITIAL_COMBAT_STATS[i];
+		*dst++ = s->base.hp;
+		*dst++ = s->base.mp;
+		*dst++ = s->base.off;
+		*dst++ = s->base.def;
+		*dst++ = s->base.speed;
+		*dst = s->base.brain;
+		if (s->base.brain < BM(BUFFUSE_T1)) {
+			f->buffsRemaining = BMD(s->base.brain, BUFFUSE_DIV) + 1;
+		} else if (s->base.brain < BM(BUFFUSE_T2)) {
+			f->buffsRemaining = BM(BUFFUSE_N1);
+		} else {
+			f->buffsRemaining = BM(BUFFUSE_N2);
+		}
+		f->buffPrioTimer = BMD(CAPS_OLD_STAT(s->base.brain), PRIO_DIV) + BM(PRIO_BASE);
+		f->finisherGoal = BM(FIN_GOAL) - CAPS_OLD_STAT(s->base.speed) - (s->base.speed - CAPS_OLD_STAT(s->base.speed)) / 10;
+	}
+	BTL_initializeCommands();
+	COMBAT_DATA_PTR->player.startingHP = PARTNER_ENTITY.digimonEntity.stats.current.currentHP;
+	BTL_onlineBegin();
+	return 1;
+}
+
 int32_t BTL_onlineRefHooked(void) { return BTL_OL.hooked; }
 int BTL_onlineRefRand(void) { return BTL_olRand(); }
 int32_t BTL_onlineRefArea(Entity *entity, VECTOR *from, int32_t w, int32_t h) { return BTL_olArea(entity, from, w, h); }
