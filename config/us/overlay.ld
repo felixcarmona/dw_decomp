@@ -859,8 +859,9 @@ SECTIONS
 	 * the sleep save and the game-clear save), read by loadMenuOverlay where each opens. The functions are named
 	 * one by one: one this list does not name (a new one) stays in the executable (main.ld takes the rest of the
 	 * file), which is always safe. Its data and bss stay in the executable (they outlive the overlay) unless named below.
+	 * It has its own base, right above SAVE_EXT (memmap.h OVL_MENU_BASE).
 	 */
-	OVERLAY OVL_BTL_BASE : NOCROSSREFS
+	OVERLAY OVL_MENU_BASE : NOCROSSREFS
 	{
 		.MENU {
 			menu_START = .;
