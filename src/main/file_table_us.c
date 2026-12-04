@@ -1,4 +1,5 @@
 #include <dw/file_table.h>
+#include <dw/lang.h>
 #include <dw/mod_font.h>
 
 #include <dw/atan_lookup_table.h>
@@ -853,12 +854,20 @@ FileEntry FILE_OFFSET_TABLE[] = {
 	 * entry above, so the original names resolve as before; build-disc.py --relayout writes their sectors.
 	 */
 #include <file_table_new.h>
+	/*
+	 * MOD (language): the language file slot, the active language's copies (LANG_FILES of the Makefile: its files,
+	 * its maps with translated signs), LANG_SLOT_MAX rows, the largest language's count; a smaller language's end
+	 * with empty rows (a zero size, where findFileEntry stops). Built with the build language's rows; every other
+	 * language's LANGxx.BIN writes its own over them when it is set (tools/langpatch.py makes the slot one run,
+	 * the disc writer gives the rows their sectors), so only one language's copies are ever resident.
+	 */
+#define LANG_SLOT_ROWS
+#include <lang_slot.h>
 	{ 0x00000000, 0x00000000, 0x000000 }, /* { 0x00000000, 0x00000000, "NULL" } */
 };
 
-/* MOD (language): the first of the new files' entries (lang_files.h names the copies by their place among them) */
-#include <file_table_count.h>
-const int16_t FILE_TABLE_NEW_FIRST = sizeof(FILE_OFFSET_TABLE) / sizeof(FileEntry) - 1 - NUM_NEW_FILES;
+/* MOD (language): where the slot starts (lang_files.h names the copies by their row in it; the tools find it here) */
+const LangSlot LANG_SLOT = { &FILE_OFFSET_TABLE[sizeof(FILE_OFFSET_TABLE) / sizeof(FileEntry) - 1 - LANG_SLOT_MAX], LANG_SLOT_MAX };
 // clang-format on
 
 #include <dw/sin_lookup_table.h>
