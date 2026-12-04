@@ -272,6 +272,8 @@ void renderCardImage(void);
 void renderCardCount(void);
 void renderCardSprite(uint8_t, int16_t, int16_t, int32_t);
 int32_t hasMove(int32_t moveId);
+void learnMove(int32_t move);
+static void modEnsureDamagingMove(void); /* MOD (damaging gift) */
 int32_t drawPlayerInfoStrings(void);
 int32_t isTriggerSet(uint16_t trigger);
 void renderInsetBox(int16_t a, int16_t b, int16_t c, int16_t d, int32_t otz);
@@ -2571,6 +2573,9 @@ void tickDigimonMenu(void)
 					break;
 				}
 			}
+			if (i == 3) {
+				modEnsureDamagingMove(); /* MOD (damaging gift): a save made trapped here learns one */
+			}
 			if (((PARTNER_ENTITY.digimonEntity.stats.base.moves[0] !=
 			      0xff) ||
 			     (PARTNER_ENTITY.digimonEntity.stats.base.moves[1] !=
@@ -3711,6 +3716,33 @@ static void renderMoveIcon(int32_t x, int32_t y, int32_t special, int32_t tile, 
 		renderRectPolyFT4(x, y, 0xc, 0xc, own[special - 7][tile][0], own[special - 7][tile][1], 5, 0x3f56, otz, 0);
 	} else {
 		renderRectPolyFT4(x, y, 0xc, 0xc, tile * 0xc + (special * 0x18 + 0x24), 0x80, 5, cluts[special], otz, 0);
+	}
+}
+
+/* MOD (damaging gift): the Techset only closes with a technique that does damage equipped. A partner whose list
+ * gives it none it has learned (Whamon after Rain Dance, saves of earlier releases) would be shut in, so the first
+ * attempt to leave teaches the weakest damaging technique of its list; it then equips it by hand as usual. */
+static void modEnsureDamagingMove(void)
+{
+	DigimonPara *para = &DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type);
+	int32_t i;
+	int32_t move;
+	int32_t best = -1;
+
+	for (i = 0; i < 16; i++) {
+		move = para->moves[i];
+		if (!IS_GRID_MOVE(move) || MOVE_DATA[move].power == 0) {
+			continue;
+		}
+		if (hasMove(move)) {
+			return;
+		}
+		if (best < 0 || MOVE_DATA[best].power > MOVE_DATA[move].power) {
+			best = move;
+		}
+	}
+	if (best >= 0) {
+		learnMove(best);
 	}
 }
 
