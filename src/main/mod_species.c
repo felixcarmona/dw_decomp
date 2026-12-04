@@ -1581,6 +1581,8 @@ int32_t npcSpeciesType(int32_t type, int32_t reverse)
         {123, 466}, {124, 467}, {126, 468}
     };
     int32_t i;
+    /* MOD (Chaos Generals): with NEW DIGIMON off the three rematch bosses are the original Machinedramon */
+    if (!MOD_OPT_NEW_DIGIMON && type >= 478 && type <= 480) return 115;
     if (!reverse && GAME_STATE != 0) return type;
     for (i = 0; i < 7; i++) {
         if (twins[i][reverse != 0] == type) return twins[i][reverse == 0];
