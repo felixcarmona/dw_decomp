@@ -19,15 +19,17 @@ typedef struct {
 	VagAtr tones[][VAB_TONES_PER_PROGRAM];
 } VhbFile;
 
-uint8_t VHB_HEADER_SS[0x1000];
-uint8_t VHB_HEADER_SL[0x1000];
-uint8_t VHB_HEADER_FAALL[0x2000];
-uint8_t VHB_HEADER_VLALL[0x1000];
-uint8_t VHB_HEADER_VBALL_0[0x1000];
-uint8_t VHB_HEADER_VBALL_1[0x1000];
-uint8_t VHB_HEADER_VBALL_2[0x1000];
-uint8_t VHB_HEADER_VBALL_3[0x1000];
-uint8_t VHB_HEADER_ESALL_SB[0x1800];
+/* sized to the real VAB headers (0xA20 + 0x200 per program); tools/sound.py FILES vhmax holds the same numbers and
+ * refuses a bigger bank at build time, loadVab refuses it at run time */
+uint8_t VHB_HEADER_SS[0xE20];
+uint8_t VHB_HEADER_SL[0xE20];
+uint8_t VHB_HEADER_FAALL[0x1C20];
+uint8_t VHB_HEADER_VLALL[0xC20];
+uint8_t VHB_HEADER_VBALL_0[0xC20];
+uint8_t VHB_HEADER_VBALL_1[0xC20];
+uint8_t VHB_HEADER_VBALL_2[0xC20];
+uint8_t VHB_HEADER_VBALL_3[0xC20];
+uint8_t VHB_HEADER_ESALL_SB[0x1420];
 
 void *VHB_HEADER_ADDR[NUM_SOUND_BUFFERS] = {
 	VHB_HEADER_SS,
@@ -365,7 +367,7 @@ static unsigned long SPU_HOME[NUM_SOUND_BUFFERS] = {
 
 /* size of each VHB_HEADER_* buffer: a VAB header must fit (was unchecked) */
 static uint16_t VHB_HEADER_SIZE[NUM_SOUND_BUFFERS] = {
-	0x1000, 0x1000, 0x2000, 0x1000, 0x1000, 0x1000, 0x1000, 0x1000, 0x1800, 0,
+	0xE20, 0xE20, 0x1C20, 0xC20, 0xC20, 0xC20, 0xC20, 0xC20, 0x1420, 0,
 };
 
 char SEQ_TABLE[SS_SEQ_TABSIZ];
