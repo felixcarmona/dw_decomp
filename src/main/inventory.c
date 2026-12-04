@@ -248,7 +248,8 @@ void createItemOption(void)
 		} else {
 			y = UI_BOX_DATA[0].finalPos.y + 0x20 + (row - 6) * 0x12;
 		}
-		setRECT(&finalPos, x, y, 0x3a, 0x54);
+		/* MOD (item labels): 12 pixels wider than the original's 0x3a, for the translations' labels */
+		setRECT(&finalPos, x, y, 0x46, 0x54);
 		startX = x - 3;
 		startY = UI_BOX_DATA[0].finalPos.y + 7 + (INVENTORY_POINTER / 2 - INVENTORY_TYPE_OFFSET) * 0x12;
 		setRECT(&startPos, startX, startY, 0x8a, 0x12);
@@ -695,12 +696,14 @@ void renderItemOption(int16_t boxId)
 	x = box->finalPos.x + 9;
 	y = box->finalPos.y + 6 + ITEM_MENU_SELECTED * 0x12;
 
+	/* MOD (item labels): 48 pixels of each label shown (the original 36 cut "Pindah", "Ordina", "Mover" in the original
+	 * font); the cursor 12 wider with them. drawString has put the whole label at 0xc0, the names end at 0xc0. */
 	for (i = 0; i < 4; ++i) {
 		renderString(getItemOptionColor(i), x + 3,
-		             box->finalPos.y + 8 + i * 0x12, 0x24, 0xc,
+		             box->finalPos.y + 8 + i * 0x12, 0x30, 0xc,
 		             0xc0, i * 0xc, 6 - boxId, 1);
 	}
-	renderSelectionCursor(x, y, 0x28, 0x10, 6 - boxId);
+	renderSelectionCursor(x, y, 0x34, 0x10, 6 - boxId);
 }
 
 void tickSortOption(void)
