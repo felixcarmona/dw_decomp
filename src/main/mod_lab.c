@@ -266,9 +266,19 @@ int32_t modRosterTick(void)
 void loadMenuOverlay(void);
 void closeMenuOverlay(void);
 void tickFileReadQueue(int32_t unused);
+/* MOD (quick saves): Horizon Play's mailbox. Word 0 is a marker the player finds in RAM, word 1 a request (1: build the
+ * save image in SAVE_FILE, 2: load the image it put in SAVE_FILE; the game clears it), word 2 the answer (1 done, 2 not
+ * now, 3 failed), word 3 the address of SAVE_FILE. The field loop answers when the player is free (gameLoop). */
+extern uint8_t SAVE_FILE[];
+extern int8_t TAMER_STATE;
+extern int32_t IS_IN_MENU;
+uint32_t MOD_QS[4] = {0x53515A48, 0, 0, (uint32_t)&SAVE_FILE};
+
 void modLabMenu(uint32_t *input, uint32_t *previous)
 {
-    if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) return;
+    if (!input) { /* MOD (quick saves): not now, without the overlay's disc read */
+        if (IS_SCRIPT_PAUSED != 1 || TAMER_STATE != 0 || GAME_STATE != 0 || IS_IN_MENU != 0) { MOD_QS[2] = 2; MOD_QS[1] = 0; return; }
+    } else if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) return;
     while (isFileReadQueueBusy()) tickFileReadQueue(0);
     DrawSync(0);
     loadMenuOverlay();

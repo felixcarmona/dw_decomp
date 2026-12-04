@@ -553,12 +553,14 @@ static void modLabCardMenu(int32_t action)
     MOD_CHEATS_CARD_MODE = 0; MOD_LAB_ACTIVE = 0;
 }
 
+void modQuickSaveService(void);
 void modLabMenuLoaded(uint32_t *input, uint32_t *previous)
 {
     uint16_t choices[NUM_DIGIMON > NUM_SCREENS ? NUM_DIGIMON : NUM_SCREENS];
     uint32_t pressed;
     RECT pos;
     int32_t count, step, done = 0;
+    if (!input) { modQuickSaveService(); return; } /* MOD (quick saves) */
     if (!MOD_OPT_CHEATS || IS_SCRIPT_PAUSED != 1) return;
     MOD_LAB_ACTIVE = 1;
     labChoices = choices;

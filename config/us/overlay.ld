@@ -987,6 +987,7 @@ SECTIONS
 				.text.modRegisterLong
 				.text.modTitleNameTail .text.modTitleNames
 				.text.modTitleOptions
+				.text.modQuickSaveService
 				.text.modTitlePlayerName
 				.text.pickSaveCopy
 				.text.prepareSaveFile
