@@ -40,6 +40,7 @@ int32_t drawStringMode(char *str, int32_t x, int32_t y, int32_t mode);
 #define TEXT_FIT_CONDENSED	0x11
 #define TEXT_COLUMN		0x12
 int32_t textFitCode(char *str, int32_t maxW);
+int32_t measureString2(char *str); /* a text's width as drawString2 draws it */
 int32_t drawFittedRow(char *str, int32_t y, int32_t mode, const uint8_t *colors);
 /* MOD (item names): the item name field of the inventory, the fishing bait list, the shop's amount box, the keeper and
  * Mojyamon's trades: 96 pixels (the shop's lists: 93) */

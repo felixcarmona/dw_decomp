@@ -1713,7 +1713,7 @@ void calculateItemListStrings(ItemMenuBox *box, uint8_t row, int32_t isLast)
 	pad = len < 16 ? 8 - (len >> 1) : 0;
 	/* Chinese names use full-width glyphs; keep both fields under their headings. */
 	pad = MOD_LANG == MOD_LANG_ZH ||
-	      measureStringMode(name, FIT_VANILLA) + pad * 8 + measureStringMode(got, FIT_VANILLA) > 218 - 22;
+	      measureString2(name) + pad * 8 + measureString2(got) > 218 - 22; /* both drawn by drawString2 */
 	*out++ = pad ? textFitCode(name, 0x72 - 6 - 12) : 1;
 	*out++ = (item & 0x80) != 0 ? 1 : 3;
 	strcpy(out, name);

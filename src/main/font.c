@@ -2257,6 +2257,10 @@ int32_t textFitCode(char *str, int32_t maxW)
 	int32_t mode;
 
 	mode = fitStringMode(str, maxW);
+	/* code 1 has drawString2 draw the name, whose spaces are wider with the original font than the measure's */
+	if (mode == FIT_VANILLA && measureString2(str) > maxW) {
+		mode = measureStringModeCells(str, FIT_TIGHT) <= maxW ? FIT_TIGHT : FIT_CONDENSED;
+	}
 	return mode == FIT_VANILLA ? 1 : TEXT_FIT_TIGHT - FIT_TIGHT + mode;
 }
 
@@ -2267,6 +2271,31 @@ int32_t textFitCode(char *str, int32_t maxW)
 #define CELLS(name) name
 #define CELLS_FN
 #endif
+
+/*
+ * MOD (font): the width of a text that drawString2 draws as it is (a script row: the item lists, the shop's head rows).
+ * With the original font drawString2 advances a space 8 pixels (DRAW_STRING2_SPACE_WIDTH), where drawString, and so
+ * measureStringMode, takes the space glyph's 4: every space before the last ink adds the difference. A font placed to
+ * the pixel advances a space by its glyph in both. Not for the rows laid out in cells (FONT_CELLS).
+ */
+int32_t measureString2(char *str)
+{
+	char *s;
+	int32_t extra;
+	int32_t spaces;
+
+	extra = 0;
+	if (!FONT_PROPORTIONAL) {
+		for (s = str, spaces = 0; *s != '\0'; s += isAsciiEncoded(s) ? 1 : 2) {
+			if (*s == ' ' || ((uint8_t)s[0] == 0x81 && (uint8_t)s[1] == 0x40)) {
+				spaces += 8 - 4;
+			} else {
+				extra = spaces;
+			}
+		}
+	}
+	return measureStringMode(str, FIT_VANILLA) + extra;
+}
 
 #include "font_condensed.h"
 
@@ -2499,6 +2528,9 @@ CELLS_FN int32_t CELLS(textFitCode)(char *str, int32_t maxW)
 	int32_t mode;
 
 	mode = CELLS(fitStringMode)(str, maxW);
+	if (mode == FIT_VANILLA && measureString2(str) > maxW) {
+		mode = CELLS(measureStringMode)(str, FIT_TIGHT) <= maxW ? FIT_TIGHT : FIT_CONDENSED;
+	}
 	if (mode == FIT_VANILLA) {
 		return 1;
 	}
