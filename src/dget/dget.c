@@ -22,6 +22,7 @@
 #include <dw/ui.h>
 #include <dw/version.h>
 #include <dw/online.h> /* MOD (online battles) */
+void FlushCache(void);
 
 
 extern uint16_t ACTIVE_MAP_SCRIPT;
@@ -936,6 +937,58 @@ static void olOpenBox(int32_t kind)
 	registerTextbox(1, 8, kind ? kind : 3, 0, 0);
 }
 
+/* the partner as a fight's fighter record (TFighter, proto.go): species, stats at full HP and MP, techniques, their
+ * priorities and discipline; the place is the arena's and the team the server's */
+static void olPut16(volatile uint8_t *p, int32_t v)
+{
+	p[0] = v >> 8;
+	p[1] = v;
+}
+
+static void olFighter(volatile OnlineLobby *l)
+{
+	Stats *s = &PARTNER_ENTITY.digimonEntity.stats;
+	volatile uint8_t *f = l->fighter;
+	int32_t i;
+
+	for (i = 0; i < 40; i++) f[i] = 0;
+	olPut16(f, PARTNER_ENTITY.digimonEntity.entity.type);
+	olPut16(f + 14, s->base.off);
+	olPut16(f + 16, s->base.def);
+	olPut16(f + 18, s->base.speed);
+	olPut16(f + 20, s->base.brain);
+	olPut16(f + 22, s->base.hp);
+	olPut16(f + 24, s->base.mp);
+	olPut16(f + 26, s->base.hp);
+	olPut16(f + 28, s->base.mp);
+	for (i = 0; i < 4; i++) {
+		f[30 + i] = s->base.moves[i];
+		f[34 + i] = s->base.movesPrio[i];
+	}
+	f[38] = PARTNER_PARA.discipline;
+	l->fighter_set = 1;
+}
+
+/* online_dress.c (linked here) to OL_DRESS_ADDR, above 2 MB, where the battle overlay calls it: its J and JAL into
+ * itself move with it, everything else it calls is main's. Only with a host (8 MB): 2 MB mirrors that address. */
+extern uint32_t ol_dress_START[], ol_dress_END[];
+static void olDressInstall(void)
+{
+	volatile uint32_t *to = (volatile uint32_t *)OL_DRESS_ADDR;
+	uint32_t base = (uint32_t)ol_dress_START, end = (uint32_t)ol_dress_END, delta = OL_DRESS_ADDR + 16 - base, w, t, i;
+
+	to[0] = 0;
+	for (i = 0; base + i * 4 < end; i++) {
+		w = ol_dress_START[i];
+		t = ((base + i * 4 + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2);
+		if ((w >> 27) == 1 && t >= base && t < end) w = (w & 0xFC000000) | (((t + delta) >> 2) & 0x03FFFFFF);
+		to[4 + i] = w;
+	}
+	to[1] = (uint32_t)olDress + delta;
+	to[0] = OL_DRESS_MAGIC;
+	FlushCache();
+}
+
 static void olSend(int32_t cmd)
 {
 	volatile OnlineLobby *l = ONLINE_LOBBY;
@@ -950,6 +1003,7 @@ static void olSend(int32_t cmd)
 	l->g_errors = l->errors;
 	l->g_timer = 0;
 	l->partner = PARTNER_ENTITY.digimonEntity.entity.type;
+	olFighter(l);
 	l->cmd = cmd;
 	l->cmd_seq = l->cmd_seq + 1;
 }
@@ -973,6 +1027,7 @@ static void onlineLobbyTick(void)
 	}
 	switch (SCRIPT_STATE_2) {
 	case 0:
+		olDressInstall();
 		if (op == OL_OP_SEEN) {
 			l->pad2[0] = l->results;
 			olFinish(olState());

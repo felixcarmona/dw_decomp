@@ -91,6 +91,13 @@ int32_t BTL_setupLoadedEFEFile(EfeLoad *load);
 void BTL_stopEFESounds(void);
 void BTL_renderPoisonEffect(void);
 void BTL_handleEFEFileLoaded(EfeLoad *load);
+#ifdef __wasm__
+static int32_t BTL_efeLoadedWasm(EfeLoad *load)
+{
+	BTL_handleEFEFileLoaded(load);
+	return 0;
+}
+#endif
 char *BTL_getEFEHeapPointer(void);
 void BTL_markEFEFinished(void);
 void BTL_getViewportDistance2(void);
@@ -2739,7 +2746,12 @@ void BTL_loadNextEFEFile(EfeLoad *arg)
 	 * the request whatever the stack holds (the read uses loc and size) */
 	path[0] = '\0';
 #endif
+#ifdef __wasm__
+	/* the queue calls its callbacks as int32_t (void *) and wasm checks the type of every indirect call */
+	addFileReadRequest(path, (uint8_t *)m->mmdPtr, NULL, (void *)BTL_efeLoadedWasm, arg, &loc, 0x5000);
+#else
 	addFileReadRequest(path, (uint8_t *)m->mmdPtr, NULL, (void *)BTL_handleEFEFileLoaded, arg, &loc, 0x5000);
+#endif
 }
 
 void BTL_unloadEFESlot(int32_t idx)
