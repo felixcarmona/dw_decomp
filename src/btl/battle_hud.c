@@ -27,6 +27,7 @@
 #include <dw/version.h>
 #include <dw/world_object.h>
 #include <dw/species.h>
+#include <dw/tech_row_icons.h>
 #include <text/btl/battle_hud.h>
 
 extern GsRVIEW2 GS_VIEWPOINT;
@@ -257,7 +258,8 @@ uint8_t BTL_COMMAND_ICON_UVS[8][2] = {
 	{ 0x00, 0x00 },
 };
 
-uint8_t BTL_SPECIAL_ICON_UVS[8][2] = {
+/* MOD (new technique rows): one icon per element; the original's eighth row was { 0, 0 }, a cell outside BTLCOMND */
+uint8_t BTL_SPECIAL_ICON_UVS[NUM_ELEMENTS][2] = {
 	{ 0x00, 0xd0 },
 	{ 0x20, 0xd0 },
 	{ 0x40, 0xd0 },
@@ -265,7 +267,7 @@ uint8_t BTL_SPECIAL_ICON_UVS[8][2] = {
 	{ 0x80, 0xd0 },
 	{ 0xa0, 0xd0 },
 	{ 0xc0, 0xd0 },
-	{ 0x00, 0x00 },
+	TECH_ROW_BATTLE_ICON_UVS,
 };
 // clang-format on
 
