@@ -523,7 +523,12 @@ char **NAMING_CHAR_PAGES[6] = {
 #define NAMING_PAGES 3
 
 /* MOD (language): the page keys' labels, the same in both languages */
-static char *NAMING_PAGE_LABELS[NAMING_PAGES] = { "ABC", "\xF0\x4C\xF0\x56\xF0\x57", "!?\xF0\x65" };
+/* arrays, not string literals: a literal lands in .rodata.*.str1.4, which the linker script does not count, so the next
+ * file's data (font.c) overwrote the last five bytes of these labels */
+static char NAMING_PAGE_LABEL_0[] = "ABC";
+static char NAMING_PAGE_LABEL_1[] = "\xF0\x4C\xF0\x56\xF0\x57";
+static char NAMING_PAGE_LABEL_2[] = "!?\xF0\x65";
+static char *NAMING_PAGE_LABELS[NAMING_PAGES] = { NAMING_PAGE_LABEL_0, NAMING_PAGE_LABEL_1, NAMING_PAGE_LABEL_2 };
 
 /* MOD (language): the labels' crops (x, y, width; each starts where the one before ended in the label row): the title,
  * the three page keys, Back and OK. The other languages' words do not fit 12-pixel cells, so their row is laid out in
