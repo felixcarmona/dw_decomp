@@ -1301,6 +1301,27 @@ uint8_t routine;
 		modPartnerLineQuery(1);
 		SOME_SCRIPT_SYNC_BIT = 0;
 		break;
+	case 16:
+		/* MOD (age to the evolution check): the partner alone lives the hours to its level's next check (the hours
+		   MOD_EVO_TIMING gives, as tickConditions tests them): they come off its lifetime and add to its age; the world
+		   clock, the care timers and the stats stay as they are, and the field's evolution tick runs the check once the
+		   script ends. p254: 1 done, 0 no check ahead (an Ultimate or a Mega, the hours already reached, an evolution
+		   held), 2 the hours would use up its life. */
+		i = DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level;
+		writePStat(PSTAT_254, 0);
+		if (i >= LEVEL_FRESH && i <= LEVEL_CHAMPION && MOD_EVO_TIMING[i] > PARTNER_PARA.evoTimer &&
+		    !(MOD_EVO_CANCEL & MOD_EVO_CANCEL_HELD)) {
+			i = MOD_EVO_TIMING[i] - PARTNER_PARA.evoTimer;
+			writePStat(PSTAT_254, 2);
+			if (PARTNER_PARA.remainingLifetime > i) {
+				PARTNER_PARA.evoTimer += i;
+				PARTNER_PARA.remainingLifetime -= i;
+				PARTNER_PARA.age += i / 24;
+				writePStat(PSTAT_254, 1);
+			}
+		}
+		SOME_SCRIPT_SYNC_BIT = 0;
+		break;
 	default:
 		break;
 	}
