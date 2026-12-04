@@ -140,6 +140,95 @@ SECTIONS
             . = ALIGN(., 4);
 
 		}
+
+		/*
+		 * MOD (shop overlay, docs/reference/memory.md "The shop overlay"): the code of the script menus (shops,
+		 * naming, card packs, item keeper, jukebox, Birdramon transport, the new game's questions), read as the
+		 * original game read SHOP_REL.BIN: on the shop screens (checkShopMap) and by routine 0x23. The amount box
+		 * stays resident (openShop asks with it). modShopOverlayEnsure (script_common.c) checks the seal before
+		 * every routine that runs this code and reads the file again when something else wrote the slot.
+		 */
+		.SHOP {
+			shop_START = .;
+			BUILD_DIR/src/shop/script_menu.c.o(
+				.text.renderPackResults
+				.text.tickPackResults
+				.text.renderCardMenu
+				.text.renderJukeboxMenu
+				.text.renderBirdraTransportMenu
+				.text.renderMojyaTradeMenu
+				.text.namingLabelCells
+				.text.tickBirdraTransportMenu
+				.text.tickJukeboxMenu
+				.text.initializeNamingBuffer
+				.text.hasAnyCardToBuy
+				.text.shopFillSellCardList
+				.text.fillRecycleShopItemList
+				.text.openRecycleShop
+				.text.rollCard
+				.text.createCardMenu
+				.text.openBuyCardMenu
+				.text.openSellCardMenu
+				.text.shopFillMeritItemList
+				.text.openMeritShop
+				.text.itemKeeperFillItemList
+				.text.jukeboxFillTitleList
+				.text.createJukeboxMenu
+				.text.openJukebox
+				.text.birdraFillTargetList
+				.text.createBirdraTransportMenu
+				.text.tickBirdraTransport
+				.text.mojyaTradeFillItemList
+				.text.setMojyaItemTradedTrigger
+				.text.updateKeeperTextbox
+				.text.createItemKeepWindow
+				.text.tickItemKeeper
+				.text.keeperScrollLeftToItem
+				.text.keeperScrollRightToItem
+				.text.keeperMoveOne
+				.text.keeperMoveTen
+				.text.keeperMoveStack
+				.text.tickItemKeeperWindow
+				.text.renderKeeperBox
+				.text.renderKeeperBoxLeft
+				.text.renderKeeperBoxRight
+				.text.updateMojyaTradeStrings
+				.text.createMojyaTradeMenu
+				.text.openMojyamonShop
+				.text.tickMojyaTradeMenu
+				.text.setupNewGameDialogueBox
+				.text.showNewGameDialogue
+				.text.showNewGameSelection
+				.text.fillNamingMenuStrings
+				.text.setupNameSelectorBox
+				.text.updateNamingPreview
+				.text.setupNameDisplayBox
+				.text.newGameStateMachine
+				.text.namingDeleteLast
+				.text.terminateNamingBuffer
+				.text.namingSelectionLeft
+				.text.namingSelectionRight
+				.text.namingSelectionUp
+				.text.namingSelectionDown
+				.text.tickNamingBox
+				.text.renderSelectionBox
+				.text.renderNamingBox
+				.text.renderNamingUnderscore
+				.text.renderNameDisplayBox
+				.text.rollCardPack
+				.text.createMeritCardTradeDialogue
+				.text.tickCardMenu
+			);
+			. = ALIGN(., 4);
+			BUILD_DIR/src/shop/script_menu.c.o(.rodata.openRecycleShop .rodata.openMeritShop
+				.rodata.tickBirdraTransport .rodata.tickItemKeeper .rodata.openMojyamonShop
+				.rodata.newGameStateMachine);
+			. = ALIGN(., 4);
+			/* the seal: the rotating sum of every word above (tools/overlay_seal.py, mk/platform/psx.mk) */
+			shop_SEAL = .;
+			LONG(0);
+			shop_END = .;
+		}
 	}
 
 	OVERLAY OVL_FISH_BASE : NOCROSSREFS
