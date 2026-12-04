@@ -781,7 +781,6 @@ void partnerTickEvolving(void)
 		if (value == -1) {
 			startGameTime();
 			EVOLUTION_TARGET = -1;
-			MOD_EVO_CANCEL &= ~MOD_EVO_CANCEL_ALLOWED; /* MOD (evolution cancel) */
 			loadMapSounds(getMapSoundId(CURRENT_SCREEN));
 			checkShopMap(CURRENT_SCREEN);
 			checkArenaMap(CURRENT_SCREEN);
