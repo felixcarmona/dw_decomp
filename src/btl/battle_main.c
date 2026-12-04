@@ -3025,7 +3025,13 @@ void BTL_battleTickFrame(void)
 {
 	/* MOD (fps): rendered by the shared tick / present helper (main.c);
 	 * the tick started with the AI in BTL_battleMain */
-	BTL_modSpeedBeforeTick(); /* MOD (battle speed) */
+	/* MOD (battle speed): an online fight is held at x1, as with the item menu open (x2 renders ticks in pairs and
+	 * counts a finisher press twice: the fight would differ from the other client's); the server sets its pace */
+	if (BTL_OL.active) {
+		modSpeedBeforeTick(1);
+	} else {
+		BTL_modSpeedBeforeTick();
+	}
 	modTickStart(MOD_PRESENT_BATTLE);
 	/* MOD (online battles): the tamer's pad word of this tick, without TRIANGLE (the item menu reads the real pad) and START */
 	POLLED_INPUT = BTL_OL.active ? BTL_OL.pad[BTL_OL.me] & ~0x810 : PadRead(1);
