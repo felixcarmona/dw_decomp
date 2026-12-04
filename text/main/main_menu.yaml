@@ -434,6 +434,9 @@ MOD_OPTIONS:
     MOD_OPT_STR_CATALAN:
       ja: "CATALÀ"
       en_us: "CATALÀ"
+    MOD_OPT_STR_INDONESIAN:
+      ja: "INDONESIA"
+      en_us: "INDONESIA"
     MOD_OPT_STR_JAPANESE:
       ja: "NIHONGO"
       en_us: "NIHONGO"
