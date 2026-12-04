@@ -14,6 +14,7 @@
 #include <dw/ui.h>
 #include <dw/utils.h>
 #include <dw/version.h>
+#include <dw/mod_wide.h>
 
 int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
 
@@ -204,7 +205,7 @@ DVECTOR *out;
 	gte_ldv0(&v);
 	gte_rtps();
 	gte_stsxy((long *)out);
-	out->vx -= 0xA0 - DRAWING_OFFSET_X;
+	out->vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
 	out->vy -= 0x78 - DRAWING_OFFSET_Y;
 }
 

@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <dw/species.h>
 #include <inline_n.h>
 
@@ -495,7 +496,7 @@ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
 		    instances->flag != 1) {
 			obj = &LOCAL_MAP_OBJECTS[instances->animSprites[startFrame]];
 			if (((screenX - 40 < instances->x + obj->width) &&
-			     (instances->x < screenX + 360) &&
+			     (instances->x < screenX + MOD_SCREEN_W + 40) &&
 			     (screenY - 60 < instances->y + obj->height) &&
 			     (instances->y < screenY + 300)) ||
 			    (instances->flag & 0x80) ||
@@ -703,6 +704,12 @@ void renderMist(void)
 			prim->y3 = MIST_Y_OFFSETS[(i - 4) / 2] + MOD_MIST_SHIFT[1] + 0xf0;
 			setRGB0(prim, 0x50, 0x50, 0x50);
 		}
+		if (MOD_WIDE_W) { /* MOD (wide view): the two sheets stretched over the wider picture */
+			prim->x0 = prim->x0 * MOD_SCREEN_W / 320;
+			prim->x1 = prim->x1 * MOD_SCREEN_W / 320;
+			prim->x2 = prim->x2 * MOD_SCREEN_W / 320;
+			prim->x3 = prim->x3 * MOD_SCREEN_W / 320;
+		}
 		setUVDataPolyFT4(prim, 0, 0, 0xff, 0xc8);
 		AddPrim(&ACTIVE_ORDERING_TABLE->org[20], prim);
 		prim++;
@@ -757,7 +764,7 @@ int8_t tickSnowflake(LocalMapObjectInstance *inst)
 void buildSnowflakePrim(POLY_FT4 *prim, LocalMapObjectInstance *inst,
                         LocalMapObject *obj)
 {
-	setPosDataPolyFT4(prim, inst->x - 0xa0,
+	setPosDataPolyFT4(prim, inst->x * MOD_SCREEN_W / 320 - MOD_SCREEN_HALF, /* MOD (wide view): spread over the picture */
 	                  inst->y - 0x78, obj->width, obj->height);
 	setRGB0(prim, 0x80, 0x80, 0x80);
 	setUVDataPolyFT4(prim, obj->texX % 256, obj->texY % 256,

@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <stdlib.h>
 
 #include <libgpu.h>
@@ -829,7 +830,7 @@ void EVL_updateEvoCamera(Entity *entity, int32_t unused, int32_t frame)
 			GS_VIEWPOINT.vry = lerp(EVL_D_800688E8.vry, viewRef.vy, start, mid, frame);
 			GS_VIEWPOINT.vrz = lerp(EVL_D_800688E8.vrz, viewRef.vz, start, mid, frame);
 			GS_VIEWPOINT.rz = 0;
-			DRAWING_OFFSET_X = lerp(MAIN_D_801351E4, 0xa0, start, mid, frame);
+			DRAWING_OFFSET_X = lerp(MAIN_D_801351E4, MOD_SCREEN_HALF, start, mid, frame);
 			DRAWING_OFFSET_Y = lerp(MAIN_D_801351E8, 0x78, start, mid, frame);
 		} else if (frame <= end) {
 			GS_VIEWPOINT.vpx = lerp(EVL_D_800688E8.vpx, viewPos.vx, mid, end, frame);

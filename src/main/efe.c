@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -878,7 +879,7 @@ void EFECreateFlash(void)
 				offsetY = DRAWING_OFFSET_Y;
 			}
 #endif
-			data->offsetX = 160 - offsetX;
+			data->offsetX = MOD_SCREEN_HALF - offsetX;
 			data->offsetY = 120 - offsetY;
 		}
 		break;
@@ -1154,7 +1155,7 @@ void renderParticleFlash(ParticleFlashData *params)
 		}
 		for (i = 0; i <= cols; i++) {
 			px = params->screenPos.vx - sx + cellW * i;
-			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px)) {
+			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px)) {
 				continue;
 			}
 			SetPolyFT4(prim);
@@ -1194,7 +1195,7 @@ void renderParticleFlash(ParticleFlashData *params)
 		}
 		for (i = 0; i <= cols; i++) {
 			px = params->screenPos.vx + sx - cellW * i;
-			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px - cellW)) {
+			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px - cellW)) {
 				continue;
 			}
 			SetPolyFT4(prim);
@@ -1234,7 +1235,7 @@ void renderParticleFlash(ParticleFlashData *params)
 		}
 		for (i = 0; i <= cols; i++) {
 			px = params->screenPos.vx - sx + cellW * i;
-			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px)) {
+			if ((px + cellW < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px)) {
 				continue;
 			}
 			SetPolyFT4(prim);
@@ -1274,7 +1275,7 @@ void renderParticleFlash(ParticleFlashData *params)
 		}
 		for (i = 0; i <= cols; i++) {
 			px = params->screenPos.vx + sx - cellW * i;
-			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + 0x140 < px - cellW)) {
+			if ((px < -DRAWING_OFFSET_X) || (-DRAWING_OFFSET_X + MOD_SCREEN_W < px - cellW)) {
 				continue;
 			}
 			SetPolyFT4(prim);

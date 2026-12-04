@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -2244,8 +2245,8 @@ static void renderMenuVitals(void)
 		mpv = 0;
 	if (mpv > maxMp)
 		mpv = maxMp;
-	renderVitalsBattleBar(0x24, -0x64, 0, hp, maxHp);
-	renderVitalsBattleBar(0x24, -0x58, 1, mpv, maxMp);
+	renderVitalsBattleBar(0x24 + MOD_EDGE, -0x64, 0, hp, maxHp);
+	renderVitalsBattleBar(0x24 + MOD_EDGE, -0x58, 1, mpv, maxMp);
 }
 
 void renderGameMenu(void)
@@ -6203,8 +6204,8 @@ static __attribute__((noinline)) void chartCardRender(int32_t target)
 	renderBorderBox(18, 26, 283, 189, 0xffebaa, 0xffebaa, 44, 62, 74, 2);
 	/* All chart/menu/tabs use OT >=4. OT3 is after the field and before OT2.
 	 * PSX average-black plus a small subtraction approximates 40% brightness. */
-	renderBox(-160, -120, 320, 240, 12, 12, 12, 3, 3);
-	renderBox(-160, -120, 320, 240, 0, 0, 0, 1, 3);
+	renderBox(-MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240, 12, 12, 12, 3, 3);
+	renderBox(-MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240, 0, 0, 0, 1, 3);
 }
 
 /* the detail closed: the overview's rows of the text area are drawn again */

@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <libgpu.h>
 #include <libgs.h>
 #include <libgte.h>
@@ -482,7 +483,7 @@ void EAB_renderFlash(VECTOR *color)
 	SetSemiTrans(prim, 1);
 	prim->tpage = getTPage(1, 2, 832, 256);
 	prim->clut = getClut(0, 487);
-	setXYWH(prim, -0xa0, -0x78, 320, 240);
+	setXYWH(prim, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
 	setUVWH(prim, 0, 0x80, 3, 3);
 	setRGB0(prim, color->vx, color->vy, color->vz);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + depth, prim);
@@ -551,7 +552,7 @@ void EAB_renderBackdrop(VECTOR *color)
 	SetSemiTrans(prim, 1);
 	prim->tpage = getTPage(1, 2, 832, 256);
 	prim->clut = getClut(0, 487);
-	setXY4(prim, -DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, 0x140 - DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, -DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y, 0x140 - DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y);
+	setXY4(prim, -DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, MOD_SCREEN_W - DRAWING_OFFSET_X, -DRAWING_OFFSET_Y, -DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y, MOD_SCREEN_W - DRAWING_OFFSET_X, 0xf0 - DRAWING_OFFSET_Y);
 	setUVWH(prim, 0, 0x80, 3, 3);
 	setRGB0(prim, color->vx, color->vy, color->vz);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + depth, prim);

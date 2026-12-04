@@ -19,6 +19,7 @@
 #include <dw/vs.h>
 #include <dw/chinese_vs.h>
 #include <dw/mod_options.h>
+#include <dw/mod_wide.h>
 #include <dw/world_object.h>
 #include <text/vs/vs_scene.h>
 
@@ -72,6 +73,19 @@ void VS_loadArenaTIMToVRAM(char *path, int32_t count);
 void VS_loadArenaAssets(void);
 void VS_unloadArenaAssets(void);
 void VS_addArenaRenderers(void);
+/* The divided floor is clipped to the library's screen width: on a wide picture it is told a wider one, or the
+ * floor loses its pieces at the sides. */
+static void VS_sortArenaFloor(void)
+{
+	int width = HWD0;
+
+	if (MOD_EDGE != 0) {
+		HWD0 = MOD_SCREEN_W + 4 * MOD_EDGE;
+	}
+	GsSortObject4(&VS_ARENA_OBJECTS[0], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+	HWD0 = width;
+}
+
 void VS_renderArenaViewLeft(void);
 void VS_renderArenaViewRight(void);
 void VS_renderArenaViewFull(void);
@@ -1717,7 +1731,7 @@ void VS_renderArenaViewLeft(void)
 		GsSetLsMatrix(&m);
 		switch (i) {
 		case 0:
-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+			VS_sortArenaFloor();
 			break;
 		case 2:
 			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716D4[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
@@ -1748,7 +1762,7 @@ void VS_renderArenaViewRight(void)
 		GsSetLsMatrix(&m);
 		switch (i) {
 		case 0:
-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+			VS_sortArenaFloor();
 			break;
 		case 1:
 		case 2:
@@ -1775,7 +1789,7 @@ void VS_renderArenaViewFull(void)
 		GsSetLsMatrix(&m);
 		switch (i) {
 		case 0:
-			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716FC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+			VS_sortArenaFloor();
 			break;
 		case 1:
 			GsSortObject4(&VS_ARENA_OBJECTS[i], &VS_D_800716D4[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));

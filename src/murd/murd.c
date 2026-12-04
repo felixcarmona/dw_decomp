@@ -23,6 +23,7 @@
 #include <dw/ui.h>
 #include <dw/utils.h>
 #include <dw/vecmath.h>
+#include <dw/mod_wide.h>
 
 #define MURD_ORDERING_TABLE_0	((GsOT_TAG *)OVL_OT_0_ADDR)
 
@@ -426,7 +427,7 @@ void MURD_createLivesBox(Entity *entity)
 	copyVector(&pos, &entity->posData->location);
 	worldPosToScreenPos(&pos, (DVECTOR *)&start);
 
-	start.x -= 0xa8 - DRAWING_OFFSET_X;
+	start.x -= MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X;
 	start.y -= 0x7e - DRAWING_OFFSET_Y;
 	createAnimatedUIBox(id, 0, 2, &MURD_LIVES_BOX_FINAL_POS, &start, (TickFunction)MURD_tickLivesBox, (RenderFunction)MURD_renderLivesBox);
 }
@@ -447,7 +448,7 @@ void MURD_animateLivesBoxOut(void)
 	copyVector(&pos, &partner->digimonEntity.entity.posData->location);
 	worldPosToScreenPos(&pos, (DVECTOR *)&target);
 
-	target.x -= 0xa8 - DRAWING_OFFSET_X;
+	target.x -= MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X;
 	target.y -= 0x7e - DRAWING_OFFSET_Y;
 	removeAnimatedUIBox(id, &target);
 }
@@ -608,8 +609,8 @@ int32_t MURD_renderIris(Entity *entity, int32_t start, int32_t end, int32_t t)
 	top = screen.vy - right;
 	bottom = screen.vy + right;
 	right = right + ((DVECTOR *)&screen)->vx;
-	sl = left - (0xa0 - DRAWING_OFFSET_X);
-	sr = right - (0xa0 - DRAWING_OFFSET_X);
+	sl = left - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+	sr = right - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	st = top - (0x78 - DRAWING_OFFSET_Y);
 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
 	thickness = lerp(4, 1, 0x1860, 0, radius);

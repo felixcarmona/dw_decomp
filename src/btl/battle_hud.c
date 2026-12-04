@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <string.h>
 
 #include <inline_n.h>
@@ -287,7 +288,7 @@ void BTL_drawHoveredCommandName(void)
 		drawString(BTL_COMMAND_NAMES[cmd - 1], 0, 0xd8);
 	}
 
-	renderString(0, -0x8c, -0x42, 0x90, 0xc, 0, 0xd8, 7, 1);
+	renderString(0, -0x8c - MOD_EDGE, -0x42, 0x90, 0xc, 0, 0xd8, 7, 1);
 }
 
 void BTL_initializeFinisherChargeup(void)
@@ -311,14 +312,14 @@ void BTL_initializeFinisherChargeup(void)
 	gte_ldv0(&v);
 	gte_rtps();
 	gte_stsxy((int32_t *)BTL_FINISHER_CHARGEUP_POS);
-	BTL_FINISHER_CHARGEUP_POS[0] = (int16_t)BTL_FINISHER_CHARGEUP_POS[0] - (0xb7 - DRAWING_OFFSET_X);
+	BTL_FINISHER_CHARGEUP_POS[0] = (int16_t)BTL_FINISHER_CHARGEUP_POS[0] - (MOD_SCREEN_HALF + 0x17 - DRAWING_OFFSET_X);
 	BTL_FINISHER_CHARGEUP_POS[1] = (int16_t)BTL_FINISHER_CHARGEUP_POS[1] - (0x8c - DRAWING_OFFSET_Y);
-	if (BTL_FINISHER_CHARGEUP_POS[0] >= 0x65) {
-		BTL_FINISHER_CHARGEUP_POS[0] = 0x64;
+	if (BTL_FINISHER_CHARGEUP_POS[0] >= 0x65 + MOD_EDGE) {
+		BTL_FINISHER_CHARGEUP_POS[0] = 0x64 + MOD_EDGE;
 	}
 
-	if (BTL_FINISHER_CHARGEUP_POS[0] < -0x64) {
-		BTL_FINISHER_CHARGEUP_POS[0] = -0x64;
+	if (BTL_FINISHER_CHARGEUP_POS[0] < -0x64 - MOD_EDGE) {
+		BTL_FINISHER_CHARGEUP_POS[0] = -0x64 - MOD_EDGE;
 	}
 
 	if (BTL_FINISHER_CHARGEUP_POS[1] >= 0x65) {
@@ -433,11 +434,11 @@ void BTL_addDeathCountdown(Entity *entity)
 	BTL_DEATH_COUNTDOWN.data.timer = 0;
 	BTL_DEATH_COUNTDOWN.data.step = 0;
 	getEntityScreenPos(entity, 1, &pos);
-	if (pos.vx >= 0x8d) {
-		pos.vx = 0x8c;
+	if (pos.vx >= 0x8d + MOD_EDGE) {
+		pos.vx = 0x8c + MOD_EDGE;
 	}
-	if (pos.vx < -0x8c) {
-		pos.vx = -0x8c;
+	if (pos.vx < -0x8c - MOD_EDGE) {
+		pos.vx = -0x8c - MOD_EDGE;
 	}
 	if (pos.vy >= 0x65) {
 		pos.vy = 0x64;
@@ -1381,7 +1382,7 @@ void BTL_renderFinisherReadyIcon(void)
 	}
 
 	setUVWH(prim, 0x80, 0x88, BTL_FINISHER_LABEL[1], 9);
-	setXYWH(prim, BTL_FINISHER_LABEL[0], -0x4b, BTL_FINISHER_LABEL[1], 9);
+	setXYWH(prim, BTL_FINISHER_LABEL[0] + MOD_EDGE, -0x4b, BTL_FINISHER_LABEL[1], 9);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xa, prim++);
 	GsSetWorkBase((PACKET *)prim);
 
@@ -1393,7 +1394,7 @@ void BTL_renderFinisherReadyIcon(void)
 	}
 
 	setWH(&box, BTL_FINISHER_LABEL[3], 0xb);
-	box.x = BTL_FINISHER_LABEL[2];
+	box.x = BTL_FINISHER_LABEL[2] + MOD_EDGE;
 	box.y = -0x4c;
 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 0xa);
 }
@@ -1413,7 +1414,7 @@ void BTL_renderFinisherGaugeSegment(int16_t i, int16_t idx)
 	}
 
 	setUVWH(prim, BTL_FINISHER_SEGMENT_U[i], 0x9d, BTL_FINISHER_SEGMENT_W[i], 15);
-	setXYWH(prim, BTL_FINISHER_SEGMENT_X[i] + 0x37, -0x4f, BTL_FINISHER_SEGMENT_W[i], 15);
+	setXYWH(prim, BTL_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE, -0x4f, BTL_FINISHER_SEGMENT_W[i], 15);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 0xa, prim++);
 	GsSetWorkBase((PACKET *)prim);
 }
@@ -1502,12 +1503,12 @@ void BTL_renderPartnerStatusBars(int16_t idx)
 	for (bar = 0; bar < 2; bar++) {
 		p = &BTL_STATUS_BAR_SPRITES[(bar * 3) + 2];
 		if (bar == 0) {
-			x0 = BTL_STATUS_BAR_X[BTL_HP_BAR_STEP];
+			x0 = BTL_STATUS_BAR_X[BTL_HP_BAR_STEP] + MOD_EDGE;
 			y0 = -0x64;
 			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentHP;
 			fill = *hpPtr * 50 / maxHp;
 		} else {
-			x0 = BTL_STATUS_BAR_X[BTL_MP_BAR_STEP];
+			x0 = BTL_STATUS_BAR_X[BTL_MP_BAR_STEP] + MOD_EDGE;
 			y0 = -0x58;
 			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentMP;
 			fill = *mpPtr * 50 / maxMp;

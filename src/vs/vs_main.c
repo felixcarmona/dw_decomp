@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <dw/species.h>
 #include <libetc.h>
 #include <libgpu.h>
@@ -1944,7 +1945,7 @@ void VS_renderMoveName(uint8_t i)
 		drawString(VS_COMMAND_NAMES[cmd - 1], 0, (i * 12) + 0xd8);
 	}
 
-	renderString(0, (i * 160) - 0x8c, VS_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
+	renderString(0, (i * (160 + 2 * MOD_EDGE)) - 0x8c - MOD_EDGE, VS_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
 }
 
 void VS_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, int32_t index)

@@ -56,6 +56,7 @@
 #include <dw/mod_options.h>
 #include <dw/tfs_stream.h>
 #include <dw/types.h>
+#include <dw/mod_wide.h>
 
 #define TFS_TILE_STRIDE	0x4004	/* u32 source position + 128 * 128 bytes */
 #define TFS_TILE_BYTES	0x4000
@@ -309,6 +310,9 @@ static int32_t inVram(int32_t tile)
 {
 	int32_t i;
 
+	if (MOD_WIDE_W) {
+		return 1; /* MOD (wide view): the whole map is */
+	}
 	for (i = 0; i < 12; i++) {
 		if (TFS_CELL[i] == tile) {
 			return 1;
@@ -322,7 +326,7 @@ static int32_t inWindow(int32_t tile)
 	int32_t x = tile % MAP_TILE_DATA.width;
 	int32_t y = tile / MAP_TILE_DATA.width;
 
-	return (x >= MAP_TILE_X) && (x < MAP_TILE_X + 4) && (y >= MAP_TILE_Y) && (y < MAP_TILE_Y + 3);
+	return (x >= MAP_TILE_X) && (x < MAP_TILE_X + MOD_WIN_COLS) && (y >= MAP_TILE_Y) && (y < MAP_TILE_Y + MOD_WIN_ROWS);
 }
 
 /*
@@ -389,7 +393,7 @@ int32_t tfsCameraReady(int32_t x, int32_t y)
 	int32_t ready = 1;
 
 	TFS_CAMERA_COUNT = 0;
-	if (!TFS_ACTIVE || GAME_STATE != 0) {
+	if (!TFS_ACTIVE || GAME_STATE != 0 || MOD_WIDE_W) {
 		return 1;
 	}
 	tfsStreamBusy();
@@ -636,6 +640,10 @@ static int32_t wantTiles(int8_t *tiles, int16_t *dist)
 	int32_t n = 0;
 	int32_t i, j, k, x, y, d, tile;
 
+	if (MOD_WIDE_W) {
+		return 0; /* MOD (wide view): nothing left to fetch */
+	}
+
 	if (wx + 4 < W) {
 		sx[ns] = wx + 4;
 		sd[ns++] = 128 * wx + 138 - cx + ((TFS_MOVE_X > 0) ? 0 : TFS_AWAY_PENALTY);
@@ -798,7 +806,7 @@ static void captureOutgoing(RECT *rect, int32_t incoming)
 	int16_t dist[TFS_MAX_WANTED];
 	uint16_t l0, l1, l2;
 
-	if ((c < 0) || (c >= 12)) {
+	if (MOD_WIDE_W || (c < 0) || (c >= 12)) {
 		return;
 	}
 	old = TFS_CELL[c];

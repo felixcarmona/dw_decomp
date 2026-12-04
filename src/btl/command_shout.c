@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <string.h>
 
 #include <libgpu.h>
@@ -76,12 +77,12 @@ void BTL_drawCommandShout(uint32_t command)
 #else
 	BTL_COMMAND_SHOUT.width = length * 12;
 #endif
-	if ((screenPos.vx - (BTL_COMMAND_SHOUT.width / 2)) < -140) {
-		screenPos.vx = (BTL_COMMAND_SHOUT.width / 2) - 140;
+	if ((screenPos.vx - (BTL_COMMAND_SHOUT.width / 2)) < -140 - MOD_EDGE) {
+		screenPos.vx = (BTL_COMMAND_SHOUT.width / 2) - 140 - MOD_EDGE;
 	}
 
-	if ((screenPos.vx + (BTL_COMMAND_SHOUT.width / 2)) >= 141) {
-		screenPos.vx = 140 - (BTL_COMMAND_SHOUT.width / 2);
+	if ((screenPos.vx + (BTL_COMMAND_SHOUT.width / 2)) >= 141 + MOD_EDGE) {
+		screenPos.vx = 140 + MOD_EDGE - (BTL_COMMAND_SHOUT.width / 2);
 	}
 
 	if (screenPos.vy < -100) {

@@ -38,6 +38,7 @@ int VSyncCallbacks(int slot, void (*callback)(void));
 #include <dw/params.h>
 #include <dw/partner.h>
 #include <dw/memmap.h>
+#include <dw/mod_wide.h>
 #include <dw/species.h>
 #include <dw/tamer.h>
 #include <dw/tournament.h> /* MOD (classic and Horizon medals) */
@@ -3460,6 +3461,7 @@ int32_t main(void)
 	ResetCallback();
 	ResetGraph(0);
 	SetGraphDebug(0);
+	modWideDetect(); /* MOD (wide view) */
 	initializeFramebuffer();
 	PadInit(0);
 	VSyncCallbacks(6, mixEvolutionInput);
@@ -3687,11 +3689,26 @@ void initializeFramebuffer(void)
 #endif
 
 	SetDispMask(0);
+	if (MOD_WIDE_W) { /* MOD (wide view): the frame buffers below line 512, as wide as the picture */
+		extern uint8_t GEnv[];
+
+		GsInitGraph(MOD_WIDE_W, 240, 4, 0, 0);
+		GsIDMATRIX2.m[1][1] = 4096; /* libgs shortens 3D by 320/width for wide pixels; ours are the 320 picture's */
+		*(int16_t *)(GEnv + 6) = 1024; /* libgpu clips drawing areas to the VRAM it found */
+		GsDefDispBuff(0, 512, 0, 752);
+		setRECT(&rect, 0, 512, MOD_WIDE_W, 480);
+		ClearImage(&rect, 0, 0, 0);
+		modWideDisplay();
+		ofs0.vx = ofs1.vx = MOD_SCREEN_HALF;
+		ofs0.vy += 512;
+		ofs1.vy += 512;
+	} else {
 	GsInitGraph(320, 240, 4, 0, 0);
 	GsDefDispBuff(0, 0, 0, 240);
 
 	setRECT(&rect, 0, 0, 320, 480);
 	ClearImage(&rect, 0, 0, 0);
+	}
 
 	GS_ORDERING_TABLE[0].length = 12;
 	GS_ORDERING_TABLE[0].org = GS_OT_TAGS_0;
@@ -3700,7 +3717,7 @@ void initializeFramebuffer(void)
 
 	GsInit3D();
 
-	DRAWING_OFFSET_X = 160;
+	DRAWING_OFFSET_X = MOD_SCREEN_HALF;
 	DRAWING_OFFSET_Y = 120;
 
 	SetDrawOffset(&DR_OFFSETS[0], (u_short *)&ofs1);
@@ -4007,21 +4024,7 @@ void initializeLoadedMap(void)
 	setImmortalHour();
 	initializeLoadedDrawingOffsets();
 
-	MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
-	if (MAP_TILE_DATA.width < 5) {
-		MAP_TILE_X = 0;
-	} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
-		MAP_TILE_X -= (int8_t)((MAP_TILE_X + 4) - MAP_TILE_DATA.width);
-	}
-	PREV_TILE_X = MAP_TILE_X;
-
-	MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
-	if (MAP_TILE_DATA.height < 4) {
-		MAP_TILE_Y = 0;
-	} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
-		MAP_TILE_Y -= (int8_t)((MAP_TILE_Y + 3) - MAP_TILE_DATA.height);
-	}
-	PREV_TILE_Y = MAP_TILE_Y;
+	modWideWindow();
 
 	uploadMapTileImages(MAP_TILE_DATA.tiles, MAP_TILE_X + (MAP_TILE_Y * (int16_t)MAP_TILE_DATA.width));
 	updateMinuteHand(HOUR, MINUTE);
@@ -5060,6 +5063,9 @@ static int32_t modTilesCovered(int32_t ex, int32_t ey, int32_t exCur, int32_t ey
 	int32_t hi;
 	int32_t cols;
 
+	if (MOD_WIDE_W) {
+		return 1; /* MOD (wide view): every tile is in VRAM */
+	}
 	cols = MAP_TILE_DATA.width > 3 ? 4 : MAP_TILE_DATA.width;
 	lo = MAP_TILE_X * 128;
 	hi = lo + cols * 128;

@@ -29,6 +29,7 @@
 #include <dw/utils.h>
 #include <dw/vecmath.h>
 #include <dw/world_object.h>
+#include <dw/mod_wide.h>
 
 #define DOOA_MMD_BUFFER		EVO_MMD_ADDR
 #define DOOA_SHARD_BUFFER	DOOA_SHARD_ADDR
@@ -899,8 +900,8 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
 	top = screen.vy - right;
 	bottom = screen.vy + right;
 	right = right + ((DVECTOR *)&screen)->vx;
-	sl = left - (0xa0 - DRAWING_OFFSET_X);
-	sr = right - (0xa0 - DRAWING_OFFSET_X);
+	sl = left - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
+	sr = right - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	st = top - (0x78 - DRAWING_OFFSET_Y);
 	sb = bottom - (0x78 - DRAWING_OFFSET_Y);
 	thickness = lerp(4, 1, 0x1860, 0, radius);

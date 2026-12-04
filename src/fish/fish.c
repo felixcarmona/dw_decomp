@@ -28,6 +28,7 @@
 #include <dw/ui.h>
 #include <dw/version.h>
 #include <text/fish/fish.h>
+#include <dw/mod_wide.h>
 
 #define FISH_SCRATCH		((FishScratch *)getScratchAddr(0))
 
@@ -1519,7 +1520,7 @@ int32_t FISH_showTextBox(char *line0, char *line1, char *line2, char *line3, VEC
 
 	getEntityScreenPos(ENTITY_TABLE[0], 1, &pos);
 
-	setRECT(&view->box.startPos, -DRAWING_OFFSET_X + 0xa0, -DRAWING_OFFSET_Y + 0x78, 1, 1);
+	setRECT(&view->box.startPos, -DRAWING_OFFSET_X + MOD_SCREEN_HALF, -DRAWING_OFFSET_Y + 0x78, 1, 1);
 	setRECT(&view->box.finalPos, -0x82, 0x2a, 0x106, 0x3b);
 
 	view->box.boxId = 2;
@@ -4668,7 +4669,7 @@ void FISH_enableCameraControl(void)
 {
 	FISH_applySavedCameraScroll();
 	MAIN_D_801351DC[2] = 1;
-	MAIN_D_801351DC[0] = -DRAWING_OFFSET_X + 0xa0;
+	MAIN_D_801351DC[0] = -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
 	MAIN_D_801351DC[1] = -DRAWING_OFFSET_Y + 0x78;
 }
 

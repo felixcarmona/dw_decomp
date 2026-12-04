@@ -9,6 +9,7 @@
  * stops: the partner is hungry, needs the toilet, is sleepy, tired, hurt or sick, is due to digivolve or at the end of
  * its life (the gym's own box, a technique or new orders, is the block's own check).
  */
+#include <dw/mod_wide.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -159,7 +160,7 @@ static void modShopPlateRender(int32_t instanceId)
 	sprintf(text, "%d B  %d/20", profit, customer);
 	w = modPlateWidth("9999 B  20/20");
 	/* UI primitives use a screen-centred origin. */
-	x = 320 - w - 8 - 160;
+	x = MOD_SCREEN_HALF - w - 8; /* MOD (wide view): the right edge */
 	modPlateRect(x, 10 - 120, w, 9, 0x62, 0xB4, 0xF6, 6);
 	modPlateRect(x + 1, 11 - 120, w - 2, 7, 0x18, 0x18, 0x18, 5);
 	modPlateText(x + w - modPlateWidth(text) + 3, 12 - 120, text, 0, 0xF0, 0xF0, 0xF0);
@@ -189,7 +190,7 @@ char MOD_EVO_CANCEL_TEXT[] = QOL_STR_EVO_CANCEL;
    track, a black edge round the outside, and the cancel button inside as an outline (a green triangle, with
    JAPANESE CONTROLS a blue cross), brighter while held. Each row goes out as runs of one colour; the line beside it
    is the text area's row the EVL overlay drew, dim, white while held */
-#define EVO_CANCEL_X (-141)
+#define EVO_CANCEL_X (-141 - MOD_EDGE)
 #define EVO_CANCEL_Y 104
 static int32_t modEvoCancelPixel(int32_t x, int32_t y, int32_t hold, int32_t ticks)
 {
@@ -312,7 +313,7 @@ void modSpeedInput(void)
    (owner's choice B of six, 2026-10-24) */
 static void modSpeedPlate(int32_t instanceId)
 {
-	int32_t x = 0x7E;
+	int32_t x = 0x7E + MOD_EDGE;
 	int32_t y = 0x60; /* the item menu's bottom box ends just above 0x66 */
 
 	(void)instanceId;

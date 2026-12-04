@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <dw/ids.h>
 #include <libetc.h>
 
@@ -629,7 +630,7 @@ void renderPauseBox(instanceId)
 
 	box.attribute = 0x40000000;
 	box.r = box.g = box.b = 0;
-	setRECT(&box, -0xA0, -0x78, 0x140, 0xF0);
+	setRECT(&box, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 0xF0);
 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 7 - instanceId);
 	pos = &UI_BOX_DATA[5].finalPos;
 #if !VERSION_IS(US)

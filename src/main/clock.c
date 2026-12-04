@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <libgpu.h>
 #include <dw/mod_options.h>
 #include <libgs.h>
@@ -343,7 +344,7 @@ static void renderDigitalClock(int32_t x, int32_t y)
 /* MOD (smooth motion): the clock's x this render pass shows (the ring keeps clear of it too) */
 int32_t modClockX(void)
 {
-	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X);
+	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X) - (MOD_SCREEN_HALF - 160); /* MOD (wide view): at the left edge */
 }
 
 void renderGameClock(int32_t instanceId)
@@ -384,7 +385,7 @@ void renderGameClock(int32_t instanceId)
 
 	renderDigitalClock(x + 6, -46);
 
-	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20);
+	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20 + (MOD_SCREEN_HALF - 160));
 	modStrengthMarks();
 }
 
