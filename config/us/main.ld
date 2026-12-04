@@ -1054,6 +1054,8 @@ ASSERT(OVL_READ_END(.DOO2) <= LOAD_AREA_END, "DOO2 overlay overflows the load ar
 ASSERT(OVL_READ_END(.MURD) <= OVL_OT_0_ADDR, "MURD overlay overlaps its ordering table")
 ASSERT(OVL_READ_END(.DOOA) <= OVL_OT_0_ADDR, "DOOA overlay overlaps its ordering tables")
 ASSERT(OVL_READ_END(.DGET) <= LOAD_AREA_END, "DGET overlay overflows the load area")
+/* MOD (online battles): DGET carries the Arena lobby's room menu; its whole sectors stay below TRN's slot and TEXTURE_BUFFER (its calendar's DGET_BUFFER) */
+ASSERT(OVL_READ_END(.DGET) <= OVL_TRN_BASE, "DGET overlay (in whole sectors) overlaps TRN's slot")
 /* MOD (shop overlay): read on the shop screens, where TRN never is; its whole sectors stay below TRN's slot and TEXTURE_BUFFER */
 ASSERT(OVL_READ_END(.SHOP) <= OVL_TRN_BASE, "SHOP overlay (in whole sectors) overlaps TRN's slot")
 ASSERT(OVL_READ_END(.TRN) <= OVL_TRN_MAX_END, "TRN overlay is larger than the original's slot")
