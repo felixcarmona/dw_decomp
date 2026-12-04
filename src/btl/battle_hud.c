@@ -88,6 +88,8 @@ void BTL_renderFinisherReadyIcon(void);
 void BTL_renderPartnerStatusBars(int16_t idx);
 void BTL_tickPartnerStatusBars(void);
 void BTL_renderFinisherGauge(int16_t idx);
+int32_t BTL_onlineView(void); /* MOD (online battles), battle_main.c */
+int32_t BTL_onlineOn(void);
 void BTL_renderFinisherGaugeSegment(int16_t i, int16_t idx);
 void damageTick(FighterData *fighter, Stats *stats);
 
@@ -1303,7 +1305,7 @@ void BTL_renderFinisherGauge(int16_t idx)
 
 	/* MOD (cheat full finisher): with CHEATS on and the Cheats menu's row on, the partner's gauge is always full
 	 * (only for a partner whose fourth move is a finisher, as BTL_addFinisherProgress asks) */
-	if (idx == 0 && MOD_OPT_CHEATS && MOD_OPT_FULL_FINISHER) {
+	if (idx == 0 && MOD_OPT_CHEATS && MOD_OPT_FULL_FINISHER && !BTL_onlineOn()) { /* not online: a client's option */
 		Entity *modEntity = ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[0]];
 		int32_t modTech = ((DigimonEntity *)modEntity)->stats.base.moves[3];
 
@@ -1481,6 +1483,7 @@ void BTL_renderPartnerStatusBars(int16_t idx)
 	int16_t maxMp;
 	int16_t x0;
 	int16_t y0;
+	int32_t view;
 
 	fighter = &COMBAT_DATA_PTR->fighter[idx];
 	hpPtr = &PARTNER_ENTITY.digimonEntity.stats.current.currentHP;
@@ -1499,18 +1502,28 @@ void BTL_renderPartnerStatusBars(int16_t idx)
 	if (*mpPtr < 0) {
 		*mpPtr = 0;
 	}
+	/* MOD (online battles): the drains above are the fight's (fighter idx); what is drawn is this client's own fighter */
+	view = BTL_onlineView();
+	if (view != 0) {
+		Stats *vs = &((DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[view]])->stats;
+
+		hpPtr = &vs->current.currentHP;
+		mpPtr = &vs->current.currentMP;
+		maxHp = vs->base.hp;
+		maxMp = vs->base.mp;
+	}
 
 	for (bar = 0; bar < 2; bar++) {
 		p = &BTL_STATUS_BAR_SPRITES[(bar * 3) + 2];
 		if (bar == 0) {
 			x0 = BTL_STATUS_BAR_X[BTL_HP_BAR_STEP] + MOD_EDGE;
 			y0 = -0x64;
-			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentHP;
+			cur = *hpPtr;
 			fill = *hpPtr * 50 / maxHp;
 		} else {
 			x0 = BTL_STATUS_BAR_X[BTL_MP_BAR_STEP] + MOD_EDGE;
 			y0 = -0x58;
-			cur = PARTNER_ENTITY.digimonEntity.stats.current.currentMP;
+			cur = *mpPtr;
 			fill = *mpPtr * 50 / maxMp;
 		}
 		BTL_renderNumber(0, 4, x0 + 0x49, y0 - 3, cur, 0xa);
@@ -1526,7 +1539,7 @@ void BTL_renderPartnerStatusBars(int16_t idx)
 		}
 		GsSetWorkBase((PACKET *)prim);
 	}
-	BTL_renderFinisherGauge(idx);
+	BTL_renderFinisherGauge(view != 0 ? view : idx);
 }
 
 void BTL_removePartnerStatusBars(void)

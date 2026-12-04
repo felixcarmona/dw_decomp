@@ -103,6 +103,13 @@ $(shell mkdir -p $(GEN_DIR); printf '#define MOD_VERSION_STRING "%s"\n' '$(MOD_V
 	cmp -s $(GEN_DIR)/version_text.h.tmp $(GEN_DIR)/version_text.h && rm $(GEN_DIR)/version_text.h.tmp \
 	|| mv $(GEN_DIR)/version_text.h.tmp $(GEN_DIR)/version_text.h)
 
+# MOD (online battles): the battle stamp, a CRC of every C source and header of the tree (generated ones apart; the
+# same in every language's tree). The games send it in TReady; the server's combat module, built from the same tree,
+# has the same one and refuses a game with another (docs/handoff/online-battles-plan.md, "Version gate").
+$(shell mkdir -p $(GEN_DIR); printf '#define OL_STAMP %su\n' "$$(find src include -name '*.[ch]' | LC_ALL=C sort | xargs cat | cksum | cut -d' ' -f1)" \
+	> $(GEN_DIR)/online_stamp.h.tmp; cmp -s $(GEN_DIR)/online_stamp.h.tmp $(GEN_DIR)/online_stamp.h && rm $(GEN_DIR)/online_stamp.h.tmp \
+	|| mv $(GEN_DIR)/online_stamp.h.tmp $(GEN_DIR)/online_stamp.h)
+
 PYTHON := python3
 
 .DEFAULT_GOAL := all
