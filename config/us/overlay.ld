@@ -1024,8 +1024,10 @@ SECTIONS
              * The roster callbacks and state stay resident, and so does modLabFieldPtr: MENU is full to the sector. */
             BUILD_DIR/src/main/mod_lab.c.o(.text.modLabFit .text.modLabBound
                 .text.modLabClamp .text.modLabList .text.modLabPerform
-                .text.modLabDrawText .text.modLabRowY .text.modLabRender
+                .text.modLabDrawText .text.modLabRender
                 .text.modLabMenuLoaded* .text.labInt .text.labHash
+                .text.modLabFrames* .text.modLabRelease* .text.modLabPad*
+                .text.modLabAdd* .text.modLabBefore*
                 .rodata.modLabMenuLoaded*);
             /* UI-only storage: the anonymous translated-literal pool, immutable
              * field/home tables and redraw cache. Roster captions, their level
@@ -1036,7 +1038,8 @@ SECTIONS
              * the lab's render callback has been removed. */
             BUILD_DIR/src/main/mod_lab.c.o(.rodata .rodata.LAB_FIELDS
                 .rodata.LAB_HOME_TEXT .rodata.LAB_NUMBER_LINES .bss.labTextHash .bss.labTextWidth
-                .rodata.LAB_LOOK_TEXT .rodata.LAB_HAIR_TEXT .rodata.LOOK_PAGE_TEXT);
+                .rodata.LAB_LOOK_TEXT .rodata.LAB_HAIR_TEXT .rodata.LOOK_PAGE_TEXT
+                .rodata.LAB_ROW_Y .rodata.LAB_VIEW_TITLE);
             . = ALIGN(., 4);
 
 			LONG(0);
