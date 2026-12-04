@@ -98,5 +98,9 @@ void modSmoothForget(int32_t instance);
 void modSmoothMapReset(void);
 void modInterpUnapplyEntity(int32_t entityId);
 void modInterpInvalidate(void);
+/* MOD (smooth motion): a value that moves once per tick (prev before the tick, cur after it) drawn at the fraction of
+ * the tick this render pass shows; cur itself at 20 fps and on a tick's last pass */
+int32_t modTickLerp(int32_t prev, int32_t cur);
+extern int32_t MOD_FPS_TICKS; /* ticks presented: one more during a tick's render passes than during its logic */
 
 #endif

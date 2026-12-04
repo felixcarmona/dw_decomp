@@ -21,7 +21,7 @@ void updateTimeOfDay();
 int32_t isFishing();
 void addTamerLevel(int32_t chance, int32_t amount);
 void updateBGM();
-void renderStatusBars(int32_t isGameTimeRunning);
+void renderStatusBars(int32_t x); /* x: the bars' left edge */
 void modStrengthMarks(void); /* btl.c: MOD (danger mark) */
 void tickStatusBarsSlide(int32_t isGameTimeRunning);
 
@@ -57,6 +57,9 @@ int16_t MOD_CLOCK[MOD_CLOCK_SIZE] = { -1 };       /* MOD (clock as data): writte
 static int32_t CLOCK_ACC;                       /* the fraction of a frame the clock owes (in 1/(2 x day ticks)) */
 int16_t CLOCK_OFFSET_X;
 int8_t IS_GAMETIME_RUNNING;
+extern int16_t STATUS_UI_OFFSET_X;
+/* MOD (smooth motion): the clock's and the status bars' x before this tick's slide */
+static int16_t modSlidePrev[2];
 
 static void *clock_sbss_order[] = {
 	&IS_GAMETIME_RUNNING,
@@ -245,6 +248,8 @@ void initializeClockData(void)
  * move them. */
 void lateTickGameClock(int32_t instanceId)
 {
+	modSlidePrev[0] = CLOCK_OFFSET_X;
+	modSlidePrev[1] = STATUS_UI_OFFSET_X;
 	if (IS_GAMETIME_RUNNING == 0) {
 		CLOCK_OFFSET_X -= 50;
 	} else {
@@ -335,10 +340,17 @@ static void renderDigitalClock(int32_t x, int32_t y)
 	addClockDigit(x + 27, y, minute % 10);
 }
 
+/* MOD (smooth motion): the clock's x this render pass shows (the ring keeps clear of it too) */
+int32_t modClockX(void)
+{
+	return modTickLerp(modSlidePrev[0], CLOCK_OFFSET_X);
+}
+
 void renderGameClock(int32_t instanceId)
 {
 	uint8_t isNight;
 	uint8_t frame;
+	int32_t x = modClockX();
 
 	if (MOD_DAYTIME[MOD_DT_CLOCK_TO] < 0 || (HOUR >= MOD_DAYTIME[MOD_DT_CLOCK_FROM] && HOUR < MOD_DAYTIME[MOD_DT_CLOCK_TO])) {
 		isNight = 0;
@@ -348,31 +360,31 @@ void renderGameClock(int32_t instanceId)
 
 	frame = (CURRENT_FRAME % 16) / 4;
 
-	renderRectPolyFT4(CLOCK_OFFSET_X - 2, -90, 16, 16, 192, 224,
+	renderRectPolyFT4(x - 2, -90, 16, 16, 192, 224,
 			  GetTPage(0, 0, 896, 448), GetClut(256, 497), 9, 0);
 
-	renderRectPolyFT4(CLOCK_OFFSET_X + 34, -90, 16, 16, 192, 240,
+	renderRectPolyFT4(x + 34, -90, 16, 16, 192, 240,
 			  GetTPage(0, 0, 896, 448), GetClut(256, 497), 9, 0);
 
-	renderRectPolyFT4(CLOCK_OFFSET_X + 8, -100, 32, 16,
+	renderRectPolyFT4(x + 8, -100, 32, 16,
 			  CLOCK_TEXCOORD_U[isNight][frame],
 			  CLOCK_TEXCOORD_V[isNight][frame],
 			  GetTPage(0, 0, 896, 448), GetClut(256, 498), 9, 0);
 
-	renderRectPolyFT4(CLOCK_OFFSET_X, -88, 48, 40, 208, 215,
+	renderRectPolyFT4(x, -88, 48, 40, 208, 215,
 			  GetTPage(0, 0, 896, 448), GetClut(256, 496), 10, 0);
 
-	CLOCK_SPRITE.x = CLOCK_OFFSET_X + 23;
+	CLOCK_SPRITE.x = x + 23;
 	GsSortSprite(&CLOCK_SPRITE, ACTIVE_ORDERING_TABLE, 9);
 
-	renderRectPolyFT4(CLOCK_OFFSET_X + HOUR_POINT_X[HOUR],
+	renderRectPolyFT4(x + HOUR_POINT_X[HOUR],
 			  HOUR_POINT_Y[HOUR] - 88,
 			  6, 6, 203, 216,
 			  GetTPage(0, 0, 896, 448), GetClut(256, 497), 9, 0);
 
-	renderDigitalClock(CLOCK_OFFSET_X + 6, -46);
+	renderDigitalClock(x + 6, -46);
 
-	renderStatusBars(IS_GAMETIME_RUNNING);
+	renderStatusBars(modTickLerp(modSlidePrev[1], STATUS_UI_OFFSET_X) + 20);
 	modStrengthMarks();
 }
 
