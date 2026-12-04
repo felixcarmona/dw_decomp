@@ -32,6 +32,7 @@ extern int32_t BUTTERFLY_ID;
 extern int8_t PARTNER_STATE;
 extern int8_t PARTNER_SUB_STATE;
 extern int16_t EVOLUTION_TARGET;
+extern uint8_t HAS_USED_EVOITEM; /* MOD (remodel) */
 extern int8_t STOP_DISTANCE_TIMER;
 extern uint8_t POOP_TO_EAT;
 
@@ -781,6 +782,7 @@ void partnerTickEvolving(void)
 		if (value == -1) {
 			startGameTime();
 			EVOLUTION_TARGET = -1;
+			HAS_USED_EVOITEM = 0; /* MOD: set by a remodel (digimon routine 18) for this evolution only */
 			loadMapSounds(getMapSoundId(CURRENT_SCREEN));
 			checkShopMap(CURRENT_SCREEN);
 			checkArenaMap(CURRENT_SCREEN);
@@ -1247,6 +1249,7 @@ void callDigimonRoutine(routine)
 uint8_t routine;
 {
 	int32_t i;
+	int32_t state; /* MOD (remodel) */
 
 	switch (routine) {
 	case 0:
@@ -1326,18 +1329,32 @@ uint8_t routine;
 		break;
 	case 12:
 	case 15:
+	case 18:
 		/* MOD: an evolution the partner has to have earned. The target (any id) comes in a wide register; it starts
 		   only when the options allow the species, its model fits and the partner has the stats the target asks for.
 		   p254 tells the script: 1 started, 0 refused. Routine 15 is routine 10 for any id: forced, so it does not
-		   ask for the stats, but the options and the model still decide. */
+		   ask for the stats, but the options and the model still decide.
+		   Routine 18 is a remodel: forced as 15, a change of form and nothing more (EVL_applyEvolution gives no
+		   stats, no lifetime and no tamer level while HAS_USED_EVOITEM is set), once per egg (bit 7 of the line's
+		   rewound). It reads p254: 0 only asks, anything else starts it; it answers 2 when this egg had its
+		   remodel, 1 it can (or it started), 0 refused. */
 		i = scriptEvolutionTarget();
+		state = routine == 18 ? readPStat(PSTAT_254) : 1;
 		writePStat(PSTAT_254, 0);
-		if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
-		    (routine == 15 ||
+		if (routine == 18 && (MOD_PARTNER_LINE.rewound & 0x80)) {
+			writePStat(PSTAT_254, 2);
+		} else if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
+		    (routine != 12 ||
 		     (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS))) {
-			EVOLUTION_TARGET = i;
-			partnerSetState(13);
 			writePStat(PSTAT_254, 1);
+			if (state != 0) {
+				if (routine == 18) {
+					HAS_USED_EVOITEM = 1;
+					MOD_PARTNER_LINE.rewound |= 0x80;
+				}
+				EVOLUTION_TARGET = i;
+				partnerSetState(13);
+			}
 		}
 		SOME_SCRIPT_SYNC_BIT = 0;
 		break;
