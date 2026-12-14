@@ -216,6 +216,34 @@ DUEL:
       ja: "The duel is a draw"
       en_us: "The duel is a draw"
       en_eu: "The duel is a draw"
+    DUEL_STR_H_PLACE:
+      ja: "Pick a Rookie from your hand to send in"
+      en_us: "Pick a Rookie from your hand to send in"
+      en_eu: "Pick a Rookie from your hand to send in"
+    DUEL_STR_H_FEED:
+      ja: "Feed a spare card for evolution points"
+      en_us: "Feed a spare card for evolution points"
+      en_eu: "Feed a spare card for evolution points"
+    DUEL_STR_H_EVOLVE:
+      ja: "Got EP? Play a Champion of its colour"
+      en_us: "Got EP? Play a Champion of its colour"
+      en_eu: "Got EP? Play a Champion of its colour"
+    DUEL_STR_H_ATTACK:
+      ja: "Pick an attack; the rival picks in secret"
+      en_us: "Pick an attack; the rival picks in secret"
+      en_eu: "Pick an attack; the rival picks in secret"
+    DUEL_STR_H_SHEET:
+      ja: "Hold □ to read the rival's card"
+      en_us: "Hold □ to read the rival's card"
+      en_eu: "Hold □ to read the rival's card"
+    DUEL_STR_H_SUPPORT:
+      ja: "A support card adds to the blow"
+      en_us: "A support card adds to the blow"
+      en_eu: "A support card adds to the blow"
+    DUEL_STR_H_RESULT:
+      ja: "Three knock-outs win. Now the rivals!"
+      en_us: "Three knock-outs win. Now the rivals!"
+      en_eu: "Three knock-outs win. Now the rivals!"
     DUEL_STR_ED_TITLE:
       ja: "My deck %d/%d"
       en_us: "My deck %d/%d"
