@@ -384,10 +384,18 @@ void dropUnlearnedSelections(void)
 	uint8_t *moves = DIGI_PARA(SAVED_STATE.partnerType).moves;
 	uint8_t *equipped = PARTNER_ENTITY.digimonEntity.stats.base.moves;
 	uint8_t kept[3];
+	int32_t finisher;
 	int32_t i;
 	int32_t k;
 
+	/* MOD (technique lists): the finisher slot is set only by a new life or an evolution, so a save made while the
+	 * list had no finisher would keep none. It is the list's last one, and no other slot may hold it */
+	for (k = 15; k >= 0 && (uint32_t)(moves[k] - 0x3a) > 0x70 - 0x3a; k--) {
+	}
+	finisher = k < 0 ? 0xff : 0x2e + k;
+	equipped[3] = finisher;
 	for (i = 0; i < 3; i++) {
+		if (equipped[i] == finisher) equipped[i] = 0xff;
 		kept[i] = equipped[i];
 		k = equipped[i] - 0x2e;
 		if ((uint32_t)k < 16 && IS_GRID_MOVE(moves[k]) && !hasMove(moves[k])) equipped[i] = 0xff;
@@ -401,7 +409,7 @@ void dropUnlearnedSelections(void)
 			for (i = 0; i < 3; i++) equipped[i] = kept[i];
 		}
 	}
-	for (i = 0; i < 3; i++) SAVED_STATE.partnerStats.base.moves[i] = equipped[i];
+	for (i = 0; i < 4; i++) SAVED_STATE.partnerStats.base.moves[i] = equipped[i];
 }
 
 void learnMove(int32_t move)
