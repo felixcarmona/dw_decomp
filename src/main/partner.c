@@ -1360,7 +1360,7 @@ uint8_t routine;
 		break;
 	case 13: /* MOD (partner rewind): can the save machine rewind the partner? (p254, p253; mod_qol.c) */
 		modPartnerLineQuery(0);
-		SOME_SCRIPT_SYNC_BIT = 0;
+		SOME_SCRIPT_SYNC_BIT = 1; /* a question: no scene will end to set it */
 		break;
 	case 14: /* MOD (partner rewind): the rewind's evolution scene into the form before (p254 = 1 started) */
 		modPartnerLineQuery(1);
@@ -1385,7 +1385,9 @@ uint8_t routine;
 				writePStat(PSTAT_254, 1);
 			}
 		}
-		SOME_SCRIPT_SYNC_BIT = 0;
+		/* Nothing waits: the evolution the hours bring starts after the script, and ending with the bit at 0 it takes
+		   it for the script's own scene and leaves the tamer in its evolving state for good. */
+		SOME_SCRIPT_SYNC_BIT = 1;
 		break;
 	case 17:
 		/* MOD (brains lesson): the partner learns the technique brains training would teach it next (brainLessonMove).
@@ -1393,7 +1395,7 @@ uint8_t routine;
 		i = brainLessonMove();
 		if (i != 0xff) learnMove(i);
 		writePStat(PSTAT_254, i);
-		SOME_SCRIPT_SYNC_BIT = 0;
+		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
 		break;
 	default:
 		break;
