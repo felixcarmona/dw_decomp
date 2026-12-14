@@ -287,8 +287,9 @@ int32_t handleBattleStart(id)
 		if (NPC_ENTITIES[i - 2].autotalk == 0) {
 			continue;
 		}
-		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor) */
-		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2) {
+		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor).
+		 * A model without the faint clip (Bakemon) can never be knocked out, so the battle would never end: it runs too */
+		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !BTL_hasAnimation(ENTITY_TABLE[i], 0x2b)) {
 			setFleeBubble(i, 1);
 			continue;
 		}

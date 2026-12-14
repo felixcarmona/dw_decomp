@@ -330,7 +330,7 @@ void BTL_restoreBystanders(void)
 
 /* A model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
  * reading past the end hangs the game */
-static int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
+int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
 {
 	uint32_t *table = (uint32_t *)entity->animPtr;
 	uint32_t i;
