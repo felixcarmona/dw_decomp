@@ -75,10 +75,13 @@ char *const LAB_HAIR_TEXT[] = {
     LAB_STR_HAIR_BURGUNDY, LAB_STR_HAIR_PINK, LAB_STR_HAIR_LAVENDER, LAB_STR_HAIR_PURPLE,
     LAB_STR_HAIR_NAVY, LAB_STR_HAIR_BLUE, LAB_STR_HAIR_TURQUOISE, LAB_STR_HAIR_GREEN, LAB_STR_HAIR_LIME,
     LAB_STR_HAIR_GREY, LAB_STR_HAIR_SILVER, LAB_STR_HAIR_WHITE };
-/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons */
+/* The Player view's Look page (game_menu.c): its two row names, its two hints, what its three buttons do and the two buttons;
+ * then the new game's partner list's two words (script_menu.c starterPageOpen: SHOP is one file for every language, so its
+ * words come from here; the lab hint below uses the same literals) */
 char *const LOOK_PAGE_TEXT[] = { LAB_STR_HAIRSTYLE, LAB_STR_HAIR_COLOUR, LAB_STR_SIMPLE_ADJUST, LAB_STR_LOOK_TURN,
                                  LAB_STR_LOOK_OPEN, LAB_STR_LOOK_SAVE, LAB_STR_LOOK_EXIT,
-                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE };
+                                 LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE,
+                                 LAB_STR_CHOOSE, LAB_STR_BACK };
 
 static char *appendStr(char *dst, const char *src)
 {
