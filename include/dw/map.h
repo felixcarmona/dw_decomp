@@ -85,6 +85,7 @@ void calcMapObjectOrder(LocalMapObjectInstance *instances);
 #define MOD_WEATHER_SAND	5
 extern uint8_t MOD_WEATHER;	/* the weather drawn now, 0 = clear */
 int32_t modWeatherOf(void);	/* the weather the calendar gives the current screen */
+int32_t modWeatherAt(int32_t screen);	/* and a given one */
 
 void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
 void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);

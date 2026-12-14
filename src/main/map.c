@@ -20,6 +20,7 @@
 #include <dw/model.h>
 #include <dw/params.h>
 #include <dw/partner.h>
+#include <dw/pstat.h>
 #include <dw/script.h>
 #include <dw/screen.h>
 #include <dw/species.h>
@@ -4231,6 +4232,8 @@ void loadMap(int16_t mapId)
 	}
 
 	setupOffset = *offsets++;
+	/* MOD (weather): what the setup tests to place the Digimon that come out with a weather */
+	writePStat(PSTAT_WEATHER, modWeatherAt(mapId));
 	result = loadMapSetup((int32_t *)(GENERAL_BUFFER_PTR + setupOffset));
 	clearMapObjects(MAP_TILE_DATA.objects);
 
