@@ -2153,7 +2153,7 @@ static void duelTick(int32_t instanceId)
 			DS.ui = UI_OVER;
 			DS.supports = 0;
 			DS.timer = 20; /* a button still held from the last choice does not close the end */
-			if (d->winner == 0 && !(d->side[1].quirk & DUEL_Q_LESSON)) {
+			if (d->winner == 0 && !(d->side[1].quirk & DUEL_Q_LESSON) && readPStat(DUEL_RIVAL_PSTAT) >= DUEL_PRIZE_DECK) {
 				duelPrize();
 			}
 			break;
