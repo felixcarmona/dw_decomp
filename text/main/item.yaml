@@ -935,6 +935,9 @@ ITEM_NAMES:
     - name: BOARD_FRAGMENT_3
       ja: きばんのかけら３
       en_us: Board Fragment3
+    - name: CHAOTIC_CLAW
+      ja: カオスクロー
+      en_us: Chaotic Claw
 
 ITEM_DESCS:
   storage: {eu: literal}
@@ -1431,4 +1434,10 @@ ITEM_DESCS:
       en_us: Piece of a mysterious board.
       en_eu:
         - Piece of a mysterious board.
+        - NULL
+    - name: STR_ITEM_DESC_CHAOTIC_CLAW
+      ja: ケイオスドラモンにしんか！
+      en_us: Digivolves into Chaosdramon!
+      en_eu:
+        - Digivolves into Chaosdramon!
         - NULL
