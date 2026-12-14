@@ -238,6 +238,31 @@ void lateTickEntityText(int32_t instanceId)
 	}
 }
 
+/* MOD (critical hits): a critical hit's number is yellow with a red outline: the number in yellow, then the same
+ * number in red one pixel to every side. A primitive added earlier is drawn over the later ones of its layer, so the
+ * yellow goes first. drawEntityText (utils2.c) takes the colour and the offset from these. */
+extern int32_t MOD_ETEXT_TINT;
+extern int32_t MOD_ETEXT_DX;
+extern int32_t MOD_ETEXT_DY;
+static const int8_t CRIT_OUT[8][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+
+static __attribute__((noinline)) void modCritNumber(int32_t color, int16_t n, int16_t x, int16_t y, int16_t value, int32_t layer)
+{
+	int32_t i;
+
+	MOD_ETEXT_TINT = 0x28e0ff; /* yellow (0xff, 0xe0, 0x28) */
+	drawEntityText(color, n, x, y, value, layer);
+	MOD_ETEXT_TINT = 0x1414d8; /* red (0xd8, 0x14, 0x14) */
+	for (i = 0; i < 8; i++) {
+		MOD_ETEXT_DX = CRIT_OUT[i][0];
+		MOD_ETEXT_DY = CRIT_OUT[i][1];
+		drawEntityText(color, n, x, y, value, layer);
+	}
+	MOD_ETEXT_TINT = -1;
+	MOD_ETEXT_DX = 0;
+	MOD_ETEXT_DY = 0;
+}
+
 void renderEntityText(instanceId)
 	int16_t instanceId;
 {
@@ -255,25 +280,28 @@ void renderEntityText(instanceId)
 		if (GAME_STATE == 4) {
 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
 					   0, &screenPos);
-			drawEntityText(entry->color, entry->numDigits,
-				       screenPos.vx + entry->x,
-				       screenPos.vy - 8 + y,
-				       entry->value, 14 - i);
+			if (entry->icon & ENTITY_TEXT_CRIT) {
+				modCritNumber(entry->color, entry->numDigits, screenPos.vx + entry->x, screenPos.vy - 8 + y, entry->value, 14 - i);
+			} else {
+				drawEntityText(entry->color, entry->numDigits, screenPos.vx + entry->x, screenPos.vy - 8 + y, entry->value, 14 - i);
+			}
 		} else {
-			drawEntityText(entry->color, entry->numDigits,
-				       entry->x, y,
-				       entry->value, 14 - i);
+			if (entry->icon & ENTITY_TEXT_CRIT) {
+				modCritNumber(entry->color, entry->numDigits, entry->x, y, entry->value, 14 - i);
+			} else {
+				drawEntityText(entry->color, entry->numDigits, entry->x, y, entry->value, 14 - i);
+			}
 		}
 
-		if ((entry->icon & ~ENTITY_TEXT_RISE) != 0) {
+		if ((entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) != 0) {
 			if (GAME_STATE != 4) {
 				drawEntityTextIcon(entry->x - 8, y,
-						   ENTITY_TEXT_ICON_U[(entry->icon & ~ENTITY_TEXT_RISE) - 1],
+						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
 						   14 - i);
 			} else {
 				drawEntityTextIcon(screenPos.vx + entry->x - 8,
 						   screenPos.vy - 8 + y,
-						   ENTITY_TEXT_ICON_U[(entry->icon & ~ENTITY_TEXT_RISE) - 1],
+						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
 						   14 - i);
 			}
 		}

@@ -5601,6 +5601,7 @@ void STD_tickAttackHits(void)
 	Entity *entity;
 	long i;
 	int32_t dmg, blockPercent;
+	uint8_t critIcon; /* MOD (critical hits) */
 	int32_t chance;
 	int32_t tech;
 	uint8_t *moves;
@@ -5668,6 +5669,7 @@ void STD_tickAttackHits(void)
 			STD_setRandomViewpoint(entity, randomLimit(4));
 skipViewpoint:
 			dmg = STD_calculateDamage((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
+			critIcon = modRollCrit(tech, &dmg); /* MOD (critical hits) */
 			if (i == 0) {
 				if ((dmg * 100 / PARTNER_ENTITY.digimonEntity.stats.base.hp) >= BM(BIGHIT_PCT)) {
 					COMBAT_DATA_PTR->player.unk2++;
@@ -5677,7 +5679,7 @@ skipViewpoint:
 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
 			STD_handleHitReaction(entity, fighter, &attack, i);
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, critIcon);
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			STD_STATUS_CASTER = attacker->type;

@@ -199,6 +199,11 @@ static void *utils2_sbss_order[] = {
 	&PAUSE_INPUT,
 };
 
+/* MOD (critical hits): when MOD_ETEXT_TINT >= 0 (0xBBGGRR) the digits take that colour, moved by MOD_ETEXT_DX/DY */
+int32_t MOD_ETEXT_TINT = -1;
+int32_t MOD_ETEXT_DX;
+int32_t MOD_ETEXT_DY;
+
 void drawEntityText(int32_t color, int16_t n, int16_t x, int16_t y,
 			int16_t value, int32_t layer)
 {
@@ -221,10 +226,14 @@ void drawEntityText(int32_t color, int16_t n, int16_t x, int16_t y,
 
 	for (i = count - 1; i >= 0; i--) {
 		setEntityTextDigit(prim, 256, 484);
-		setRGB0(prim, TEXT_COLORS[color].r, TEXT_COLORS[color].g,
-			TEXT_COLORS[color].b);
+		if (MOD_ETEXT_TINT >= 0) {
+			setRGB0(prim, MOD_ETEXT_TINT & 0xff, (MOD_ETEXT_TINT >> 8) & 0xff, (MOD_ETEXT_TINT >> 16) & 0xff);
+		} else {
+			setRGB0(prim, TEXT_COLORS[color].r, TEXT_COLORS[color].g,
+				TEXT_COLORS[color].b);
+		}
 		setUVDataPolyFT4(prim, buf[i] * 8, 0xb7, 8, 8);
-		setPosDataPolyFT4(prim, x + (((n - 1) - i) * 7), y, 8, 8);
+		setPosDataPolyFT4(prim, x + MOD_ETEXT_DX + (((n - 1) - i) * 7), y + MOD_ETEXT_DY, 8, 8);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + layer, prim++);
 	}
 
