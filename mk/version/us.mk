@@ -158,7 +158,8 @@ BTL_C_SRC := \
 $(eval $(call overlay,BTL,btl))
 
 DGET_C_SRC := \
-	src/dget/dget.c
+	src/dget/dget.c \
+	src/dget/online_dress.c
 
 $(eval $(call overlay,DGET,dget))
 
@@ -269,3 +270,5 @@ $(eval $(call overlay,VS,vs))
 
 # Extra-RAM globals are outside the resident GP window.
 $(BUILD_DIR)/src/main/chinese.c.o: GCC_FLAGS += -G0
+# MOD (online battles): run from a copy above 2 MB, so no data of its own (no jump tables)
+$(BUILD_DIR)/src/dget/online_dress.c.o: GCC_FLAGS += -fno-jump-tables
