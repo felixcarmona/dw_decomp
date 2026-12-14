@@ -123,6 +123,10 @@ char *BOSS_EFE_TMD = (char *)BOSS_EFE_TMD_BUFFER;
 SVECTOR MAIN_D_80134C2C = { 0, 0x800, 0, 0 };
 SVECTOR MAIN_D_80134C34 = { 0, 0x800, 0, 0 };
 RGB8 MAIN_D_80134C3C = { 0x0a, 0xff, 0x0a };
+/* MOD (summoning colour): the two species whose summoning draws its floor rings in red (Chaosdramon, NeoCrimson). Only
+ * the particles' own copy of the colour changes, so the final boss's summoning keeps its green */
+#define EAB_RED_SUMMON_SPECIES0 289
+#define EAB_RED_SUMMON_SPECIES1 402
 SVECTOR MAIN_D_80134C40 = { 0 };
 int8_t MAIN_D_80134C48 = 1;
 
@@ -422,6 +426,10 @@ void EAB_tickSpawn(int32_t instanceId)
 			                       EAB_D_8006179C[state->frame % 18]);
 			angle = lerp(0, 0x80, 0x32, 0x122, state->frame);
 			particleColor.g = particleColor.g * _sin(angle) / 4096;
+			if (entity->type == EAB_RED_SUMMON_SPECIES0 || entity->type == EAB_RED_SUMMON_SPECIES1) { /* MOD (summoning colour): the floor's rings red, not green */
+				particleColor.r = particleColor.g;
+				particleColor.g = 0x0a;
+			}
 			EAB_addParticle(&entity->posData->location, &particleColor);
 		}
 		if ((state->frame >= 0x32) && (state->frame < 0x123)) {
