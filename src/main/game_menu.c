@@ -4181,9 +4181,9 @@ void renderDigimonStatsView(void)
 	}
 }
 
-/* MOD (boosted techniques): the species' boosted technique shows its raised power in red with an up arrow
- * and its lowered MP cost in blue with a down arrow */
-/* mode 0: red, up; 1: blue, down; 2: the black edge of the up arrow, one pixel wider all round (added after it, so
+/* MOD (boosted techniques): the species' boosted technique shows its raised power with an up arrow and its
+ * lowered MP cost with a down arrow, both in green */
+/* mode 0: up; 1: down; 2: the black edge of the up arrow, one pixel wider all round (added after it, so
  * drawn under it) */
 static void renderBoostArrow(int32_t x, int32_t y, int32_t mode, int32_t otz)
 {
@@ -4192,11 +4192,10 @@ static void renderBoostArrow(int32_t x, int32_t y, int32_t mode, int32_t otz)
 	int32_t step = 1;
 	int32_t r = 0, g = 0, b = 0;
 
-	if (mode == 0) {
-		r = 0xff; g = 0x60; b = 0x50;
+	if (mode < 2) {
+		r = 0x50; g = 0xe0; b = 0x60;
 	}
 	if (mode == 1) {
-		r = 0x60; g = 0xb0; b = 0xff;
 		y += 6;
 		step = -1;
 	}
@@ -4217,7 +4216,7 @@ static void renderBoostedNumbers(int32_t moveId, int32_t x, int32_t y, int32_t l
 	for (i = 0; i < 2; i++) { /* the power, then the MP cost: beside it in the list, under it in the panel */
 		value = modBoost(type, moveId, i);
 		if (i) value *= 3;
-		renderNumber(boosted ? 6 - i * 4 : 0, x, y, 3, value, otz);
+		renderNumber(boosted ? 7 : 0, x, y, 3, value, otz); /* TEXT_COLORS 7: green */
 		if (boosted) renderBoostArrow(x + 0x19, y + 2, i, otz); /* 3 px after the digits, centred on their 10 rows */
 		if (list) x += 0x29; else y += 0x11;
 	}
