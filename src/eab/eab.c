@@ -346,16 +346,36 @@ void EAB_removeRings(void)
 	}
 }
 
+/* MOD (fps): the spawn's full-screen flash, fade and backdrop were added to the ordering table by the tick, which
+ * reaches only the first render pass of a tick: at 30 and 60 fps the backdrop (and the white flash) showed on every
+ * other frame and the room behind it flickered through. The render runs on every pass and draws what the tick
+ * would have drawn at this frame (EAB_tickSpawn's phases, by frame number). */
 void EAB_renderSpawn(void)
 {
+	EabState *state;
+	VECTOR color;
+	int32_t frame;
+
+	state = &EAB_D_800617E8;
+	frame = state->frame;
+	if (frame >= 0x2d && frame <= 0x32) {
+		color = EAB_D_800617B0;
+		EAB_renderFlash(&color);
+	}
+	if (frame >= 0x32 && frame < 0x53) {
+		color.vx = lerp(0xff, 0, 0x32, 0x52, frame);
+		color.vy = color.vz = color.vx;
+		EAB_renderFlash(&color);
+	}
+	if (frame >= 0x32 && frame <= 0x140) {
+		color = EAB_D_800617C0;
+		EAB_renderBackdrop(&color);
+	}
 }
 
 void EAB_tickSpawn(int32_t instanceId)
 {
-	VECTOR flashColor;
-	VECTOR fadeColor;
 	RGB8 particleColor;
-	VECTOR overlayColor;
 	VECTOR viewRef;
 	VECTOR viewPos;
 	SVECTOR rotation;
@@ -376,10 +396,6 @@ void EAB_tickSpawn(int32_t instanceId)
 
 	switch (state->phase) {
 	case 0:
-		if (state->frame >= 0x2d) {
-			flashColor = EAB_D_800617B0;
-			EAB_renderFlash(&flashColor);
-		}
 		if (state->frame < 0x32) {
 			break;
 		}
@@ -399,11 +415,6 @@ void EAB_tickSpawn(int32_t instanceId)
 		if (state->frame == 0xd2) {
 			startAnimation(entity, 0x33);
 		}
-		if ((state->frame >= 0x32) && (state->frame < 0x53)) {
-			fadeColor.vx = lerp(0xff, 0, 0x32, 0x52, state->frame);
-			fadeColor.vy = fadeColor.vz = fadeColor.vx;
-			EAB_renderFlash(&fadeColor);
-		}
 		if (EAB_D_8006179C[state->frame % 18] != 0) {
 			particleColor = MAIN_D_80134C3C;
 			particleColor.g = lerp(0x32, 0xe6, 1, 5,
@@ -412,8 +423,6 @@ void EAB_tickSpawn(int32_t instanceId)
 			particleColor.g = particleColor.g * _sin(angle) / 4096;
 			EAB_addParticle(&entity->posData->location, &particleColor);
 		}
-		overlayColor = EAB_D_800617C0;
-		EAB_renderBackdrop(&overlayColor);
 		if ((state->frame >= 0x32) && (state->frame < 0x123)) {
 			ENTITY1_WIREFRAME_TOTAL = lerp(0x80, 0, 0x32, 0x122, state->frame);
 			ENTITY1_WIREFRAME_TOTAL = 0x10 - (_sin(ENTITY1_WIREFRAME_TOTAL) * 16 / 4096);
