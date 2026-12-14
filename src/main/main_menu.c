@@ -156,7 +156,8 @@ typedef struct {
 	int8_t tamerStartTileX;
 	int8_t tamerStartTileY;
 	int8_t tamerWaypointActive;
-	uint8_t unknown4E1[0x1B];
+	uint8_t keeperNew[3]; /* MOD: was unknown (0 in every original save): the Item Keeper's counts of items 128.. (MOD_KEEPER_NEW) */
+	uint8_t unknown4E4[0x18]; /* MOD: the version word (getSaveVersion) */
 	int32_t checksum;
 	RegisteredDigimon battleRegistrationData[40];
 } SavegamePayload;
@@ -172,7 +173,8 @@ SAVE_LAYOUT_CHECK(inventorySize, sizeof(((SavegamePayload *)0)->inventory) == 0x
 SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) == 0x467);
 SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
 SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
-SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E1) + 3 == 0x4E4);
+SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
+SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
 
 /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
  * saves scatter tagged records through unused VS-registration bytes in each
@@ -4586,6 +4588,7 @@ void loadSavegame(SavegamePayload *savegame)
 	TOURNAMENT_WINS = savegame->tournamentWins;
 	TOURNAMENTS_LOST = savegame->tournamentsLost;
 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
+	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
 	for (i = 0; i < 6; i++) {
 		MOD_CARD_STOCK[i] = SCRIPT_STATE_PTR->smth[i] == 255 ? CARD_NONE : SCRIPT_STATE_PTR->smth[i];
@@ -4658,6 +4661,7 @@ void writeSavegame(SavegamePayload *savegame)
 	savegame->tournamentWins = TOURNAMENT_WINS;
 	savegame->tournamentsLost = TOURNAMENTS_LOST;
 	memcpy(savegame->scriptState, SCRIPT_STATE_PTR, 0x17C);
+	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_NEW); /* MOD (Item Keeper, items past 128) */
 	memcpy(savegame->tamerWaypointX, TAMER_WAYPOINT_X, 0x1E);
 	memcpy(savegame->tamerWaypointY, TAMER_WAYPOINT_Y, 0x1E);
 	savegame->tamerPreviousTileX = TAMER_PREVIOUS_TILE_X;
@@ -4696,7 +4700,7 @@ static int32_t getSaveVersion(SavegamePayload *savegame)
 {
 	uint8_t *w;
 
-	w = &savegame->unknown4E1[3];
+	w = savegame->unknown4E4;
 	if (w[0] == 'D' && w[1] == 'W' && w[2] == '2' && w[3] == '\0') {
 		return w[4];
 	}
@@ -5258,7 +5262,7 @@ static void prepareSaveFile(int32_t fromRam)
 	{ uint8_t layout = 3; p = putRecord(p, SAVE_TAG_TECHNIQUE_LAYOUT, &layout, 1); }
 	/* MOD (tier 2): the story state's records go here */
 	putRecord(p, SAVE_TAG_END, 0, 0);
-	p = &savegame->unknown4E1[3];
+	p = savegame->unknown4E4;
 	p[0] = 'D';
 	p[1] = 'W';
 	p[2] = '2';
@@ -5501,9 +5505,9 @@ static void dropAbsentSaveContent(void)
 	}
 	memcpy(SAVE_FILE.saves[0].partnerData, learned, 0x10);
 	dropAbsentRegistered(SAVE_FILE.saves[0].battleRegistrationData, 40);
-	for (i = 0; i < 0x80; i++) { /* the item keeper's stock: a count per item id */
-		if (SCRIPT_STATE_PTR->smth[0x54 + i] != 0 && ITEM_PARA[i].name[0] == '\0') {
-			SCRIPT_STATE_PTR->smth[0x54 + i] = 0;
+	for (i = 0; i < NUM_ITEMS; i++) { /* the item keeper's stock: a count per item id (MOD: items past 128 too) */
+		if (*keeperCount(i) != 0 && ITEM_PARA[i].name[0] == '\0') {
+			*keeperCount(i) = 0;
 		}
 	}
 	equipped = PARTNER_ENTITY.digimonEntity.stats.base.moves;

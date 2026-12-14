@@ -1959,6 +1959,17 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
 	0x0b, 0x0b, 0x0b,
 };
 
+/* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
+uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
+
+uint8_t *keeperCount(int32_t item)
+{
+	if (item < NUM_ORIGINAL_ITEMS) {
+		return &SCRIPT_STATE_PTR->smth[0x54 + item];
+	}
+	return &MOD_KEEPER_NEW[item - NUM_ORIGINAL_ITEMS];
+}
+
 uint8_t EVOLUTION_ITEM_TARGET[44] = {
 	0x05, 0x09, 0x15, 0x24, 0x2f, 0x26, 0x08, 0x06,
 	0x22, 0x30, 0x14, 0x25, 0x00, 0x07, 0x32, 0x21,

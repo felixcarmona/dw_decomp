@@ -1033,7 +1033,7 @@ void tickItemKeeper(void)
 
 	switch (SCRIPT_STATE_2) {
 	case 0:
-		allocateItemMenuBox(&ITEM_MENU_LEFT, 0x100, 5, 0x88, 0x28,
+		allocateItemMenuBox(&ITEM_MENU_LEFT, NUM_ITEMS * 2, 5, 0x88, 0x28, /* MOD: was 0x100, a row per item */
 		                    6, 0x4a);
 		allocateItemMenuBox(&ITEM_MENU_RIGHT,
 		                    INVENTORY.size << 1, 5, 0x88, 0x28,
@@ -1724,14 +1724,12 @@ void itemKeeperFillItemList(void)
 {
 	uint8_t i;
 	int32_t hasFreeSlot;
-	uint8_t *counts;
 	uint8_t *out;
 	uint8_t j;
 	uint8_t size;
 	uint8_t c;
 
 	hasFreeSlot = 0;
-	counts = &SCRIPT_STATE_PTR->smth[0x54];
 	out = ITEM_MENU_LEFT->buf;
 	ITEM_MENU_LEFT->itemCount = 0;
 	size = INVENTORY.size;
@@ -1743,8 +1741,8 @@ void itemKeeperFillItemList(void)
 		}
 	}
 
-	for (j = 0; j < 0x80; j++) {
-		c = *counts++;
+	for (j = 0; j < NUM_ITEMS; j++) { /* MOD: was 0x80; the items past them too (keeperCount) */
+		c = *keeperCount(j);
 		if (c == 0) {
 			continue;
 		}
@@ -1777,9 +1775,7 @@ next:;
 			i = INVENTORY.types.array[j];
 			c = INVENTORY.amounts.array[j];
 			*out++ = i;
-			/* MOD: an item past the disc's 128 has no count to keep, and a kept quest item stays in the bag */
-			if (i < NUM_ORIGINAL_ITEMS && !ITEM_IS_KEPT(i) &&
-			    (SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
+			if (*keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too */
 				*out++ = c | 0x80;
 			} else {
 				*out++ = c;
@@ -2274,7 +2270,7 @@ int32_t keeperMoveOne(void)
 			return 0;
 		}
 
-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= 1;
+		*keeperCount(item) -= 1;
 		giveItem(item, 1);
 		itemKeeperFillItemList();
 		keeperScrollLeftToItem(item);
@@ -2296,7 +2292,7 @@ int32_t keeperMoveOne(void)
 		}
 
 		removeItem(item, 1);
-		(SCRIPT_STATE_PTR->smth + item)[0x54] += 1;
+		*keeperCount(item) += 1;
 		itemKeeperFillItemList();
 		keeperScrollRightToItem(item);
 		keeperScrollLeftToItem(item);
@@ -2334,7 +2330,7 @@ int32_t keeperMoveTen(void)
 			return 0;
 		}
 
-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= 0xa;
+		*keeperCount(item) -= 0xa;
 		giveItem(item, 0xa);
 		itemKeeperFillItemList();
 		keeperScrollLeftToItem(item);
@@ -2356,13 +2352,13 @@ int32_t keeperMoveTen(void)
 			return 0;
 		}
 
-		count = (SCRIPT_STATE_PTR->smth + item)[0x54];
+		count = *keeperCount(item);
 		if (count >= 0x5a) {
 			return 0;
 		}
 
 		removeItem(item, 0xa);
-		(SCRIPT_STATE_PTR->smth + item)[0x54] += 0xa;
+		*keeperCount(item) += 0xa;
 		itemKeeperFillItemList();
 		keeperScrollRightToItem(item);
 		keeperScrollLeftToItem(item);
@@ -2396,7 +2392,7 @@ int32_t keeperMoveStack(void)
 			amount = cap;
 		}
 
-		(SCRIPT_STATE_PTR->smth + item)[0x54] -= amount;
+		*keeperCount(item) -= amount;
 		giveItem(item, amount);
 		itemKeeperFillItemList();
 		keeperScrollLeftToItem(item);
@@ -2414,13 +2410,13 @@ int32_t keeperMoveStack(void)
 		}
 
 		amount &= 0x7f;
-		cap = econCap(MOD_ECON_STACK_CAP, 255) - (SCRIPT_STATE_PTR->smth + item)[0x54];
+		cap = econCap(MOD_ECON_STACK_CAP, 255) - *keeperCount(item);
 		if (cap < amount) {
 			amount = cap;
 		}
 
 		removeItem(item, amount);
-		(SCRIPT_STATE_PTR->smth + item)[0x54] += amount;
+		*keeperCount(item) += amount;
 		itemKeeperFillItemList();
 		keeperScrollRightToItem(item);
 		keeperScrollLeftToItem(item);
