@@ -425,7 +425,7 @@ int32_t modStoryChoice(void)
 static char LANG_PATCH_FILE[] = "LANGEN.BIN";
 static char *langPatchFile(int32_t lang)
 {
-    static const char codes[] = "ENESPTFRDEITJACAZH";
+    static const char codes[] = "ENESPTFRDEITJACAZHID";
     LANG_PATCH_FILE[4] = codes[lang * 2];
     LANG_PATCH_FILE[5] = codes[lang * 2 + 1];
     return LANG_PATCH_FILE;

@@ -15,7 +15,8 @@
 #define MOD_LANG_CA	7
 #define MOD_LANG_ZH	8
 #define MOD_LANG_ZH_HANS	8
-#define MOD_LANGS	9
+#define MOD_LANG_ID	9
+#define MOD_LANGS	10
 
 #include <lang_build.h>
 

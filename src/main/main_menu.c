@@ -6279,7 +6279,7 @@ static uint8_t MOD_OPT_W[MOD_OPT_ROWS * 3];
 static uint8_t MOD_OPT_LANG_W[1 + MOD_LANGS];
 extern int32_t MOD_COLD_CACHE_TYPE;
 extern uint32_t MOD_LANGUAGE_AVAILABLE;
-static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "" };
+static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "", MOD_OPT_STR_INDONESIAN };
 
 /* Keep the MENU text lookup a leaf. Language names and their selector are resident. */
 static __attribute__((noinline)) char *modOptionLanguageName(int32_t value)
@@ -6684,6 +6684,7 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
     MenuHighlight selected = {0};
     int32_t i, x, y, end, lang, sx, sy;
     const uint8_t *run;
+    const uint32_t *palette;
     uint32_t colour;
     text = (POLY_FT4 *)GsGetWorkBase();
     lang = modLanguageAt(MOD_BOOT_LANGUAGE_CURSOR);
@@ -6700,11 +6701,12 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
         lang = modLanguageAt(i);
         sx = 16 + (i & 1) * 152;
         sy = 66 + (i / 2) * 26;
-        run = MOD_FLAG_RUNS + MOD_FLAG_OFFSET[lang];
+        run = MOD_FLAG_RUNS + (MOD_FLAG_OFFSET[lang] & 1023);
+        palette = MOD_FLAG_PALETTE + (MOD_FLAG_OFFSET[lang] >> 10);
         for (y = 0; y < 16; y++) {
             for (x = 0; x < 24; x += end) {
                 end = *run++;
-                colour = MOD_FLAG_PALETTE[lang][end >> 5];
+                colour = palette[end >> 5];
                 end &= 31;
                 modFlagRect(sx+x, sy+y, end, 1, colour);
             }
