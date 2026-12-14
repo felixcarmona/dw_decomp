@@ -879,8 +879,7 @@ static void olRenderBox(void)
 			}
 			c[0] = '0' + (l->members > 2 ? 2 : l->members);
 			drawString(c, 92, uvY);
-			c[0] = '/';
-			drawString(c, 104, uvY);
+			drawString("\xF0\x61", 104, uvY); /* the font's own slash (as the name keyboard's); '/' has no glyph */
 			c[0] = '2';
 			drawString(c, 112, uvY);
 		}
