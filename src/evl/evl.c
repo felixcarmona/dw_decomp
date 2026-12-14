@@ -615,6 +615,7 @@ shards:
 		}
 		if (frame == 0x11c) {
 			EVL_solidAndLoaded(data); /* MOD (evolution cancel): shared with the cancel */
+			MOD_EVO_CANCEL = 0; /* MOD (evolution cancel): evolved, nothing to cancel or to hold (was in main) */
 			PARTNER_WIREFRAME_TOTAL = 0;
 			EVL_applyEvolution(ENTITY_TABLE[1], &PARTNER_ENTITY.digimonEntity.stats, data->para, data->evoTarget);
 			waitForSoundBufferLoading(3);
@@ -1391,6 +1392,10 @@ void EVL_initEvoSequence(void)
 	data = &EVO_SEQUENCE_DATA;
 	instance = 0;
 	partner = data->partner;
+	/* MOD (evolution cancel): the cancel's statics are in main's small data, not in the overlay, so a scene loaded
+	 * again finds what the last one left: a cancelled scene's phase would hold the next scene forever (the hold and
+	 * the ring are cleared by the scene's first tick) */
+	EVL_cancelPhase = 0;
 	data->timer = 0;
 	data->unk_0x8 = 0;
 	data->state = 0;
