@@ -31,6 +31,11 @@ extern FileEntry FILE_OFFSET_TABLE[];
 int32_t fileEntryIs(FileEntry *entry, char *name);
 uint32_t fileNameHash(char *name);
 FileEntry *findFileEntry(char *name);
-extern const int16_t FILE_TABLE_NEW_FIRST; /* MOD (language): the first of the new files (NEW_FILES) */
+/* MOD (language): the language file slot, the last rows before the table's end (file_table_us.c) */
+typedef struct {
+	FileEntry *entries;
+	uint32_t count;
+} LangSlot;
+extern const LangSlot LANG_SLOT;
 
 #endif

@@ -347,13 +347,14 @@ int32_t modFileOnDisc(char *name)
  * MOD (language): a file's copy in the language, and a map background's (.TFS, and the .MAP whose sprites cover a sign)
  * with its signs translated (the Spanish copy also has them in Spanish; MAP SIGNS ORIGINAL reads the disc's .TFS), from
  * the table tools/build-full.sh writes (LANG_FILES: the name, its Spanish copy, its copy with English signs); the file
- * itself when the disc has no such copy. A row is the name's FNV-1a hash and the copies' places among the new files
- * (tools/gen_lang_files.py, which refuses a hash two names of the disc share): the names are FILE_OFFSET_TABLE's.
+ * itself when the disc has no such copy. A row is the name's FNV-1a hash and the copies' rows in the language file
+ * slot (LANG_SLOT, file_table_us.c: the active language's copies, written with the language), from
+ * tools/gen_lang_files.py, which refuses a hash two names of the disc share.
  */
 typedef struct __attribute__((packed)) {
 	uint32_t hash : 24;
 	uint16_t copy;
-	uint16_t original; /* Spanish, English signs: a place after FILE_TABLE_NEW_FIRST, 0xFFFF none */
+	uint16_t original; /* Spanish, English signs: a row of LANG_SLOT, 0xFFFF none */
 } LangFileRow;
 _Static_assert(sizeof(LangFileRow) == 7, "language routes use seven bytes");
 
@@ -384,14 +385,14 @@ char *modLangFile(char *name)
 			return name;
 		}
 		copy = !MOD_OPT_STORY && row->original != 0xFFFF ? row->original : row->copy;
-		if (copy == 0xFFFF || (!tfs && MOD_LANG == MOD_LANG_EN)) {
+		if (copy == 0xFFFF || (uint32_t)copy >= LANG_SLOT.count || (!tfs && MOD_LANG == MOD_LANG_EN)) {
 			return name;
 		}
-        key = FILE_OFFSET_TABLE[FILE_TABLE_NEW_FIRST + copy].nameHash;
+        key = LANG_SLOT.entries[copy].nameHash;
         MOD_LANG_NAME[0] = '@';
         for (digit = 0; digit < 8; digit++) MOD_LANG_NAME[digit+1] = "0123456789ABCDEF"[(key >> (28-digit*4)) & 15];
         MOD_LANG_NAME[9] = 0;
-		return FILE_OFFSET_TABLE[FILE_TABLE_NEW_FIRST + copy].sector != 0 ? MOD_LANG_NAME : name;
+		return LANG_SLOT.entries[copy].sector != 0 ? MOD_LANG_NAME : name;
 	}
 	return name;
 }
