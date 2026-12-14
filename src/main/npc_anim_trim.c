@@ -33,8 +33,8 @@ typedef struct {
 	int32_t last;		/* ... by the last one */
 } NpcTrimStats;
 
-extern const uint32_t NPC_ANIM_IMPORT_KEEP[2];
-extern const uint32_t NPC_ANIM_KEEP_MASKS[][2];
+extern const uint32_t NPC_ANIM_IMPORT_KEEP;
+extern const uint32_t NPC_ANIM_KEEP_MASKS[];	/* slots 32 and up are always kept */
 extern const uint8_t NPC_ANIM_KEEP_INDEX[NUM_ORIGINAL_DIGIMON];
 NpcTrimStats MOD_NPC_TRIM_STATS;
 int32_t MOD_NPC_STUB_HITS;	/* startAnimation landed on a stub (should stay 0) */
@@ -107,13 +107,15 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
 	int32_t stubBytes;
 	int16_t *anim0;
 	int16_t *stub;
-	const uint32_t *mask;
+	uint32_t mask;
 
 	if ((type < 0) || (type >= SPECIES_COUNT)) {
 		return size;
 	}
-	mask = type < NUM_ORIGINAL_DIGIMON
-		? NPC_ANIM_KEEP_MASKS[NPC_ANIM_KEEP_INDEX[type]] : NPC_ANIM_IMPORT_KEEP;
+	/* a field twin (npcSpeciesType) plays its original's script animations */
+	i = npcSpeciesType(type, 1);
+	mask = i < NUM_ORIGINAL_DIGIMON
+		? NPC_ANIM_KEEP_MASKS[NPC_ANIM_KEEP_INDEX[i]] : NPC_ANIM_IMPORT_KEEP;
 	tab = (uint32_t *)(mmd + ((uint32_t *)mmd)[1]);
 	animBytes = size - ((uint32_t *)mmd)[1];
 
@@ -135,7 +137,7 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
 		if ((o == 0) || (o & COLD_ANIM_FLAG)) {
 			continue;
 		}
-		isKept = (mask[i >> 5] >> (i & 31)) & 1;
+		isKept = ((mask >> (i & 31)) | (i >> 5)) & 1;	/* i < 64 */
 		for (j = 0; (j < ns) && (starts[j] != o); j++);
 		if (j == ns) {
 			for (k = ns++; (k > 0) && (starts[k - 1] > o); k--) {
@@ -154,10 +156,12 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
 		}
 	}
 
-	/* the stub: frame count 1, slot 0's first pose, end */
+	/* the stub: frame count 1, slot 0's first pose, an empty key at frame 1, end
+	 * (tickAnimation reads an instruction at frame 1: without the key it would take
+	 * the end word for one and run on into the bytes after the model) */
 	anim0 = (int16_t *)((uint8_t *)tab + tab[0]);
 	poseWords = (DIGI_PARA(type).boneCount - 1) * ((anim0[0] & 0x8000) ? 9 : 6);
-	stubBytes = (poseWords + 2) * 2;
+	stubBytes = (poseWords + 3) * 2;
 	if (dropped < (uint32_t)stubBytes + 16) {
 		return size;
 	}
@@ -186,7 +190,8 @@ int32_t compactNpcModel(int32_t type, uint8_t *mmd, int32_t size)
 	stub = (int16_t *)((uint8_t *)tab + pos);
 	stub[0] = (anim0[0] & 0x8000) | 1;
 	copyDown16((uint16_t *)&stub[1], (uint16_t *)&anim0[1], poseWords);
-	stub[poseWords + 1] = 0;
+	stub[poseWords + 1] = 1;
+	stub[poseWords + 2] = 0;
 	pos += stubBytes;
 
 	return ((uint8_t *)tab - mmd) + pos;
