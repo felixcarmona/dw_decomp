@@ -175,6 +175,9 @@ static void *evl_functions[] = {
 
 int32_t MAIN_D_801349E4 = EVL_MMD_BUFFER;
 RGB8 MAIN_D_801349E8 = { 0x0a, 0xff, 0x0a };
+/* MOD (scene colour): the one species whose evolution scene draws its floor rings in red. Only the particles' own copy
+ * of the colour changes, so nothing is left to restore for the next scene */
+#define EVL_RED_SCENE_SPECIES 289
 SVECTOR MAIN_D_801349EC = { 0 };
 int8_t MAIN_D_801349F4 = 1;
 SVECTOR MAIN_D_801349F8 = { 0 };
@@ -508,6 +511,10 @@ void EVL_tickEvoSequence(int32_t instanceId)
 		if (EVL_D_80063F28[frame % 18] != 0) {
 			color = MAIN_D_801349E8;
 			color.g = lerp(0x32, 0xe6, 1, 5, EVL_D_80063F28[frame % 18]);
+			if (data->digimonId == EVL_RED_SCENE_SPECIES) { /* MOD (scene colour): the floor's rings red, not green */
+				color.r = color.g;
+				color.g = 0x0a;
+			}
 			EVL_spawnParticle(&EVL_D_80064D40, &color);
 		}
 		if ((data->timer >= 0x70) && (data->timer < 0xcdL)) {
