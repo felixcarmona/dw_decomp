@@ -47,7 +47,7 @@ typedef struct {
 typedef struct {
 	uint8_t count;   /* entries in use */
 	uint8_t used;    /* rewinds this egg has made */
-	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again) */
+	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18) */
 	uint8_t pending; /* a rewind the script started, for EVL_applyEvolution (always 0 when saved) */
 	ModLineEntry entry[MOD_LINE_MAX];
 } ModPartnerLine;
