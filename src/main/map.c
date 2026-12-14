@@ -4596,6 +4596,15 @@ ModCamCfg MOD_CAM_CFG = { 450, 100, 300, 130, 0x800, 0, 1, 0, 0x1000, 0 };
 
 DVECTOR MOD_CAM_SHIFT;          /* px: the scroll point minus the tamer's feet, on screen */
 static int32_t modCamFromTamer; /* createCameraMovement aims at the tamer */
+/* Scroll debt (tickCameraFollowPlayer): how far the scroll is held behind the
+ * tamer's framing while a camera band is read. It is kept while the follow is
+ * off (a talk, a menu, a won or fled battle, which keeps the field's scroll):
+ * dropping it there left the tamer off his framing until the screen was
+ * entered again. Only an absolute placement of the scroll (a map load:
+ * initializeDrawingOffsets; a script pan or Continue: modCameraTargetOffsets)
+ * clears it. */
+static int16_t modCamDebtX;
+static int16_t modCamDebtY;
 
 /* where the scroll point should be, relative to the tamer's feet (px): for a partner taller
  * than liftFrom, part of the way (liftPct % at liftFrom + liftMax and above) to the middle
@@ -4736,6 +4745,7 @@ void initializeDrawingOffsets(MapTileData *tiles)
 	gte_rtps();
 	gte_stsxy(&tamerScreen);
 	modCamTarget(&MOD_CAM_SHIFT); /* MOD (camera): the scroll point, not the feet */
+	modCamDebtX = modCamDebtY = 0;
 	tamerScreen.vx += MOD_CAM_SHIFT.vx;
 	tamerScreen.vy += MOD_CAM_SHIFT.vy;
 	MAP_TILE_DATA.cameraX += tamerScreen.vx - viewScreen.vx;
@@ -4941,8 +4951,6 @@ static __attribute__((noinline)) int32_t modCamBandReady(int32_t flags)
 
 /* Scroll debt is consumed gradually after a band arrives, including with the
  * pad released. Entities, animation, input and the file queue keep ticking. */
-static int16_t modCamDebtX;
-static int16_t modCamDebtY;
 #define MOD_CAM_DEBT_MAX	48	/* px: the whole tamer stays on the screen */
 
 void tickCameraFollowPlayer(void)
@@ -5042,7 +5050,7 @@ void tickCameraFollowPlayer(void)
 				 ((MAP_TILE_DATA.cameraY < oldCameraY) ? 0x1000 : 0x4000), 0);
 		tfsCameraDone();
 	} else {
-		modCamDebtX = modCamDebtY = 0;
+		/* The debt stays: it is repaid once the follow resumes (see modCamDebtX). */
 		/* A scripted pan owns its pending band until its next tick/upload. */
 		if (GAME_STATE != 0 || CAMERA_HAS_TARGET == 0) tfsCameraDone();
 		if (GAME_STATE == 1 && CAMERA_HAS_TARGET == 0 && MOD_CAM_CFG.battle != 0) {
@@ -5352,6 +5360,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
 	SVECTOR screenTarget;
 	SVECTOR screenView;
 
+	modCamDebtX = modCamDebtY = 0; /* MOD (camera): an absolute endpoint */
 	SetRotMatrix(&GsWSMATRIX);
 	SetTransMatrix(&GsWSMATRIX);
 	copyVector(&target, worldTarget);
