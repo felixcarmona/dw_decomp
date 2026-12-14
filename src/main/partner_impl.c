@@ -1652,6 +1652,9 @@ int32_t partnerWillRefuseItem(void)
 		return 1;
 	if ((item >= 0x21) && (item < 0x26))
 		return 1;
+	/* MOD (care-free partner): food is refused, and not used up */
+	if (type == MOD_CARE_FREE_SPECIES && (((item >= 0x26) && (item < 0x47)) || (item == 0x79) || (item == 0x7A)))
+		return 1;
 
 	if (((item >= 0x47) && (item < 0x73)) ||
 	    ((item >= 0x7C) && (item < 0x80)) || (item == 0x83)) {
@@ -2271,10 +2274,16 @@ void tickConditions(void)
 	    CURRENT_FRAME == LAST_HANDLED_FRAME || FADE_PROTECTION == 1)
 		return;
 	tickDeathCondition();
-	tickSleepMechanics();
-	tickSicknessMechanics();
-	tickTirednessMechanics();
-	tickHungerMechanics();
+	if (PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
+		PARTNER_PARA.condition &= ~MOD_CARE_FREE_NEEDS;
+		PARTNER_PARA.tiredness = 0;
+		setSleepDisabled(1);
+	} else {
+		tickSleepMechanics();
+		tickSicknessMechanics();
+		tickTirednessMechanics();
+		tickHungerMechanics();
+	}
 	tickUnhappinessMechanics();
 	tickConditionBoundaries();
 	PARTNER_PARA.areaEffectTimer += clockAdvance();

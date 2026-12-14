@@ -2195,6 +2195,8 @@ void addGameMenu(void)
 	} else {
 		MENU_OPTIONS[6].disabled = 1;
 	}
+	/* MOD (care-free partner): Praise and Scold greyed out */
+	MENU_OPTIONS[4].disabled = MENU_OPTIONS[5].disabled = PARTNER_ENTITY.digimonEntity.entity.type == MOD_CARE_FREE_SPECIES;
 	TRIANGLE_MENU_STATE = 0;
 	addObject(0xfa4, 0, (void (*)(int32_t))tickTriangleMenu, NULL);
 }
