@@ -1060,6 +1060,7 @@ ASSERT(OVL_READ_END(.DGET) <= LOAD_AREA_END, "DGET overlay overflows the load ar
 ASSERT(OVL_READ_END(.DGET) <= OVL_TRN_BASE, "DGET overlay (in whole sectors) overlaps TRN's slot")
 /* MOD (shop overlay): read on the shop screens, where TRN never is; its whole sectors stay below TRN's slot and TEXTURE_BUFFER */
 ASSERT(OVL_READ_END(.SHOP) <= OVL_TRN_BASE, "SHOP overlay (in whole sectors) overlaps TRN's slot")
+ASSERT(OVL_END(.shop_state) <= OVL_TRN_BASE, "the new game's partner page state (after SHOP) overlaps TRN's slot")
 ASSERT(OVL_READ_END(.TRN) <= OVL_TRN_MAX_END, "TRN overlay is larger than the original's slot")
 ASSERT(OVL_READ_END(.TRN2) <= OVL_TRN_MAX_END, "TRN2 overlay is larger than the original's slot")
 /*
