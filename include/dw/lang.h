@@ -16,8 +16,14 @@
 #define MOD_LANG_ZH	8
 #define MOD_LANG_ZH_HANS	8
 #define MOD_LANG_ID	9
-#define MOD_LANGS	10
+#define MOD_LANG_ZH_HANT	10
+#define MOD_LANGS	11
+/* Chinese in either script: 8 (Simplified) and 10 (Traditional, Hong Kong) are the only values that give 8 with bit 1
+ * cleared. Both share the Chinese runtime (LANGZH.BIN / LANGZT.BIN on an 8 MB console) and its screen layouts. */
+#define MOD_LANG_IS_ZH(lang)	(((lang) & ~2) == MOD_LANG_ZH)
 
 #include <lang_build.h>
+
+#define MOD_LANG_BUILD_ZH	(MOD_LANG_BUILD == MOD_LANG_ZH_HANS || MOD_LANG_BUILD == MOD_LANG_ZH_HANT)
 
 #endif

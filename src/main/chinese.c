@@ -45,7 +45,8 @@ DigimonPara *zhSpeciesPara(DigimonPara *para, int32_t type)
     return &ZH_PARA[type];
 }
 
-int32_t zhStart(void)
+/* LANG: the Chinese being started (MOD_LANG_ZH_HANS or MOD_LANG_ZH_HANT), whose container is at ZH_BASE. */
+int32_t zhStart(int32_t lang)
 {
     uint32_t *h = ZH_HEADER;
     uint32_t *font = (uint32_t *)ZH_FONT;
@@ -63,7 +64,7 @@ int32_t zhStart(void)
         patch[0] != 0x504C5744 || ((uint32_t *)(ZH_BASE+0x60000))[0] != 0x385A5744 ||
         ((uint32_t *)(ZH_BASE+0x60000))[1] != 1 || ((uint32_t *)(ZH_BASE+0x60000))[2] != 95+font[6] ||
         ((uint32_t *)(ZH_BASE+0x60000))[3] != 18) return 0;
-    entry = findFileEntry("LANGZH.BIN");
+    entry = findFileEntry(lang == MOD_LANG_ZH_HANT ? "LANGZT.BIN" : "LANGZH.BIN");
     if (!entry || !entry->sector) return 0;
     /* Validate all writes before changing the active language's resident data. */
     run = patch + 2;
@@ -80,7 +81,7 @@ int32_t zhStart(void)
     }
     if (followName) {
         int32_t previous = MOD_LANG;
-        MOD_LANG = MOD_LANG_ZH;
+        MOD_LANG = lang;
         modPartnerNameSetSpecies(type);
         MOD_LANG = previous;
     }
@@ -177,9 +178,10 @@ int32_t zhPreviousFont(void)
     int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
     if (type > 0 && (uint32_t)type < NUM_DIGIMON &&
         !strcmp(PARTNER_ENTITY.name, (char *)ZH_NAMES + type * 20)) {
+        int32_t previous = MOD_LANG;
         MOD_LANG = MOD_LANG_EN;
         modPartnerNameSetSpecies(type);
-        MOD_LANG = MOD_LANG_ZH;
+        MOD_LANG = previous;
     }
     return ZH_PREVIOUS_FONT;
 }

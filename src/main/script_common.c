@@ -1712,7 +1712,7 @@ void calculateItemListStrings(ItemMenuBox *box, uint8_t row, int32_t isLast)
 	len = strlen(name);
 	pad = len < 16 ? 8 - (len >> 1) : 0;
 	/* Chinese names use full-width glyphs; keep both fields under their headings. */
-	pad = MOD_LANG == MOD_LANG_ZH ||
+	pad = MOD_LANG_IS_ZH(MOD_LANG) ||
 	      measureString2(name) + pad * 8 + measureString2(got) > 218 - 22; /* both drawn by drawString2 */
 	*out++ = pad ? textFitCode(name, 0x72 - 6 - 12) : 1;
 	*out++ = (item & 0x80) != 0 ? 1 : 3;
@@ -3007,7 +3007,7 @@ void updateItemMenuLine(ItemMenuBox *box, int32_t style)
 
 	/* A shorter Chinese name needs the whole recycled slot cleared, including
 	 * its padding. Half-width Item Bank rows must preserve the adjacent list. */
-	if (MOD_LANG == MOD_LANG_ZH) {
+	if (MOD_LANG_IS_ZH(MOD_LANG)) {
 		setRECT(&area, outX, row * 12, outClut + 1, 12);
 		clearTextSubArea(&area);
 	}

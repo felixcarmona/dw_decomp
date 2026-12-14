@@ -11,13 +11,14 @@ largest group; a shorter group ends with empty rows. LANGxx.BIN patches just the
 seven-byte route rows and its slot rows. All filenames in the original table and NEW_FILES must have
 distinct nonzero keys.
 
-  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID] ..."
+  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID:-] ..."
                          --new "NAME ..." --table src/main/file_table_us.c [--slot SLOT.h]
 """
 import argparse, os, re, sys
 
-LANGS = 10  # en es pt-br fr de it ja ca zh-hans id (MOD_LANG_*); zh-hans reads its copies from its container, so its
-            # column (the ninth copy) is always '-'
+LANGS = 11  # en es pt-br fr de it ja ca zh-hans id zh-hant (MOD_LANG_*); the two Chinese read their copies from their
+            # containers (LANGZH.BIN, LANGZT.BIN), so their columns (the ninth and the eleventh copy) are always '-'
+CHINESE = {8: 'LANGZH.BIN', 10: 'LANGZT.BIN'}
 
 
 def fnv1a(name):
@@ -36,11 +37,12 @@ def groups(lang, new):
     for spec in lang.split():
         parts = spec.split(':')
         if not 3 <= len(parts) <= LANGS + 1:
-            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID], got {spec}')
+            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID:-], got {spec}')
         key = parts[0]
         copies = parts[1:] + ['-'] * (LANGS + 1 - len(parts))
-        if copies[8] != '-':
-            sys.exit(f'gen_lang_files: {key} has a zh-hans copy in LANG_FILES: its copies are in LANGZH.BIN')
+        for lang_, container in CHINESE.items():
+            if copies[lang_] != '-':
+                sys.exit(f'gen_lang_files: {key} has a Chinese copy in LANG_FILES: its copies are in {container}')
         for c in copies:
             if c != '-' and c not in new:
                 sys.exit(f'gen_lang_files: {c} (a copy of {key}) is not in NEW_FILES')
@@ -85,8 +87,9 @@ def main():
     for row in rows[0]:
         if len(hashes.get(fnv1a(row[0]), ())) > 1:
             sys.exit(f'gen_lang_files: {row[0]} shares its hash with {sorted(hashes[fnv1a(row[0])] - {row[0]})}')
-    if slots[8]:
-        sys.exit('gen_lang_files: zh-hans has slot rows: its LANGZH.BIN container cannot have them rewritten')
+    for lang, container in CHINESE.items():
+        if slots[lang]:
+            sys.exit(f'gen_lang_files: language {lang} has slot rows: its {container} container cannot have them rewritten')
     out = []
     for lang, table in enumerate(rows):
         place = {n: i for i, n in enumerate(slots[lang])}

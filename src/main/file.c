@@ -74,7 +74,7 @@ int32_t lookupFileTable(FileLookup *lookup, char *path)
 	} else {
 		++filename;
 	}
-    if (MOD_LANG == MOD_LANG_ZH && zhLookupFile(lookup, filename)) return 1;
+    if (MOD_LANG_IS_ZH(MOD_LANG) && zhLookupFile(lookup, filename)) return 1;
 	filename = modStoryFile(modLangFile(filename)); /* MOD (language, story): the language's copy, then its story's */
 
 	entry = findFileEntry(filename);

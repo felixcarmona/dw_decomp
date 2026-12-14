@@ -1398,7 +1398,7 @@ void initializeFontCLUT(void)
 void clearTextArea(void)
 {
 	RECT rect;
-    if (MOD_LANG == MOD_LANG_ZH) zhVsReset();
+    if (MOD_LANG_IS_ZH(MOD_LANG)) zhVsReset();
 
 	setRECT(&rect, 0, 0, TEXT_AREA_SIZE, TEXT_AREA_SIZE);
 	clearTextSubArea(&rect);
@@ -1586,7 +1586,7 @@ int32_t kernOf(uint16_t prev, uint16_t code)
 	const uint16_t *right;
 	int32_t i;
 
-	if (MOD_FONT != MOD_FONT_NEW || MOD_LANG == MOD_LANG_ZH) {
+	if (MOD_FONT != MOD_FONT_NEW || MOD_LANG_IS_ZH(MOD_LANG)) {
 		return 0; /* CLASSIC: the original letters, without font b's pairs */
 	}
 	for (r = KERN_RULES; r[0] != 0; r = right + r[2]) {
@@ -1609,14 +1609,14 @@ int32_t kernOf(uint16_t prev, uint16_t code)
 /* the advance of a glyph in pixels (script_textbox.c centres the name keyboard's letters in their 12-pixel cells) */
 int32_t glyphWidth(uint16_t codepoint)
 {
-	if (MOD_LANG == MOD_LANG_ZH) return zhGlyphWidth(codepoint);
+	if (MOD_LANG_IS_ZH(MOD_LANG)) return zhGlyphWidth(codepoint);
 	return glyphRows(codepoint)[GLYPH_HEIGHT] & 0xff;
 }
 
 /* the original glyph's width, its cell (script_textbox.c lays out a row in pieces by it) */
 int32_t glyphCell(uint16_t codepoint)
 {
-	if (MOD_LANG == MOD_LANG_ZH && (codepoint & 255) >= 0xA0) return 12;
+	if (MOD_LANG_IS_ZH(MOD_LANG) && (codepoint & 255) >= 0xA0) return 12;
 	return glyphRows(codepoint)[GLYPH_HEIGHT] >> 8;
 }
 
@@ -1887,7 +1887,7 @@ int8_t MOD_FONT;
 
 void modSetFont(int32_t font)
 {
-    if (MOD_LANG == MOD_LANG_ZH) font = MOD_FONT_NEW;
+    if (MOD_LANG_IS_ZH(MOD_LANG)) font = MOD_FONT_NEW;
 	int32_t files;
 
 	if (font != MOD_FONT_CLASSIC) {
@@ -1919,7 +1919,7 @@ int32_t drawGlyph(codepoint, x, y)
 	uint16_t y;
 // clang-format on
 {
-    if (MOD_LANG == MOD_LANG_ZH) {
+    if (MOD_LANG_IS_ZH(MOD_LANG)) {
         int32_t advance = zhDrawGlyph(codepoint, x, y);
         if (advance >= 0) return advance;
     }

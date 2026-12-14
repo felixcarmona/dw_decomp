@@ -12,7 +12,7 @@
 #define ZH_PATCH 0x80450000
 #define ZH_MAGIC 0x5A435744u
 DigimonPara *zhSpeciesPara(DigimonPara *para, int32_t type);
-int32_t zhStart(void);
+int32_t zhStart(int32_t lang);
 int32_t zhPreviousFont(void);
 int32_t zhLookupFile(FileLookup *lookup, char *name);
 int32_t zhDrawGlyph(uint16_t codepoint, uint16_t x, uint16_t y);

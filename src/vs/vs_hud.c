@@ -187,7 +187,7 @@ MATRIX VS_BATTLE_START_TEXT_MATRIX = {
 /* MOD (language): the BATTLE banner's blocks; Spanish ¡LUCHA! (154 blocks, the last one repeated:
  * tools/localize/textures/misc/battle-banner-es.json) */
 int16_t VS_BATTLE_START_TEXT_POSITIONS[155][2] = {
-#if MOD_LANG_BUILD == MOD_LANG_ZH
+#if MOD_LANG_BUILD_ZH
 	{ -88, -48 },
 	{ -56, -48 },
 	{ -48, -48 },
