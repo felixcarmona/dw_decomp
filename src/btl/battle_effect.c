@@ -15,6 +15,7 @@
 #include <dw/efe.h>
 #include <dw/mod_present.h>
 #include <dw/mod_efe_smooth.h>
+#include <dw/mod_efe_passes.h>
 #include <dw/garbage.h>
 #include <dw/graphics.h>
 #include <dw/line.h>
@@ -2566,9 +2567,10 @@ static int32_t BTL_modEfeSave(int32_t data, uint32_t **buf)
 	int32_t k;
 
 	/* the heap is free up to the battle overlay (BTL_REL at 0x80052ae0);
-	 * the copy goes at its top, clear of the 0x5000 bytes above the heap
-	 * pointer where an effect file being loaded is read and set up */
-	b = (uint32_t *)((0x80052ae0u - (uint32_t)size) & ~3u);
+	 * the copy goes below the first pass's copies (mod_efe_passes.h), which
+	 * start at its top, clear of the 0x5000 bytes above the heap pointer
+	 * where an effect file being loaded is read and set up */
+	b = (uint32_t *)((modEfePre.low - (uint32_t)size) & ~3u);
 	if (size <= 0 || size > 0x10000 ||
 	    (uint32_t)b < (uint32_t)EFE_HEAP_POINTER + 0x5000) {
 		return 0; /* no room: not expected (MOD_FPS_EFE_NO_ROOM counts it) */
@@ -2609,16 +2611,23 @@ void BTL_renderEFEEngine(void)
 	hit = EFE_HIT_ENTITY_INDEX;
 	section = EFE_ACTIVE_SECTION;
 	modSmoothBegin(); /* MOD (smooth effects) */
+	modEfePreBegin(0x80052ae0u); /* MOD (fps) */
 	EFE_DATA_ITERATOR = EFE_DATA_PTR;
 	for (i = 0; i < 0x10; i++) {
 		saved = 0;
-		if (MOD_RENDER_PASS != 0 && EFE_DATA_ITERATOR->data != 0L) {
+		if (EFE_DATA_ITERATOR->data != 0L) {
 			n = EFE_DATA_ITERATOR->numSubEffects;
 			for (j = 0; j < n; j++) {
 				if (EFE_DATA_ITERATOR->subEffects[j].inst != NULL) {
-					saved = BTL_modEfeSave(EFE_DATA_ITERATOR->data, &buf);
-					if (saved == 0) {
-						MOD_FPS_EFE_NO_ROOM++;
+					if (MOD_RENDER_PASS == 0) {
+						modEfePreSave(i, EFE_DATA_ITERATOR->data, (uint32_t)EFE_HEAP_POINTER);
+					} else {
+						saved = BTL_modEfeSave(EFE_DATA_ITERATOR->data, &buf);
+						if (saved == 0) {
+							MOD_FPS_EFE_NO_ROOM++;
+						} else {
+							modEfePreLoad(i, EFE_DATA_ITERATOR->data);
+						}
 					}
 					break;
 				}

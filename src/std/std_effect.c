@@ -23,6 +23,7 @@
 #include <dw/memmap.h>
 #include <dw/mod_present.h>
 #include <dw/mod_efe_smooth.h>
+#include <dw/mod_efe_passes.h>
 #include <dw/model.h>
 #include <dw/move.h>
 #include <dw/params.h>
@@ -1466,14 +1467,22 @@ void STD_renderEFEEngine(void)
 	hit = EFE_HIT_ENTITY_INDEX;
 	section = EFE_ACTIVE_SECTION;
 	modSmoothBegin(); /* MOD (smooth effects) */
+	modEfePreBegin(ARENA_TMD_ADDR); /* MOD (fps) */
 	EFE_DATA_ITERATOR = EFE_DATA_PTR;
 	for (i = 0; i < 0x10; i++) {
 		saved = 0;
-		if (MOD_RENDER_PASS != 0 && EFE_DATA_ITERATOR->data != 0L) {
+		if (EFE_DATA_ITERATOR->data != 0L) {
 			n = EFE_DATA_ITERATOR->numSubEffects;
 			for (j = 0; j < n; j++) {
 				if (EFE_DATA_ITERATOR->subEffects[j].inst != NULL) {
-					saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, ARENA_TMD_ADDR, &buf);
+					if (MOD_RENDER_PASS == 0) {
+						modEfePreSave(i, EFE_DATA_ITERATOR->data, (uint32_t)EFE_HEAP_POINTER);
+					} else {
+						saved = modEfeAreaSave(EFE_DATA_ITERATOR->data, modEfePre.low, &buf);
+						if (saved) {
+							modEfePreLoad(i, EFE_DATA_ITERATOR->data);
+						}
+					}
 					break;
 				}
 			}
