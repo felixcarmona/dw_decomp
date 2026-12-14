@@ -1476,7 +1476,7 @@ int16_t VS_getStrongestMove(index, flags)
 	for (i = 0; i < 3; i++) {
 		if (flags[i] == 1) {
 			tech = entityGetTechFromAnim(&digimon->entity, moves[i]);
-			score[i] = modSpeciesMove(digimon->entity.type, tech)->power;
+			score[i] = modBoostPower(digimon->entity.type, tech);
 		} else {
 			score[i] = -1;
 		}
@@ -1536,7 +1536,7 @@ int16_t VS_getCheapestMove(index, flags)
 	for (i = 0; i < 3; i++) {
 		if (flags[i] == 1) {
 			tech = entityGetTechFromAnim(&digimon->entity, moves[i]);
-			score[i] = modSpeciesMove(digimon->entity.type, tech)->mpCost * BM(MP_MULT);
+			score[i] = modBoostCost(digimon->entity.type, tech) * BM(MP_MULT);
 		} else {
 			score[i] = 1000;
 		}
