@@ -232,8 +232,10 @@ void drawEntityText(int32_t color, int16_t n, int16_t x, int16_t y,
 			setRGB0(prim, TEXT_COLORS[color].r, TEXT_COLORS[color].g,
 				TEXT_COLORS[color].b);
 		}
-		setUVDataPolyFT4(prim, buf[i] * 8, 0xb7, 8, 8);
-		setPosDataPolyFT4(prim, x + MOD_ETEXT_DX + (((n - 1) - i) * 7), y + MOD_ETEXT_DY, 8, 8);
+		/* MOD (digit outline): the glyphs are nine rows (BI_IN rows 55-63, as the clock draws them); the original
+		 * drew eight and lost the bottom outline */
+		setUVDataPolyFT4(prim, buf[i] * 8, 0xb7, 8, 9);
+		setPosDataPolyFT4(prim, x + MOD_ETEXT_DX + (((n - 1) - i) * 7), y + MOD_ETEXT_DY, 8, 9);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + layer, prim++);
 	}
 
