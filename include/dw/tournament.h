@@ -18,6 +18,7 @@ uint8_t *getCupDataJumpTableEntry(uint8_t *scriptPtr, uint8_t id);
 void updateTournamentRegistration(void);
 void scriptStartTournament(void);
 void scriptCheckTournamentMedal(void);
+int32_t modCupWonTrigger(int32_t cup); /* utils2.c */
 int32_t checkTournamentMedalConditions(void);
 
 /*

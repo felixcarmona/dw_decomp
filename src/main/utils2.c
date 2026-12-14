@@ -775,6 +775,21 @@ void updateMapLightState(void)
  * MOD (cup rules): the rivals are drawn by the arena itself (STD_pickOpponents, in the STD overlay): the pool that was
  * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
  */
+/* MOD (cup win triggers): the trigger a won cup sets, or -1. The original cups are 15..37 (id + 15); the eight Field
+ * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids; cups 23..29 keep none. */
+int32_t modCupWonTrigger(int32_t cup)
+{
+	static const uint8_t field[8] = { 57, 62, 63, 85, 99, 102, 119, 138 };
+
+	if (cup < 23) {
+		return cup + 15;
+	}
+	if (cup >= 38 && cup <= 42) {
+		return cup - 38 + 314;
+	}
+	return cup >= 30 && cup <= 37 ? field[cup - 30] : -1;
+}
+
 void startTournament(void)
 {
 	struct {
@@ -811,8 +826,8 @@ void startTournament(void)
 	if (result == expected) {
 		TOURNAMENTS_WON++;
 		TOURNAMENTS_WON = enforceStatsLimits(0x11, TOURNAMENTS_WON);
-		if (id < 23) { /* MOD (cup rules): the cups after the original's have no trigger of their own (38.. are taken) */
-			setTrigger(id + 15);
+		if (modCupWonTrigger(id) >= 0) {
+			setTrigger(modCupWonTrigger(id));
 		}
 	} else {
 		TOURNAMENTS_LOST++;
