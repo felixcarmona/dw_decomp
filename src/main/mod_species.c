@@ -17,6 +17,8 @@
 #include <dw/utils.h>
 #include <dw/mod_options.h>
 #include <dw/chinese.h>
+#include <dw/clock.h>
+#include <dw/vs.h>
 
 #include "common.h"
 
@@ -1577,6 +1579,91 @@ int32_t modAnimatedTextureWidth(int32_t type)
 	return 0;
 }
 
+/* MOD (departed partner, vs.h) */
+extern uint8_t SAVE_FILE[];
+#define DEPARTED_RECS ((RegisteredDigimon *)(SAVE_FILE + REGISTERED_SAVE_OFFSET))
+
+static RegisteredDigimon *departedFrom(int32_t i, int32_t mark)
+{
+	RegisteredDigimon *r;
+
+	for (; i < REGISTERED_COUNT; i++) {
+		r = &DEPARTED_RECS[i];
+		if (r->digimonId != 0 && ((uint8_t)r->name[13] & mark) == mark && isValidDigimonType(registeredSpecies(r))) return r;
+	}
+	return NULL;
+}
+
+RegisteredDigimon *departedWaiting(void)
+{
+	return departedFrom(0, REGISTERED_DEPARTED | REGISTERED_WAITING);
+}
+
+RegisteredDigimon *departedShown(void)
+{
+	int32_t n = SCRIPT_STATE_PTR->wregs[DEPARTED_SHOWN_WREG];
+
+	return n >= 1 && n <= REGISTERED_COUNT ? &DEPARTED_RECS[n - 1] : NULL;
+}
+
+/* CALL_ROUTINE 4, 5 and 0x11 (mode 0, 1, 2): the next departed registration after the one shown; the one that waits, if
+ * the cemetery's NPC is it; none. The text then names it and the scratch pstats and {shopvar} hold its life. */
+void departedShow(int32_t mode)
+{
+	uint16_t *shown = &SCRIPT_STATE_PTR->wregs[DEPARTED_SHOWN_WREG];
+	RegisteredDigimon *r = NULL;
+	uint32_t life;
+
+	if (mode == 0) r = departedFrom(*shown <= REGISTERED_COUNT ? *shown : REGISTERED_COUNT, REGISTERED_DEPARTED);
+	else if (mode == 1 && SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG]) r = departedWaiting();
+	*shown = r != NULL ? r - DEPARTED_RECS + 1 : 0;
+	writePStat(DEPARTED_PSTAT, r != NULL);
+	if (r == NULL) return;
+	life = departedLife(r);
+	writePStat(DEPARTED_PSTAT + 1, DEPARTED_DAYS(life));
+	writePStat(DEPARTED_PSTAT + 2, DEPARTED_CUPS(life));
+	writePStat(DEPARTED_PSTAT + 3, departedNamed(r));
+	{
+		/* what its spirit leaves: its level, and which stat was its highest (offense, defense, brains, speed, HP, MP; the
+		 * order of the chips, items 23 to 28). HP and MP count a tenth */
+		int32_t v[6], i, best = 0;
+
+		v[0] = r->offense & 0x3FFF;
+		v[1] = r->defense & 0x3FFF;
+		v[2] = r->brains & 0x3FFF;
+		v[3] = r->speed & 0x3FFF;
+		v[4] = r->hp / 10;
+		v[5] = r->mp / 10;
+		for (i = 1; i < 6; i++) {
+			if (v[i] > v[best]) best = i;
+		}
+		writePStat(DEPARTED_PSTAT + 4, DIGI_PARA(registeredSpecies(r)).level);
+		writePStat(DEPARTED_PSTAT + 5, best);
+	}
+	SHOP_VARIABLE = DEPARTED_WINS(life);
+}
+
+/* a battle won (cup 0) or a cup won (cup 1) by the living partner */
+void departedLifeCount(int32_t cup)
+{
+	uint16_t *w = &SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG];
+
+	if (cup) {
+		if ((*w >> 10) < 0x3F) *w += 1 << 10;
+	} else if ((*w & 0x3FF) < 0x3FF) {
+		(*w)++;
+	}
+}
+
+int32_t departedGhost(int32_t type)
+{
+	RegisteredDigimon *r;
+
+	if (CURRENT_SCREEN != DEPARTED_SCREEN || !SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG]) return 0;
+	r = departedWaiting();
+	return r != NULL && registeredSpecies(r) == type;
+}
+
 /* Keep script/map identities stable while field NPCs use the disc originals.
  * Battle/tournament requests retain their type; partner loading bypasses it. */
 int32_t npcSpeciesType(int32_t type, int32_t reverse)
@@ -1589,6 +1676,13 @@ int32_t npcSpeciesType(int32_t type, int32_t reverse)
     /* MOD (Chaos Generals): with NEW DIGIMON off the three rematch bosses are the original Machinedramon */
     if (!MOD_OPT_NEW_DIGIMON && type >= 478 && type <= 480) return 115;
     if (!reverse && GAME_STATE != 0) return type;
+    /* MOD (departed partner): at night the cemetery's NPC is the partner that waits, as it was */
+    if (!reverse && type == DEPARTED_NPC && CURRENT_SCREEN == DEPARTED_SCREEN) {
+        RegisteredDigimon *r = DEPARTED_NIGHT(HOUR) && isTriggerSet(DEPARTED_TRIGGER) ? departedWaiting() : NULL;
+
+        SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG] = r != NULL;
+        if (r != NULL) return registeredSpecies(r);
+    }
     for (i = 0; i < 7; i++) {
         if (twins[i][reverse != 0] == type) return twins[i][reverse == 0];
     }

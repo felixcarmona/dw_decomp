@@ -15,6 +15,7 @@
 #include <dw/tamer.h>
 #include <dw/ui.h>
 #include <dw/version.h>
+#include <dw/vs.h> /* MOD (departed partner) */
 
 extern uint8_t TEXTBOX_OPEN_TIMER;
 extern GsOT *ACTIVE_ORDERING_TABLE;
@@ -1428,7 +1429,9 @@ top: {
 		case 7:
 			ctrl = *SCRIPT_POINTER++;
 			{
-				const char *name = (const char *)&DIGI_PARA(pstatSpecies(ctrl));
+				/* MOD (departed partner): {digimon 111} is the species of the registration the routine shows */
+				const char *name = (const char *)&DIGI_PARA(ctrl == DEPARTED_PSTAT && departedShown() != NULL ?
+										    registeredSpecies(departedShown()) : pstatSpecies(ctrl));
 
 				strcpy(out, name);
 				lines = strlen(name);

@@ -1222,15 +1222,15 @@ void VS_loadFighterEntities(uint8_t slot)
 
 	stats = &PARTNER_ENTITY.digimonEntity.stats;
 	stats->current.chargeMode = 0;
-	stats->base.off = fighter1->offense;
-	stats->base.def = fighter1->defense;
-	stats->base.speed = fighter1->speed;
-	stats->base.brain = fighter1->brains;
+	stats->base.off = REGISTERED_STAT(fighter1->offense);
+	stats->base.def = REGISTERED_STAT(fighter1->defense);
+	stats->base.speed = REGISTERED_STAT(fighter1->speed);
+	stats->base.brain = REGISTERED_STAT(fighter1->brains);
 	stats->base.hp = fighter1->hp;
 	stats->base.mp = fighter1->mp;
 	stats->current.currentHP = fighter1->hp;
 	stats->current.currentMP = fighter1->mp;
-	VS_DISCIPLINE[0] = fighter1->discipline;
+	VS_DISCIPLINE[0] = REGISTERED_DISCIPLINE(fighter1->discipline);
 	stats->base.moves[0] = fighter1->moves[0];
 	stats->base.moves[1] = fighter1->moves[1];
 	stats->base.moves[2] = fighter1->moves[2];
@@ -1238,15 +1238,15 @@ void VS_loadFighterEntities(uint8_t slot)
 
 	stats = &NPC_ENTITIES[0].digimonEntity.stats;
 	stats->current.chargeMode = 0;
-	stats->base.off = fighter2->offense;
-	stats->base.def = fighter2->defense;
-	stats->base.speed = fighter2->speed;
-	stats->base.brain = fighter2->brains;
+	stats->base.off = REGISTERED_STAT(fighter2->offense);
+	stats->base.def = REGISTERED_STAT(fighter2->defense);
+	stats->base.speed = REGISTERED_STAT(fighter2->speed);
+	stats->base.brain = REGISTERED_STAT(fighter2->brains);
 	stats->base.hp = fighter2->hp;
 	stats->base.mp = fighter2->mp;
 	stats->current.currentHP = fighter2->hp;
 	stats->current.currentMP = fighter2->mp;
-	VS_DISCIPLINE[1] = fighter2->discipline;
+	VS_DISCIPLINE[1] = REGISTERED_DISCIPLINE(fighter2->discipline);
 	stats->base.moves[0] = fighter2->moves[0];
 	stats->base.moves[1] = fighter2->moves[1];
 	stats->base.moves[2] = fighter2->moves[2];

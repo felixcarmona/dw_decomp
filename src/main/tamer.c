@@ -43,6 +43,7 @@
 #include <dw/screen.h>
 #include <text/main/tamer.h>
 #include <dw/mod_wide.h>
+#include <dw/vs.h> /* MOD (departed partner) */
 
 RECT ITEM_PICKUP_TEXT_AREA = {0, 12, 256, 200};
 
@@ -955,6 +956,7 @@ int8_t startBattle(int16_t instanceId)
 		PARTNER_PARA.happiness += careAmt(MOD_CARE_WON_HAPPY);
 		handlePostBattleTiredness();
 		++PARTNER_PARA.battles;
+		departedLifeCount(0); /* MOD (departed partner) */
 		SKIP_DAYTIME_TRANSITION = 0;
 	}
 

@@ -210,6 +210,11 @@ void startAnimation(entity, animId)
 		modWalkReal(1);
 	}
 	animTable = (uint32_t *)entity->animPtr;
+	/* MOD (departed partner): a slot past the table's end is no animation. The first animation starts where the table
+	 * ends; a talk-only model has fewer slots than the battle's start asks of everyone on the screen (0x21), and the
+	 * word read there was animation data taken for an offset */
+	if (animTable[0] != 0 && !(animTable[0] & COLD_ANIM_FLAG) && (uint32_t)animId * 4 >= animTable[0])
+		return;
 	if (animTable[animId] == 0)
 		return;
 

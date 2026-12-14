@@ -21,6 +21,7 @@
 #include <dw/species.h>
 #include <dw/version.h>
 #include <dw/world_object.h>
+#include <dw/vs.h>
 #include <dw/mod_rules.h>
 
 uint8_t *trimNpcModel(int32_t type, uint8_t *mmd, int32_t size); /* MOD (memreclaim) */
@@ -2959,6 +2960,7 @@ void renderDigimon(instanceId)
 	int32_t wire = 0x10;
 	int32_t wireMin = 0;
 	int32_t scaled;
+	int32_t ghost;
 	VECTOR fxScale;
 
 	if (ENTITY_TABLE[instanceId]->isOnMap != 2) {
@@ -2984,6 +2986,7 @@ void renderDigimon(instanceId)
 			wire = PARTNER_WIREFRAME_TOTAL;
 		}
 	}
+	ghost = instanceId > 2 && departedGhost(ENTITY_TABLE[instanceId]->type);
 	scaled = fxScale.vx != 0x1000 || fxScale.vy != 0x1000;
 	if (scaled) {
 		rootSave = pos->posMatrix.coord;
@@ -3047,6 +3050,10 @@ void renderDigimon(instanceId)
 			GsSortObject4(&pos->obj, ACTIVE_ORDERING_TABLE, 2, getScratchAddr(0));
 			continue;
 		}
+		/* MOD (departed partner): the spirit is drawn half-transparent; the bones are the slot's, so the bit is
+		 * taken off again for whoever stands there next */
+		if (ghost) pos->obj.attribute |= DEPARTED_GHOST_ATTR;
+		else pos->obj.attribute &= ~0x70000000;
 		GsSortObject4(&pos->obj, ACTIVE_ORDERING_TABLE, 2, getScratchAddr(0));
 	}
 	/* >=: a body drawn from one bone spreads over 0 px and must still replace what the last partner measured */
@@ -3471,6 +3478,16 @@ void loadDigimonTexture(int32_t digiType, char *path,
 	buffer = walkSwapping ? PARTNER_MODEL_BUFFER : malloc3(0x4800);
 
 	readFileSectors(file, buffer, sector, sectors);
+	/* MOD (departed partner): a textured face is see-through only where its colour has the top bit, so the spirit's
+	 * palette (an NPC's: column 2 onwards) gets it on every colour but the transparent one (renderDigimon) */
+	if ((component->clutPage & 0x3F) >= 2 && departedGhost(digiType) && (((uint32_t *)buffer)[1] & 8)) {
+		uint16_t *c = (uint16_t *)buffer + 10;
+		int32_t n = c[-2] * c[-1];
+
+		for (; n > 0; n--, c++) {
+			if (*c != 0) *c |= 0x8000;
+		}
+	}
 	uploadModelTexture(buffer, component);
 
 	if (!walkSwapping) {

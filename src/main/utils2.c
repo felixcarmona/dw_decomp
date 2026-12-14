@@ -27,6 +27,7 @@
 #include <dw/ui.h>
 #include <dw/utils.h>
 #include <dw/version.h>
+#include <dw/vs.h> /* MOD (departed partner) */
 
 int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
 #include <text/main/utils2.h>
@@ -855,6 +856,7 @@ void startTournament(void)
 	}
 	if (result == expected) {
 		TOURNAMENTS_WON++;
+		departedLifeCount(1); /* MOD (departed partner) */
 		TOURNAMENTS_WON = enforceStatsLimits(0x11, TOURNAMENTS_WON);
 		if (modCupWonTrigger(id) >= 0) {
 			setTrigger(modCupWonTrigger(id));
