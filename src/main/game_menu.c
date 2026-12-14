@@ -30,6 +30,8 @@
 #include <dw/sound.h>
 #include <dw/species.h>
 #include <dw/tamer.h>
+#include <dw/traits.h> /* MOD (traits) */
+#include <dw/mod_qol.h>
 #include <dw/tournament.h> /* MOD (classic and Horizon medals) */
 #include <dw/ui.h>
 #include <dw/lang.h>
@@ -48,7 +50,7 @@
 #endif
 
 typedef struct {
-	int8_t tab[2];
+	int8_t tab[3]; /* MOD (traits): a third tab */
 } DigimonTabs;
 
 typedef struct {
@@ -202,6 +204,8 @@ void closeMenuOverlay(void);
 int32_t isFileReadQueueIdle(void);
 int32_t tfsStreamBusy(void);
 static uint8_t playerMenuQueued;
+static uint8_t TRAIT_TAB_W; /* MOD (traits): the drawn width of the third tab's name */
+static void renderDigimonTraitsView(void);
 static uint8_t playerMenuDone;
 
 static int32_t playerMenuRead(void)
@@ -214,7 +218,10 @@ static int32_t playerMenuRead(void)
 		playerMenuQueued = 1;
 		loadDynamicLibrary(MENU_REL, &playerMenuDone, 1, NULL, NULL);
 	}
-	return playerMenuDone;
+	/* MOD (traits): the queue holds the flag at 1 while the read runs and clears it when MENU has landed. Returning
+	 * the flag itself said "read" on the tick the read was queued, and the caller ran MENU's code over the overlay
+	 * that was there (the preloaded battle one: the Traits tab crashed) */
+	return !playerMenuDone;
 }
 static void chartCardRelease(void); /* MOD (chart criteria) */
 static void chartVanillaInput(void); /* MOD (options): NEW DIGIMON off */
@@ -413,7 +420,7 @@ RECT MENU_TEXT_AREA = { 0, 232, 64, 12 };
 
 YEAR_DAY_TEXT
 
-DigimonTabs DIGIMON_MENU_VIEWS = { { 0x01, 0x01 } };
+DigimonTabs DIGIMON_MENU_VIEWS = { { 0x01, 0x01, 0x01 } };
 
 PlayerTabs MAIN_D_801342A4 = { { 1, 1, 1, 1, 1 } };
 
@@ -2248,6 +2255,7 @@ void tickTriangleMenu(void)
 			              tickDigimonMenu, renderDigimonMenu);
 			clearTextArea();
 			DRAW_STRING_PIECES(STATUS_VIEW_LABELS[0], 0, 0, 0 | PIECE_CENTRE, 0x3c | PIECE_CENTRE);
+			TRAIT_TAB_W = drawStringMode(TRAIT_STR_TAB, 0x78, 0, fitStringMode(TRAIT_STR_TAB, 0x34)); /* MOD (traits) */
 			MENU_STATE = 0;
 			MENU_SUB_STATE = 0;
 			TRIANGLE_MENU_STATE = -1;
@@ -2648,6 +2656,112 @@ int32_t createMenuBox(int16_t id, int16_t x, int16_t y, int16_t width,
 	return 0;
 }
 
+/*
+ * MOD (traits): the third tab of the Digimon page lists the partner's traits (docs/mods/traits.md), each with the form
+ * it comes from. Its names and descriptions are in MENU, so they cost the executable nothing: the tab reads MENU
+ * through the file queue (as the Player view does), has traitsDrawRow write one trait a frame into the text area and
+ * after that only copies rows of it. MENU lands on the card table the other two tabs read; each of them reads its
+ * table again when it is entered.
+ */
+#define TRAIT_ROWS 5
+static const char TRAIT_TEXT_NONE[] __attribute__((section(".rodata.TRAIT_TEXT_NONE"))) = TRAIT_STR_NONE;
+#define TRAIT_TEXT_(n) \
+	static const char TRAIT_TEXT_N##n[] __attribute__((section(".rodata.TRAIT_TEXT_N" #n))) = TRAIT_STR_N##n; \
+	static const char TRAIT_TEXT_D##n[] __attribute__((section(".rodata.TRAIT_TEXT_D" #n))) = TRAIT_STR_D##n;
+TRAIT_TEXT_(01) TRAIT_TEXT_(02) TRAIT_TEXT_(03) TRAIT_TEXT_(04) TRAIT_TEXT_(05) TRAIT_TEXT_(06) TRAIT_TEXT_(07)
+TRAIT_TEXT_(08) TRAIT_TEXT_(09) TRAIT_TEXT_(10) TRAIT_TEXT_(11) TRAIT_TEXT_(12) TRAIT_TEXT_(13) TRAIT_TEXT_(14)
+TRAIT_TEXT_(15) TRAIT_TEXT_(16) TRAIT_TEXT_(17) TRAIT_TEXT_(18) TRAIT_TEXT_(19)
+#define TRAIT_PAIR_(n) { TRAIT_TEXT_N##n, TRAIT_TEXT_D##n }
+static const char *const TRAIT_TEXTS[TRAIT_COUNT - 1][2] __attribute__((section(".rodata.TRAIT_TEXTS"))) = {
+	TRAIT_PAIR_(01), TRAIT_PAIR_(02), TRAIT_PAIR_(03), TRAIT_PAIR_(04), TRAIT_PAIR_(05), TRAIT_PAIR_(06), TRAIT_PAIR_(07),
+	TRAIT_PAIR_(08), TRAIT_PAIR_(09), TRAIT_PAIR_(10), TRAIT_PAIR_(11), TRAIT_PAIR_(12), TRAIT_PAIR_(13), TRAIT_PAIR_(14),
+	TRAIT_PAIR_(15), TRAIT_PAIR_(16), TRAIT_PAIR_(17), TRAIT_PAIR_(18), TRAIT_PAIR_(19),
+};
+
+/* The row-th trait in force, oldest form first: its name, the form it comes from and what it does. 0 when there is
+ * none (row 0 then says so). In MENU. */
+static __attribute__((noinline)) int32_t traitsDrawRow(int32_t row)
+{
+	ModPartnerLine *l = &MOD_PARTNER_LINE;
+	RECT rect = MOVES_VIEW_TEXT_AREA;
+	uint32_t left = MOD_TRAITS;
+	int32_t species;
+	int32_t trait;
+	int32_t v = 0x18 + row * 0x18;
+	int32_t n = 0;
+	int32_t i;
+	char *str;
+
+	if (row == 0) {
+		clearTextSubArea(&rect);
+	}
+	for (i = 0; i <= l->count; i++) {
+		species = i < l->count ? l->entry[i].species : PARTNER_ENTITY.digimonEntity.entity.type;
+		trait = DIGI_PARA(species).trait;
+		if (!(left & (1 << trait))) {
+			continue;
+		}
+		left &= ~(1 << trait);
+		if (n++ != row) {
+			continue;
+		}
+		str = (char *)TRAIT_TEXTS[trait - 1][0];
+		drawStringMode(str, 0, v, fitStringMode(str, 0x78));
+		str = DIGIMON_NAME(species);
+		drawStringMode(str, 0x80, v, fitStringMode(str, 0x78));
+		str = (char *)TRAIT_TEXTS[trait - 1][1];
+		drawStringMode(str, 0, v + 0xc, fitStringMode(str, 0xf8));
+		return 1;
+	}
+	if (row == 0) {
+		drawStringMode((char *)TRAIT_TEXT_NONE, 0, v, fitStringMode((char *)TRAIT_TEXT_NONE, 0xf8));
+	}
+	return 0;
+}
+
+/* The tab once MENU is in: a trait a frame into the text area (MENU_SUB_STATE - 2 are drawn), then the rows. In MENU. */
+static __attribute__((noinline)) void traitsView(void)
+{
+	int32_t count = MENU_SUB_STATE - 2;
+	int32_t i;
+	int32_t y;
+
+	if (MENU_STATE == 0) {
+		if (count < TRAIT_ROWS && traitsDrawRow(count)) {
+			MENU_SUB_STATE++;
+		} else {
+			MENU_STATE = 1;
+		}
+		return;
+	}
+	if (count == 0) {
+		renderString(0, -0x7c, -0x48, 0xf8, 0xc, 0, 0x18, 5, 1);
+		return;
+	}
+	for (i = 0; i < count; i++) {
+		y = -0x4c + i * 0x20;
+		renderString(4, -0x7c, y, 0x78, 0xc, 0, 0x18 + i * 0x18, 5, 1);
+		renderString(5, 0x4, y, 0x78, 0xc, 0x80, 0x18 + i * 0x18, 5, 1);
+		renderString(0, -0x7c, y + 0xd, 0xf8, 0xc, 0, 0x24 + i * 0x18, 5, 1);
+		renderInsetBox(160 - 0x82, 120 + y - 2, 0x104, 0x1d, 5);
+	}
+}
+
+static void renderDigimonTraitsView(void)
+{
+	if (MENU_STATE == 0 && MENU_SUB_STATE < 2) {
+		if (MENU_SUB_STATE == 0) {
+			playerMenuQueued = 0;
+			MENU_SUB_STATE = 1;
+		}
+		if (!playerMenuRead()) {
+			return;
+		}
+		MENU_SUB_STATE = 2;
+	}
+	traitsView();
+}
+
 void tickDigimonMenu(void)
 {
 	int8_t equippedSlot;
@@ -2659,8 +2773,8 @@ void tickDigimonMenu(void)
 	    ((DIGIMON_MENU_STATE == 1) && (MENU_STATE == 1))) {
 		if ((CHANGED_INPUT & 0x2000) && (MENU_STATE != 0)) {
 			DIGIMON_MENU_STATE++;
-			if (DIGIMON_MENU_STATE >= 2) {
-				DIGIMON_MENU_STATE = 1;
+			if (DIGIMON_MENU_STATE >= 3) { /* MOD (traits): three tabs */
+				DIGIMON_MENU_STATE = 2;
 			} else {
 				MENU_STATE = 0;
 				MENU_SUB_STATE = 0;
@@ -2792,6 +2906,9 @@ void renderDigimonMenu(void)
 	case 1:
 		renderDigimonMovesView();
 		break;
+	case 2: /* MOD (traits) */
+		renderDigimonTraitsView();
+		break;
 	}
 	tabs.tab[DIGIMON_MENU_STATE] = 0;
 	for (i = 0; i < 2; i++) { /* MOD (language): DIGIMON_TAB_CROPS */
@@ -2799,6 +2916,9 @@ void renderDigimonMenu(void)
 	}
 	renderMenuTab(-0x91, 0x4c, tabs.tab[0]);
 	renderMenuTab(-0x46, 0x40, tabs.tab[1]);
+	/* MOD (traits): the third tab, its name centred from the width it was drawn with */
+	renderString(tabs.tab[2], -0x7 + (0x40 - TRAIT_TAB_W) / 2, -0x65, TRAIT_TAB_W, 0xc, 0x78, 0, 5, 1);
+	renderMenuTab(-0x7, 0x40, tabs.tab[2]);
 }
 
 int32_t isUIBoxAvailable(int32_t id)

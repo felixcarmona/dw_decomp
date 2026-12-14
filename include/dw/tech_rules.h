@@ -26,6 +26,7 @@ typedef struct {
 	uint8_t heals[4];	/* by fighter slot */
 	uint8_t weakened;	/* bit per fighter slot */
 	uint8_t ordered;	/* the check is for an order of the player */
+	uint8_t struck;		/* MOD (traits): bit 0 the partner (VS: fighter 1), bit 1 VS fighter 2: a technique of its has hit (First Strike); bits 4 and 5 the same for the tick being resolved */
 } TechRules;
 
 /* 0: the fighter in slot may not start the technique now (target: the slot it aims at, 0xff none) */
@@ -47,6 +48,6 @@ static inline int32_t techRulesWeight(Move *m, int32_t prio)
 	return m->status == TECH_HEAL ? TECH_AI_HEAL_WEIGHT : m->status == TECH_DEF_DOWN ? prio : 0;
 }
 
-#define techRulesReset(r) ((r)->heals[0] = (r)->heals[1] = (r)->heals[2] = (r)->heals[3] = (r)->weakened = (r)->ordered = 0)
+#define techRulesReset(r) ((r)->heals[0] = (r)->heals[1] = (r)->heals[2] = (r)->heals[3] = (r)->weakened = (r)->ordered = (r)->struck = 0)
 
 #endif

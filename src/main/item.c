@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -3008,6 +3009,7 @@ void modifyLifetime(int16_t delta)
 
 void addEnergy(int16_t amount)
 {
+	if (amount > 0 && MOD_TRAIT(TRAIT_LIGHT_EATER)) amount += amount * 3 / 10; /* MOD (traits) */
 	PARTNER_PARA.energyLevel += amount;
 	if (PARTNER_PARA.energyLevel >
 	    RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).energyCap) {
@@ -3069,6 +3071,7 @@ void handleItemSickness(int16_t chance)
 
 	r = randomLimit(careDie(MOD_CARE_FOOD_SICK_DIE));
 	isSick = PARTNER_PARA.condition & CONDITION_SICK;
+	if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
 	if ((r < chance) && (!isSick)) {
 		PARTNER_PARA.condition |= CONDITION_SICK;
 		PARTNER_PARA.timesBeingSick++;

@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <libgpu.h>
 #include <libgs.h>
 
@@ -215,6 +216,7 @@ void TRN2_advanceTrainingTime(int16_t tiredGain, int16_t energyLoss, int16_t hap
 {
 	int16_t clockHour;
 
+	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 8; /* MOD (traits) */
 	PARTNER_PARA.tiredness += tiredGain;
 	PARTNER_PARA.energyLevel -= energyLoss;
 	PARTNER_PARA.happiness -= happyLoss;

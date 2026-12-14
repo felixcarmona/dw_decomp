@@ -131,12 +131,13 @@ typedef struct {
 #define ENTITY_TEXT_BIG 0x08
 #define ENTITY_TEXT_ICON(icon) ((icon) & 0x07)
 extern int32_t randomLimit(int32_t limit);
-static inline uint8_t modRollCrit(int32_t move, int32_t *dmg)
+/* percent: MOD_CRIT_PERCENT, or what the attacker's traits make of it (modTraitCritPercent) */
+static inline uint8_t modRollCrit(int32_t move, int32_t *dmg, int32_t percent)
 {
 	if (move >= 0x3a && move < 0x71) {
 		return 0;
 	}
-	if (randomLimit(100) >= MOD_CRIT_PERCENT) {
+	if (randomLimit(100) >= percent) {
 		return 0;
 	}
 	*dmg = *dmg * 3 / 2;

@@ -30,6 +30,7 @@
 #include <dw/vs.h>
 #include <dw/world_object.h>
 #include <dw/tech_rules.h>
+#include <dw/traits.h> /* MOD (traits) */
 #include <dw/mod_wide.h>
 extern TechRules VS_TECH_RULES;
 int32_t VS_isMoveOrdered(DigimonEntity *digimon, FighterData *fighter, int16_t slot);
@@ -359,6 +360,7 @@ void VS__combatInit(void)
 			fighter->buffsRemaining = BM(BUFFUSE_N2);
 		}
 		techRulesReset(&VS_TECH_RULES); /* MOD (new technique rows) */
+		MOD_TRAITS = 0; /* MOD (traits): the VS fighters are not the saved partner; each has its own form's trait */
 
 		fighter->buffPrioTimer = BMD(stats->base.brain, PRIO_DIV) + BM(PRIO_BASE);
 		fighter->finisherGoal = BM(FIN_GOAL) - stats->base.speed;

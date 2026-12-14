@@ -2,6 +2,7 @@
  * MOD (species): Digimon species beyond the disc's 180 (include/dw/species.h,
  * docs/mods/ids.md "Species beyond 180").
  */
+#include <dw/traits.h>
 #include <dw/ids.h>
 #include <string.h>
 #include <dw/entity.h>
@@ -244,6 +245,7 @@ int32_t modBoost(int32_t type, int32_t move, int32_t cost)
 	if (cost) {
 		value = mv->mpCost;
 		if (boosted) value -= (value + 2) / 4; /* a quarter less, rounded; 1 stays 1 */
+		if (type == PARTNER_ENTITY.digimonEntity.entity.type) value = modTraitCost(MOD_TRAITS, value); /* MOD (traits): Frugal, the partner's (VS clears MOD_TRAITS); the chart shows other species */
 	} else {
 		value = mv->power;
 		if (boosted) value += value / 8 + 30;

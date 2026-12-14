@@ -17,6 +17,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
 #include <dw/map.h>
 #include <dw/combat.h>
 #include <dw/tech_rules.h>
+#include <dw/traits.h> /* MOD (traits) */
 #include <dw/ids.h>
 #include <dw/pstat.h> /* MOD (timed battle) */
 #include <dw/script.h>
@@ -108,6 +109,9 @@ int16_t BTL_calculateHitChance(DigimonEntity *attacker, DigimonEntity *defender,
 void BTL_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t move);
 /* MOD (unique finishers): the species whose technique BTL_applyMoveStatus applies (-1: the shared numbers) */
 static int16_t BTL_STATUS_CASTER = -1;
+/* MOD (traits): the trait mask of a fighter (only the partner has traits) and of the caster BTL_applyMoveStatus serves */
+#define BTL_TRAITS(e) ((Entity *)(e) == ENTITY_TABLE[1] ? MOD_TRAITS : 0)
+static uint32_t BTL_STATUS_CASTER_TRAITS = 0;
 TechRules BTL_TECH_RULES = {{0, 0, 0, 0}, 0, 0}; /* MOD (new technique rows): heals used and fighters weakened in this battle */
 int32_t BTL_isMoveOrdered(DigimonEntity *digimon, FighterData *fighter, int16_t slot);
 int32_t BTL_battleMain(void);
@@ -3504,6 +3508,7 @@ int32_t BTL_battleMain(void)
 	int16_t enemies[4];
 	int16_t remaining;
 	int32_t lateHP;
+	uint32_t traits; /* MOD (traits) */
 #ifndef __wasm__
 	int32_t hardClear; /* MOD (milestone medals): Machinedramon, on HARD from the first frame to the last */
 #endif
@@ -3514,6 +3519,8 @@ int32_t BTL_battleMain(void)
 	writePStat(PSTAT_BATTLE_TIMED_OUT, 0);
 	lateHP = modChallengeBattle(); /* MOD (resident challenges) */
 	BTL_onlineStart(); /* MOD (online battles): before the set-up, which reads the stats and options it replaces */
+	traits = MOD_TRAITS; /* MOD (traits): the online referee does not know the lines */
+	if (BTL_OL.active) MOD_TRAITS = 0;
 	if (BTL_OL.active) { /* a fight before this one left its fighters in the combat data, a game with none fewer: both start
 		 * clean, but for the fighters and both fighters' effect slots (words 1-4 of each FighterData, 90 words): the field
 		 * set them, and its loader (modBattleLoadStep) can have filled them before this or fill them after it */
@@ -3581,6 +3588,7 @@ int32_t BTL_battleMain(void)
 #endif
 	}
 	BTL_onlineEnd();
+	MOD_TRAITS = traits; /* MOD (traits) */
 	weRelease(); /* MOD (wild evolution) */
 
 	BTL_endQuickStartText();
@@ -3748,6 +3756,7 @@ int16_t BTL_calculateHitChance(DigimonEntity *attacker, DigimonEntity *defender,
 		result = 100;
 	}
 
+	result = modTraitAccuracy(BTL_TRAITS(defender), result); /* MOD (traits) */
 	return result;
 }
 
@@ -3816,6 +3825,14 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
 		diff = off - def;
 		roll = randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN);
         dmg = BMD((mult[0] + mult[1] + mult[2]) * modBtDefensePower(MOD_BOOST_POWER(attacker, move), off, defender->stats.base.def, move == 0x2d), DMG_DIV) * roll / 100;
+		/* MOD (traits): only the partner has traits; Counter (0x2d) is never changed */
+		if (move != 0x2d && (MOD_TRAITS != 0)) {
+			uint32_t atkMask = BTL_TRAITS(attacker);
+
+			if (atkMask) {
+				dmg = modTraitDamage(atkMask, dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(BTL_TECH_RULES.struck & 1));
+			}
+		}
         if ((Entity *)defender == ENTITY_TABLE[1] && (Entity *)attacker != ENTITY_TABLE[1] && (floorPercent = modFloorPercent(attacker->stats.base.hp)) > 0) {
             floorDamage = BMD((mult[0] + mult[1] + mult[2]) * modBtStatPower(modSpeciesMove(attacker->entity.type, move)->power, off), DMG_DIV) * roll / 100;
             if (floorDamage > DAMAGE_CAP) floorDamage = DAMAGE_CAP;
@@ -3824,6 +3841,7 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
             floorDamage = modHardMinimum(floorDamage, floorPercent);
             if (dmg < floorDamage) dmg = floorDamage;
         }
+		if (move != 0x2d) dmg = modTraitHide(BTL_TRAITS(defender), dmg); /* MOD (traits) */
 	}
 	if ((move >= 0x3a) && (move < 0x71)) {
 		if ((Entity *)attacker == ENTITY_TABLE[1]) {
@@ -3939,6 +3957,8 @@ void BTL_tickAttackHits(void)
 	FighterData *fighter;
 	Entity *entity;
 
+	BTL_TECH_RULES.struck |= BTL_TECH_RULES.struck >> 4; /* MOD (traits): the hits of the last tick spend First Strike */
+
 	fighter = COMBAT_DATA_PTR->fighter;
 	first = fighter;
 	sub = &COMBAT_DATA_PTR->player.unk1[0];
@@ -3996,7 +4016,8 @@ void BTL_tickAttackHits(void)
 		if (randomLimit(100) < hit) {
 			BTL_retargetAfterHit((DigimonEntity *)entity, fighter, attack);
 			dmg = BTL_calculateDamage((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
-			critIcon = modRollCrit(tech, &dmg); /* MOD (critical hits) */
+			critIcon = modRollCrit(tech, &dmg, modTraitCritPercent(BTL_TRAITS(attacker), MOD_CRIT_PERCENT)); /* MOD (critical hits), MOD (traits) */
+			if ((Entity *)attacker == ENTITY_TABLE[1] && tech != 0x2d && !(tech >= 0x3a && tech < 0x71)) BTL_TECH_RULES.struck |= 0x10; /* MOD (traits): First Strike is spent once this tick's hits (an area technique's) are through; Counter and finishers do not spend it */
 			HAS_TAKEN_DAMAGE = 1;
 			if (i == 0) {
 				if ((dmg * 100 / PARTNER_ENTITY.digimonEntity.stats.base.hp) >= BM(BIGHIT_PCT)) {
@@ -4012,8 +4033,10 @@ void BTL_tickAttackHits(void)
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			BTL_STATUS_CASTER = attacker->type; /* MOD (unique finishers): whose numbers the status uses */
+			BTL_STATUS_CASTER_TRAITS = BTL_TRAITS(attacker); /* MOD (traits) */
 			BTL_applyMoveStatus((DigimonEntity *)entity, fighter, tech);
 			BTL_STATUS_CASTER = -1;
+			BTL_STATUS_CASTER_TRAITS = 0;
 			continue;
 		}
 		handled = 0;
@@ -4047,9 +4070,19 @@ void BTL_tickAttackHits(void)
 			goto blocked;
 		}
 		if (modSpeciesMove(attacker->type, tech)->range == 1) {
-			dmg = BTL_calculateDamage((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
+			{ /* MOD (traits): a block's chip is not a hit that lands: it neither gets First Strike nor spends it */
+				uint8_t keepStruck = BTL_TECH_RULES.struck;
+
+				BTL_TECH_RULES.struck |= 1;
+				dmg = BTL_calculateDamage((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
+				BTL_TECH_RULES.struck = keepStruck;
+			}
 			blockPercent = randomLimit(BMS(BLOCK_DMG_SPAN)) + BM(BLOCK_DMG_MIN);
-			dmg = modHardBlockedFloor(dmg * blockPercent / 100, BTL_HARD_ZERO_DAMAGE, blockPercent, BTL_FLOOR_PCT);
+			dmg = dmg * blockPercent / 100;
+			/* MOD (traits): a floor that lifts the blocked hit is made from the damage before Thick Hide */
+			if (modHardBlockedFloor(dmg, BTL_HARD_ZERO_DAMAGE, blockPercent, BTL_FLOOR_PCT) > dmg) {
+				dmg = modTraitHide(BTL_TRAITS((DigimonEntity *)entity), modHardBlockedFloor(dmg, BTL_HARD_ZERO_DAMAGE, blockPercent, BTL_FLOOR_PCT));
+			}
 			if (dmg <= 0) {
 				dmg = 1;
 			}
@@ -4767,7 +4800,7 @@ void BTL_tickStatusEffects(void)
 				break;
 			case 0:
 				fighter->flags |= FIGHTER_FLAG_FLATTENED;
-				fighter->flatTimer = randomLimit(BMS(FLAT_SPAN)) + BM(FLAT_BASE);
+				fighter->flatTimer = modTraitStatusTime(BTL_TRAITS(entity), randomLimit(BMS(FLAT_SPAN)) + BM(FLAT_BASE)); /* MOD (traits) */
 				stats->current.isHit = 0;
 				fighter->flags &= ~FIGHTER_FLAG_TRANSFORMING;
 				break;
@@ -5047,6 +5080,7 @@ void BTL_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t m
 	}
 
 	chance = modSpeciesMove(BTL_STATUS_CASTER, move)->statusChance;
+	chance = modTraitStatusChance(BTL_STATUS_CASTER_TRAITS, BTL_TRAITS(digimon), modSpeciesMove(BTL_STATUS_CASTER, move)->status, chance); /* MOD (traits) */
 	if (randomLimit(100) < chance) {
 		switch (modSpeciesMove(BTL_STATUS_CASTER, move)->status) {
 		case 1:
@@ -5067,7 +5101,7 @@ void BTL_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t m
 		case 3:
 			if (!(fighter->flags & FIGHTER_FLAG_STUNNED)) {
 				fighter->flags |= FIGHTER_FLAG_STUNNED;
-				fighter->stunTimer = randomLimit(BMS(STUN_SPAN)) + BM(STUN_BASE);
+				fighter->stunTimer = modTraitStatusTime(BTL_TRAITS(digimon), randomLimit(BMS(STUN_SPAN)) + BM(STUN_BASE)); /* MOD (traits) */
 				BTL_addStunStatusVisual(digimon, fighter);
 				BTL_resetFighterAction(fighter);
 			}

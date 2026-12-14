@@ -1120,6 +1120,9 @@ SECTIONS
                 .rodata.CHART_POPUP_SPECIAL
                 .rodata.CHART_POPUP_YES
                 .rodata.CHART_STAT_NAMES
+                /* MOD (traits): the Traits tab's text and the function that draws it */
+                .text.traitsDrawRow .text.traitsDrawRow.* .text.traitsView .text.traitsView.*
+                .rodata.TRAIT_TEXT*
             );
             . = ALIGN(., 4);
 

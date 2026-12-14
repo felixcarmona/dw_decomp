@@ -22,7 +22,9 @@ typedef struct {
 #if !VERSION_IS(EU)
 	char name[20];
 #endif
-	int32_t boneCount;
+	int16_t boneCount; /* MOD (traits): the original's int32_t, never above 255 */
+	uint8_t trait; /* MOD (traits, traits.h): the species' trait, 0 none */
+	uint8_t unusedPara;
 	int16_t radius;
 	int16_t height;
 	uint8_t type;
