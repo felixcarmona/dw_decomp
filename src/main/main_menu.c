@@ -5833,6 +5833,48 @@ static int32_t pickSaveCopy(void)
 	return -1;
 }
 
+/* MOD (quick saves): the game's own copy of a save for Horizon Play (mod_lab.c MOD_QS), run from the menu overlay while
+ * the player is free. Request 1 builds the save image in SAVE_FILE as a card save would; request 2 loads the image the
+ * player put there and leaves the world as the card load does. */
+extern uint32_t MOD_QS[4];
+extern int8_t TAMER_STATE;
+extern int8_t GAME_STATE;
+extern int32_t IS_IN_MENU;
+void modQuickSaveService(void)
+{
+	uint32_t req = MOD_QS[1];
+	uint32_t res = 2;
+
+	/* the request word stays set until the end: the blocking calls below let frames pass, and the player must not read
+	 * an answer before the work is done */
+	if (IS_SCRIPT_PAUSED == 1 && TAMER_STATE == 0 && GAME_STATE == 0 && IS_IN_MENU == 0) {
+		SAVE_FILE_BYTES = SAVE_V1_BYTES;
+		if (req == 1) {
+			SAVE_FILE.id[0] = 'S';
+			SAVE_FILE.id[1] = 'C';
+			SAVE_FILE.iconDisplayFlag = 0x13;
+			SAVE_FILE.blockNumber = 1;
+			writeSavegame(&SAVE_FILE.saves[0]);
+			prepareSaveFile(1);
+			res = 1;
+		} else if (req == 2) {
+			int32_t copy;
+
+			res = 3;
+			for (copy = 0; copy < 2; copy++) {
+				if (getSaveVersion(&SAVE_FILE.saves[copy]) == SAVE_INLINE_VERSION) inlineExtension(copy, 0);
+			}
+			copy = pickSaveCopy();
+			if (copy >= 0 && loadSaveCopy(copy)) {
+				res = 1;
+				MOD_CHEATS_TRANSITION = 1;
+			}
+		}
+	}
+	MOD_QS[2] = res;
+	MOD_QS[1] = 0;
+}
+
 int32_t countRegisteredDigimon(RegisteredDigimon *p)
 {
 	int32_t i;
