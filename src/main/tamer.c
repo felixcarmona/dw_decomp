@@ -660,9 +660,9 @@ void checkMapInteraction(void)
 	                                 &TAMER_ENTITY.entity, 0, 0);
 	if ((collision >= 2) && (collision < 10)) {
 		TAMER_ENTITY.entity.anim.animFlag |= 2;
-		if (((NPC_ENTITIES[collision - 2].autotalk == 1) ||
-		     ((NPC_ENTITIES[collision - 2].autotalk == 0) &&
-		      ((CHANGED_INPUT & CONFIRM_BUTTON) != 0))) &&
+		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
+		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
+		     ((CHANGED_INPUT & CONFIRM_BUTTON) != 0)) &&
 		    (IS_SCRIPT_PAUSED == 1)) {
 			TALKED_TO_ENTITY = collision;
 			removeTriangleMenu();

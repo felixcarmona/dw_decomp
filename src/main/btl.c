@@ -287,7 +287,8 @@ int32_t handleBattleStart(id)
 		if (NPC_ENTITIES[i - 2].autotalk == 0) {
 			continue;
 		}
-		if (count == 3) {
+		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor) */
+		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2) {
 			setFleeBubble(i, 1);
 			continue;
 		}
@@ -916,7 +917,7 @@ void modStrengthMarks(void)
 		if (ENTITY_TABLE[i] == NULL || ENTITY_TABLE[i]->isOnMap == 0 || ENTITY_TABLE[i]->isOnScreen == 0) continue;
 		npc = &NPC_ENTITIES[i - 2];
 		d = &npc->digimonEntity;
-		if (npc->autotalk != 1 || d->stats.base.hp <= 0 || d->stats.base.moves[0] == 0xff || isInvisible(&d->entity) || !strengthFights(npc)) continue;
+		if (npc->autotalk == 0 || d->stats.base.hp <= 0 || d->stats.base.moves[0] == 0xff || isInvisible(&d->entity) || !strengthFights(npc)) continue;
 		wild = strengthScore(&d->stats);
 		if (partner > wild / 100 * BM(STRENGTH_STRONGER)) continue;
 		world.vx = d->entity.posData->location.vx;
