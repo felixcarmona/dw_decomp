@@ -3225,7 +3225,17 @@ void BTL_buffStats(digimon, slot, value, stat, color, flag)
 	uint8_t flag;
 // clang-format on
 {
-	addWithLimit(stat, value, STAT_CAP); /* MOD (caps): was 999 */
+	int16_t limit = STAT_CAP; /* MOD (caps): was 999 */
+
+	/* MOD (enemy buff ceiling): an enemy's buffs stop at what a raised partner can reach: 1200 with NEW DIGIMON on,
+	   the original's 999 off. A stat already above it is never lowered. The partner keeps the field limit. */
+	if (digimon != &PARTNER_ENTITY.digimonEntity) {
+		limit = MOD_OPT_NEW_DIGIMON ? MEGA_STAT_CAP : OLD_STAT_CAP;
+		if (limit < *stat) {
+			limit = *stat;
+		}
+	}
+	addWithLimit(stat, value, limit);
 	addEntityText(&digimon->entity, slot, color, value, flag);
 }
 
