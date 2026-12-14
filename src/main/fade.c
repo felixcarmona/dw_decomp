@@ -5,6 +5,7 @@
 #include <dw/version.h>
 
 #include "common.h"
+#include <dw/mod_wide.h>
 
 int16_t FADE_DATA;
 int16_t FADE_IN_TARGET;
@@ -167,7 +168,7 @@ void renderFade(uint8_t progress)
 	SetSemiTrans(prim, 1);
 	prim->tpage = GetTPage(0, FADE_MODE, 896, 448);
 	prim->clut = GetClut(256, 502);
-	setPosDataPolyFT4(prim, -160, -120, 320, 240);
+	setPosDataPolyFT4(prim, -MOD_SCREEN_HALF, -120, MOD_SCREEN_W, 240); /* MOD (wide view) */
 	setUVDataPolyFT4(prim, 250, 509, 2, 2);
 	
 	setRGB0(prim, progress, progress, progress);

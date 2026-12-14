@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <libgpu.h>
 #include <libgs.h>
 
@@ -125,7 +126,7 @@ int16_t arg0;
 	int16_t base;
 	int16_t count;
 
-	base = ((COMBAT_DATA_PTR->player.numCommands[0] - 1) * 0xe) - 0x8c;
+	base = ((COMBAT_DATA_PTR->player.numCommands[0] - 1) * 0xe) - 0x8c - MOD_EDGE;
 	if (GAME_STATE == 1) {
 		BTL_drawHoveredCommandName();
 	}
@@ -207,7 +208,7 @@ int16_t arg0;
 		} else {
 			width = 0xe;
 		}
-		setXY4(prim, rowY - 0x8f, BTL_COMMAND_MENU_X, (rowY - 0x8f) + width, BTL_COMMAND_MENU_X, rowY - 0x8f, BTL_COMMAND_MENU_Y, (rowY - 0x8f) + width, BTL_COMMAND_MENU_Y);
+		setXY4(prim, rowY - 0x8f - MOD_EDGE, BTL_COMMAND_MENU_X, (rowY - 0x8f - MOD_EDGE) + width, BTL_COMMAND_MENU_X, rowY - 0x8f - MOD_EDGE, BTL_COMMAND_MENU_Y, (rowY - 0x8f - MOD_EDGE) + width, BTL_COMMAND_MENU_Y);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}
 

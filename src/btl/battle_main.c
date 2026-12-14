@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <dw/mod_hard.h>
 
 static int32_t BTL_HARD_ZERO_DAMAGE __attribute__((section(".bss.hard_zero")));
@@ -1901,7 +1902,7 @@ static int32_t modChallengeBattle(void)
 
 int32_t BTL_battleMain(void)
 {
-	COMBAT_AREA_X = 0xa0 - DRAWING_OFFSET_X;
+	COMBAT_AREA_X = MOD_SCREEN_HALF - DRAWING_OFFSET_X;
 	COMBAT_AREA_Y = 0x78 - DRAWING_OFFSET_Y;
 	int32_t timeLimit; /* MOD (timed battle) */
 	int32_t timedOut;

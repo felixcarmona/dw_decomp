@@ -161,6 +161,7 @@ int32_t addObjectLate(int32_t objectId, int32_t instanceId,
 		      void (*tick)(int32_t), void (*lateTick)(int32_t),
 		      void (*render)(int32_t));
 void renderMapName(int32_t instanceId);
+#include <dw/mod_wide.h>
 void renderSprite(GsSPRITE *sprite, int16_t x, int16_t y, int32_t distance, int32_t width, int32_t height);
 void setCameraFollowPlayer(void);
 void setPosDataMapTile(MapTileData *tile, int16_t camX, int16_t camY, POLY_FT4 *prim);
@@ -3809,10 +3810,10 @@ int32_t isTileOffScreen(int8_t tileX, int8_t tileZ)
 	gte_rtps();
 	gte_stsxy((long *)&screen);
 
-	screen.vx -= 160 - DRAWING_OFFSET_X;
+	screen.vx -= MOD_SCREEN_HALF - DRAWING_OFFSET_X;
 	screen.vy -= 120 - DRAWING_OFFSET_Y;
 
-	if ((screen.vx < -200) || (screen.vx > 200) || (screen.vy < -160) ||
+	if ((screen.vx < -(MOD_SCREEN_HALF + 40)) || (screen.vx > MOD_SCREEN_HALF + 40) || (screen.vy < -160) ||
 	    (screen.vy > 160)) {
 		return 1;
 	}
@@ -4078,10 +4079,13 @@ int32_t entityIsOffScreen(Entity *entity, int32_t width, int32_t height)
 
 int32_t isOffScreen(DVECTOR *pos, int16_t width, int16_t height)
 {
-	if ((pos->vx - (160 - DRAWING_OFFSET_X)) < (-width / 2)) {
+	if (width == 320) {
+		width = MOD_SCREEN_W; /* MOD (wide view): "the screen" is as wide as the picture */
+	}
+	if ((pos->vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X)) < (-width / 2)) {
 		return 1;
 	}
-	if ((pos->vx - (160 - DRAWING_OFFSET_X)) > (width / 2)) {
+	if ((pos->vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X)) > (width / 2)) {
 		return 1;
 	}
 	if ((pos->vy - (120 - DRAWING_OFFSET_Y)) < (-height / 2)) {
@@ -4165,13 +4169,13 @@ void renderMap(int32_t arg0)
 
 	startTile = MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width);
 	columns = stride = MAP_TILE_DATA.width;
-	if (stride > 3) {
-		columns = 4;
+	if (stride > MOD_WIN_COLS) {
+		columns = MOD_WIN_COLS;
 	}
 
 	ot = ACTIVE_ORDERING_TABLE->org;
 
-	for (row = 0; row < 3; row++) {
+	for (row = 0; row < MOD_WIN_ROWS; row++) {
 		for (col = 0; col < columns; col++) {
 			prim = (POLY_FT4 *)GsGetWorkBase();
 			SetPolyFT4(prim);
@@ -4458,6 +4462,10 @@ void setupMap(void)
 			fillTileData(tile, (uint8_t *)NULL,
 				     x % 4 * 64 + 768, y % 3 * 128,
 				     x * 128, y * 128);
+			if (MOD_WIDE_W) { /* MOD (wide view): a place of its own for every tile */
+				modWideTileSlot(tile - MAP_TILE_DATA.tiles, &tile->texU, &tile->texV);
+				tile->tpage = modWideTPage(tile->texU, tile->texV);
+			}
 			if (tile->tileId != -1) {
 				MOD_TFS_TILE_SEQ[tile - MAP_TILE_DATA.tiles] = seq++;
 			}
@@ -4467,34 +4475,21 @@ void setupMap(void)
 
 	modSmoothMapReset();
 	MOD_INTERP_MAP_GEN++; /* MOD (fps): no interpolation across a map load */
-	MAP_TILE_DATA.cameraX = ((MAP_TILE_DATA.width * 128) / 2) - 160;
+	MAP_TILE_DATA.cameraX = ((MAP_TILE_DATA.width * 128) / 2) - MOD_SCREEN_HALF;
 	MAP_TILE_DATA.cameraY = ((MAP_TILE_DATA.height * 128) / 2) - 120;
-	DRAW_OFFSET_LIMIT_X_MAX = MAP_TILE_DATA.cameraX + 160;
-	DRAW_OFFSET_LIMIT_X_MIN = -(MAP_TILE_DATA.width * 128 - 320 - DRAW_OFFSET_LIMIT_X_MAX);
+	DRAW_OFFSET_LIMIT_X_MAX = MAP_TILE_DATA.cameraX + MOD_SCREEN_HALF;
+	DRAW_OFFSET_LIMIT_X_MIN = -(MAP_TILE_DATA.width * 128 - MOD_SCREEN_W - DRAW_OFFSET_LIMIT_X_MAX);
+	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) { /* MOD (wide view): a map narrower than the picture stays centred */
+		DRAW_OFFSET_LIMIT_X_MAX = DRAW_OFFSET_LIMIT_X_MIN = MOD_SCREEN_HALF;
+	}
 	DRAW_OFFSET_LIMIT_Y_MAX = MAP_TILE_DATA.cameraY + 120;
 	DRAW_OFFSET_LIMIT_Y_MIN = -(MAP_TILE_DATA.height * 128 - 240 - DRAW_OFFSET_LIMIT_Y_MAX);
-	PLAYER_OFFSET_X = DRAWING_OFFSET_X = 160;
+	PLAYER_OFFSET_X = DRAWING_OFFSET_X = MOD_SCREEN_HALF;
 	PLAYER_OFFSET_Y = DRAWING_OFFSET_Y = 120;
 
 	initializeDrawingOffsets(MAP_TILE_DATA.tiles);
 
-	MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
-	if (MAP_TILE_DATA.width < 5) {
-		MAP_TILE_X = 0;
-	} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
-		MAP_TILE_X -= (MAP_TILE_X + 4) - MAP_TILE_DATA.width;
-	}
-
-	PREV_TILE_X = MAP_TILE_X;
-
-	MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
-	if (MAP_TILE_DATA.height < 4) {
-		MAP_TILE_Y = 0;
-	} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
-		MAP_TILE_Y -= (MAP_TILE_Y + 3) - MAP_TILE_DATA.height;
-	}
-
-	PREV_TILE_Y = MAP_TILE_Y;
+	modWideWindow();
 
 	uploadMapTileImages(MAP_TILE_DATA.tiles,
 			    MAP_TILE_X + ((long)MAP_TILE_Y * MAP_TILE_DATA.width));
@@ -4739,11 +4734,14 @@ void initializeDrawingOffsets(MapTileData *tiles)
 	PLAYER_OFFSET_X += viewScreen.vx - tamerScreen.vx;
 	PLAYER_OFFSET_Y += viewScreen.vy - tamerScreen.vy;
 
-	if (MAP_TILE_DATA.cameraX < 0) {
+	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) {
+		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) / 2;
+		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
+	} else if (MAP_TILE_DATA.cameraX < 0) {
 		MAP_TILE_DATA.cameraX = 0;
 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
-	} else if (MAP_TILE_DATA.cameraX > ((MAP_TILE_DATA.width * 128) - 320)) {
-		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128) - 320;
+	} else if (MAP_TILE_DATA.cameraX > ((MAP_TILE_DATA.width * 128) - MOD_SCREEN_W)) {
+		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128) - MOD_SCREEN_W;
 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MIN;
 	}
 
@@ -4767,6 +4765,28 @@ void uploadMapTileImages(MapTileData *tiles, int16_t index)
 	count = stride = *(int8_t *)((int8_t *)tiles + 0x1bb8);
 	if (stride > 3) {
 		count = 4;
+	}
+	if (MOD_WIDE_W) { /* MOD (wide view): every tile of the map, each row in runs of four */
+		int32_t c0;
+
+		for (row = 0; row < MAP_TILE_DATA.height; row++) {
+			for (c0 = 0; c0 < stride; c0 += 4) {
+				count = stride - c0 > 4 ? 4 : stride - c0;
+				tfsStageRow(stride * row + c0, count);
+				for (i = 0; i < count; i++) {
+					setRECT(&rect, tiles[stride * row + c0 + i].texU,
+						tiles[stride * row + c0 + i].texV, 64, 128);
+					if (tiles[stride * row + c0 + i].tileId == -1) {
+						tfsClearTile(&rect);
+					} else {
+						tfsLoadTile(&rect, stride * row + c0 + i);
+					}
+					DrawSync(0);
+				}
+				tfsUnstage();
+			}
+		}
+		return;
 	}
 
 	/*
@@ -4808,7 +4828,7 @@ void unloadMap(void)
 	MOD_INTERP_MAP_GEN++; /* MOD (fps) */
 	MAP_TILE_DATA.width = MAP_TILE_DATA.height = 0;
 	MAP_TILE_DATA.cameraX = MAP_TILE_DATA.cameraY = 0;
-	DRAWING_OFFSET_X = 160;
+	DRAWING_OFFSET_X = MOD_SCREEN_HALF;
 	DRAWING_OFFSET_Y = 120;
 
 	unloadMapParts();
@@ -4841,9 +4861,9 @@ static void modCamBattleStep(void)
 	MAP_TILE_DATA.cameraX += modCamStep(want.vx - MOD_CAM_SHIFT.vx);
 	MAP_TILE_DATA.cameraY += modCamStep(want.vy - MOD_CAM_SHIFT.vy);
 	lo = MAP_TILE_X * 128;
-	hi = (MAP_TILE_X + 4) * 128 - 320;
-	if (hi > MAP_TILE_DATA.width * 128 - 320) {
-		hi = MAP_TILE_DATA.width * 128 - 320;
+	hi = (MAP_TILE_X + MOD_WIN_COLS) * 128 - MOD_SCREEN_W;
+	if (hi > MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) {
+		hi = MAP_TILE_DATA.width * 128 - MOD_SCREEN_W;
 	}
 	if (lo < 0) {
 		lo = 0;
@@ -4860,7 +4880,7 @@ static void modCamBattleStep(void)
 		MAP_TILE_DATA.cameraX = hi;
 	}
 	lo = MAP_TILE_Y * 128;
-	hi = (MAP_TILE_Y + 3) * 128 - 240;
+	hi = (MAP_TILE_Y + MOD_WIN_ROWS) * 128 - 240;
 	if (hi > MAP_TILE_DATA.height * 128 - 240) {
 		hi = MAP_TILE_DATA.height * 128 - 240;
 	}
@@ -4983,9 +5003,9 @@ void tickCameraFollowPlayer(void)
 				x = MAP_TILE_DATA.cameraX;
 				y = MAP_TILE_DATA.cameraY;
 				if (x < wx * 128) x = wx * 128;
-				if (x > (wx + 4) * 128 - 320) x = (wx + 4) * 128 - 320;
+				if (x > (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W) x = (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W;
 				if (y < wy * 128) y = wy * 128;
-				if (y > (wy + 3) * 128 - 240) y = (wy + 3) * 128 - 240;
+				if (y > (wy + MOD_WIN_ROWS) * 128 - 240) y = (wy + MOD_WIN_ROWS) * 128 - 240;
 				modCamDebtX += MAP_TILE_DATA.cameraX - x;
 				modCamDebtY += MAP_TILE_DATA.cameraY - y;
 				DRAWING_OFFSET_X += MAP_TILE_DATA.cameraX - x;
@@ -5176,6 +5196,9 @@ void handleTileUpdate(int32_t input, int32_t force)
 {
 	int32_t band, phase;
 
+	if (MOD_WIDE_W) { /* MOD (wide view): every tile is in video memory since the map loaded */
+		return;
+	}
 	/* Resolve both axes before uploading a diagonal band. The dry run
 	 * selects its destination without reading a temporary old-column corner. */
 	if (force == 0) handleTileUpdate(input, 2);
@@ -5263,12 +5286,16 @@ void cameraIsAtEdge(int32_t *outX, int32_t *outY)
 {
 	*outX = *outY = 1;
 
-	if (MAP_TILE_DATA.cameraX < 0) {
+	if (MAP_TILE_DATA.width * 128 < MOD_SCREEN_W) {
+		MAP_TILE_DATA.cameraX = (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W) / 2;
+		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
+		*outX = 0;
+	} else if (MAP_TILE_DATA.cameraX < 0) {
 		MAP_TILE_DATA.cameraX = 0;
 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MAX;
 		*outX = 0;
-	} else if (MAP_TILE_DATA.cameraX > (MAP_TILE_DATA.width * 128 - 320)) {
-		MAP_TILE_DATA.cameraX = MAP_TILE_DATA.width * 128 - 320;
+	} else if (MAP_TILE_DATA.cameraX > (MAP_TILE_DATA.width * 128 - MOD_SCREEN_W)) {
+		MAP_TILE_DATA.cameraX = MAP_TILE_DATA.width * 128 - MOD_SCREEN_W;
 		DRAWING_OFFSET_X = DRAW_OFFSET_LIMIT_X_MIN;
 		*outX = 0;
 	}
@@ -5327,7 +5354,7 @@ static __attribute__((noinline)) void modCameraTargetOffsets(VECTOR *worldTarget
 	gte_ldv0(&view);
 	gte_rtps();
 	gte_stsxy((long *)&screenView);
-	out->vx = (screenView.vx - screenTarget.vx) + 160;
+	out->vx = (screenView.vx - screenTarget.vx) + MOD_SCREEN_HALF;
 	out->vy = (screenView.vy - screenTarget.vy) + 120;
 	PLAYER_OFFSET_X += out->vx - PLAYER_OFFSET_X;
 	PLAYER_OFFSET_Y += out->vy - PLAYER_OFFSET_Y;
@@ -6724,4 +6751,92 @@ void renderFXParticle(SVECTOR *pos, int32_t size, RGB8 *color)
 	prim->clut = getClut(192, 489);
 	setUVWH(prim, 0, 160, 15, 15);
 	addFXPrim(prim, screenPos.vx, screenPos.vy, size, size, depth);
+}
+
+/*
+ * MOD (wide view): see dw/mod_wide.h.
+ */
+int16_t MOD_WIDE_W = 0;
+int16_t MOD_SCREEN_W = 320;
+int16_t MOD_SCREEN_HALF = 160;
+int8_t MOD_WIN_COLS = 4;
+int8_t MOD_WIN_ROWS = 3;
+
+#define MOD_GP0 (*(volatile uint32_t *)0x1F801810)
+#define MOD_GP1 (*(volatile uint32_t *)0x1F801814)
+
+/* GP1(10h) index 0Fh answers 'HZ' and the widest picture only in Horizon Play's core with the wide
+ * view on; a console leaves the last answer (the GPU type asked first) in the read register. */
+void modWideDetect(void)
+{
+	uint32_t answer;
+	int32_t w;
+
+	MOD_GP1 = 0x10000007;
+	answer = MOD_GP0;
+	MOD_GP1 = 0x1000000F;
+	answer = MOD_GP0;
+	if ((answer >> 16) != 0x485A) {
+		return;
+	}
+	w = answer & 0xFFFE;
+	if (w > 544) {
+		w = 544;
+	}
+	if (w < 336) {
+		return;
+	}
+	MOD_WIDE_W = MOD_SCREEN_W = w;
+	MOD_SCREEN_HALF = w / 2;
+}
+
+void modWideDisplay(void)
+{
+	if (MOD_WIDE_W) {
+		MOD_GP1 = 0x20000000 | MOD_WIDE_W;
+	}
+}
+
+void modWideWindow(void)
+{
+	if (MOD_WIDE_W) {
+		MOD_WIN_COLS = MAP_TILE_DATA.width;
+		MOD_WIN_ROWS = MAP_TILE_DATA.height;
+		MAP_TILE_X = MAP_TILE_Y = 0;
+	} else {
+		MAP_TILE_X = MAP_TILE_DATA.cameraX / 128;
+		if (MAP_TILE_DATA.width < 5) {
+			MAP_TILE_X = 0;
+		} else if ((MAP_TILE_X + 4) > MAP_TILE_DATA.width) {
+			MAP_TILE_X -= (MAP_TILE_X + 4) - MAP_TILE_DATA.width;
+		}
+		MAP_TILE_Y = MAP_TILE_DATA.cameraY / 128;
+		if (MAP_TILE_DATA.height < 4) {
+			MAP_TILE_Y = 0;
+		} else if ((MAP_TILE_Y + 3) > MAP_TILE_DATA.height) {
+			MAP_TILE_Y -= (MAP_TILE_Y + 3) - MAP_TILE_DATA.height;
+		}
+	}
+	PREV_TILE_X = MAP_TILE_X;
+	PREV_TILE_Y = MAP_TILE_Y;
+}
+
+/* Where tile `index` lives: the console's window (12), the console's frame buffers (15), then beside the
+ * wide frame buffers, below line 512 (28). */
+void modWideTileSlot(int32_t index, int16_t *x, int16_t *y)
+{
+	if (index < 12) {
+		*x = 768 + 64 * (index % 4);
+		*y = 128 * (index / 4);
+	} else { /* right of the frame buffers; the old frame buffer area stays free (movies, screen captures) */
+		index -= 12;
+		*x = 576 + 64 * (index % 7);
+		*y = 512 + 128 * (index / 7);
+	}
+}
+
+/* an 8 bpp texture page; bit 11 is line 512 in the wide core */
+u_short modWideTPage(int32_t x, int32_t y)
+{
+	return 0x80 | ((x & 0x3FF) >> 6) | ((y & 0x100) >> 4) | ((y & 0x200) << 2);
 }

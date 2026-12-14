@@ -30,6 +30,7 @@
 #include <dw/vs.h>
 #include <dw/world_object.h>
 #include <dw/tech_rules.h>
+#include <dw/mod_wide.h>
 extern TechRules VS_TECH_RULES;
 int32_t VS_isMoveOrdered(DigimonEntity *digimon, FighterData *fighter, int16_t slot);
 
@@ -2563,7 +2564,7 @@ void VS__renderPlayerMarker(id)
 	gte_rtps();
 	gte_stsxy(sxy);
 	gte_stszotz(&otz);
-	sxy[0] -= (int16_t)(160 - DRAWING_OFFSET_X);
+	sxy[0] -= (int16_t)(MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	sxy[1] -= (int16_t)(120 - DRAWING_OFFSET_Y);
 	offset = VIEWPORT_DISTANCE * (DIGI_PARA(entity->type).radius / 2) / (otz * 4);
 	sxy[0] += (int16_t)offset;

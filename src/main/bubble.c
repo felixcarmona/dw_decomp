@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <libgs.h>
 
 #include <dw/mod_options.h>
@@ -834,7 +835,7 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
 		int32_t screenLeft = x + ((left * k) >> 16) + DRAWING_OFFSET_X;
 		int32_t screenRight = x + ((right * k) >> 16) + DRAWING_OFFSET_X;
 		int32_t inset = 3;
-		int32_t clockRight = modClockX() + 160 + 50;
+		int32_t clockRight = modClockX() + MOD_SCREEN_HALF + 50;
 		/* The sliding clock occupies the upper-left corner, including its
 		 * digital plate. Its HUD origin is fixed at 160, independent of the
 		 * world camera offset. Keep the group beside those visible pixels. */
@@ -845,8 +846,8 @@ static void renderConditionRing(int32_t x, int32_t y, int32_t depth,
 		}
 		if (screenLeft < inset) {
 			x += inset - screenLeft;
-		} else if (screenRight > 317) {
-			x -= screenRight - 317;
+		} else if (screenRight > MOD_SCREEN_W - 3) {
+			x -= screenRight - (MOD_SCREEN_W - 3);
 		}
 	}
 	/* the bottom row first, then the bigger: drawn first is on top (same
