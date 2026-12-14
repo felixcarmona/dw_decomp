@@ -474,7 +474,7 @@ int32_t modLoadCardImage(int32_t id, void *buffer)
 }
 
 /* MOD (cup rules): 43 names, was 23: the cups 23..42 */
-char *TOURNAMENT_NAMES[43] = {
+char *TOURNAMENT_NAMES[NUM_CUPS] = {
 	STR_TOURNAMENT_NAME_GRADE_D,
 	STR_TOURNAMENT_NAME_GRADE_C,
 	STR_TOURNAMENT_NAME_GRADE_B,

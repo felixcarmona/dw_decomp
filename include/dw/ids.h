@@ -186,6 +186,10 @@ typedef uint16_t CardId;
 /* Cards */
 #define NUM_CARDS		512	/* CARD_DATA, CARD_SPRITE_CLUT, CARD.ALL */
 
+/* Cups (tournaments): the registered one is pstat 3 (PSTAT_TOURNAMENT_ID), 255 = none */
+#define NUM_ORIGINAL_CUPS	23	/* 0..22, 22 the Beetle cup; each has its won trigger, 15 + id */
+#define NUM_CUPS		43	/* MOD (cup rules): TOURNAMENT_NAMES; the cups 23..42 are the new ones */
+
 /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
 /* SET/UNSET_TRIGGER and IF operands for species 112..1023; saved recruit bits. */
 #define TRIGGER_SPECIES_RECRUITED_BASE 0x8000
