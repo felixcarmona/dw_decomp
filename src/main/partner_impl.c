@@ -593,7 +593,7 @@ void initializePartner(int32_t type, int32_t posX, int32_t posY,
 	setFoodTimer(type);
 
 	PARTNER_PARA.energyLevel = RAISE_ROW(type).energyThreshold;
-	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME);
+	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME) + modTamerPerk(MOD_TL_PERK_LIFE); /* MOD (tamer perks) */
 	PARTNER_PARA.weight = RAISE_ROW(type).defaultWeight;
 #if VERSION_EQUAL_OR_NEWER(JP_TRIAL)
 	PARTNER_PARA.trainBoostFlag = PARTNER_PARA.trainBoostValue =
@@ -953,7 +953,7 @@ void initializeReincarnatedPartner(int32_t type, int32_t posX, int32_t posY,
 	PARTNER_PARA.happiness = modNewGame(MOD_NG_BIRTH_HAPPINESS);
 	PARTNER_PARA.unused3 = modNewGame(MOD_NG_BIRTH_HAPPINESS);
 	PARTNER_PARA.timesBeingSick = 0;
-	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME);
+	PARTNER_PARA.remainingLifetime = modNewGame(MOD_NG_BIRTH_LIFETIME) + modTamerPerk(MOD_TL_PERK_LIFE); /* MOD (tamer perks) */
 	PARTNER_PARA.age = 0;
 	PARTNER_PARA.evoTimer = 0;
 	EVOLUTION_TARGET = -1;

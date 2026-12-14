@@ -12,6 +12,7 @@
 #include <dw/btl.h>
 #include <dw/clock.h>
 #include <dw/entity.h>
+#include <dw/level.h>
 #include <dw/file.h>
 #include <dw/fish.h>
 #include <dw/font.h>
@@ -2023,6 +2024,7 @@ void FISH_beginTension(void)
 	FISH_resetTension();
 	t->display = 1;
 	t->limit = (FISHING_DATA_PTR->rod.swimmerType == 1) ? BF(LIMIT_SMALL) : BF(LIMIT_BIG); /* MOD (fishing as data) */
+	t->limit += modTamerPerk(MOD_TL_PERK_LINE); /* MOD (tamer perks): a stronger line */
 }
 
 int32_t FISH_updateTension(void)

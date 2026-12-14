@@ -91,7 +91,7 @@ extern int16_t MOD_EVO_SPECIAL[MOD_EVO_SPECIAL_SIZE];
  * MOD_TAMER_LEVEL[]: every slot -1 = the event does not exist; tools/balance.py build writes them from
  * content/tables/tamer-level.json. The sign of each event (a good year +1, a chip -1...) is its meaning and stays in the code.
  */
-#define MOD_TAMER_LEVEL_SIZE		13
+#define MOD_TAMER_LEVEL_SIZE		33
 #define MOD_TL_YEAR_HAPPY_CHANCE	0  /* a year ends with the partner's happiness exactly MOD_TL_YEAR_HAPPY_AT: +1 */
 #define MOD_TL_YEAR_HAPPY_AT		1
 #define MOD_TL_YEAR_UNHAPPY_CHANCE	2  /* a year ends with happiness below MOD_TL_YEAR_UNHAPPY_BELOW: -1 */
@@ -105,8 +105,18 @@ extern int16_t MOD_EVO_SPECIAL[MOD_EVO_SPECIAL_SIZE];
 #define MOD_TL_REBIRTH_PERCENT		10 /* percent of each old base stat inherited per tamer level on a natural death */
 #define MOD_TL_FORGET_BASE		11 /* a lost life forgets (BASE - level) * STEP percent of the learned moves */
 #define MOD_TL_FORGET_STEP		12
+/* MOD (tamer perks): what a tamer level gives. Four slots a perk: {level, value} of its first step and of its second,
+ * which replaces the first; a step left out (-1) does not exist. The perk follows the level the tamer has now. */
+#define MOD_TL_PERKS			13
+#define MOD_TL_PERK_COUNT		5
+#define MOD_TL_PERK_RECOVERY		13 /* percent of the partner's HP and MP back per game hour while the tamer moves */
+#define MOD_TL_PERK_LINE		17 /* added to the fishing line's tension limit */
+#define MOD_TL_PERK_BITS		21 /* percent more bits from a won battle */
+#define MOD_TL_PERK_LEARN		25 /* points added to a technique's chance of being learned after a battle (a 0 stays 0) */
+#define MOD_TL_PERK_LIFE		29 /* hours of lifetime added to a partner at its birth */
 extern int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE];
 void modTamerLevelEvent(int32_t slot, int32_t amount);
+int32_t modTamerPerk(int32_t slot);
 
 /*
  * MOD (care rules as data): the numbers of the partner's daily care (sleep, sulking, tiredness, hunger, poop, sickness, lifetime).
