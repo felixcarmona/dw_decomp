@@ -79,6 +79,7 @@ int32_t MOD_OPT_DIFFICULTY = MOD_DIFF_NORMAL;
 int32_t MOD_OPT_QUICK_BATTLE = 1;
 int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
 int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
+int32_t MOD_OPT_WILD_EVO = 1; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c weInit), ON */
 int32_t MOD_STORY_ARRIVE = 0;
 
 /* the colour the text draws a button glyph in (the US disc's: × cyan, △ green, ○ orange); -1 = not a button */

@@ -556,6 +556,26 @@ void BTL_appendItemDroppedText(Entity *e)
 	BATTLE_END_BOX_LINE_COUNT += 2;
 }
 
+/* MOD (wild evolution, battle_main.c): "The wild X evolved into Y!" for the enemy that evolved in the fight */
+int32_t BTL_wildEvolved(int32_t i, int32_t *from);
+void BTL_appendWildEvolveText(void)
+{
+	int32_t i, to, from;
+
+	/* the end text is drawn from row 0x60 of a 256-row text area and a glyph below row 244 is
+	 * skipped, so the box holds 13 rows: the line's three rows are left out when they would pass
+	 * them (the bits are doubled all the same) rather than typed blank */
+	for (i = 1; i <= ENEMY_COUNT; i++) {
+		if ((to = BTL_wildEvolved(i, &from)) < 0 || BATTLE_END_BOX_LINE_COUNT + 3 > 13) continue;
+		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_WILD_EVOLVED_START);
+		strcat(BTL_END_BOX_TEXTBUFFER, DIGIMON_NAME(from));
+		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_WILD_EVOLVED);
+		strcat(BTL_END_BOX_TEXTBUFFER, DIGIMON_NAME(to));
+		strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_WILD_EVOLVED_END);
+		BATTLE_END_BOX_LINE_COUNT += 3;
+	}
+}
+
 void BTL_appendInjuredText(char *name)
 {
 	strcat(BTL_END_BOX_TEXTBUFFER, BTL_STR_YELLOW);

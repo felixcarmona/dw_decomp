@@ -97,6 +97,28 @@ extern int16_t MOD_CHALLENGE[MOD_CHALLENGE_SIZE];
 #define BTL_CHALLENGE_SIZE	4
 extern uint8_t MOD_CHALLENGE_NO_BAG; /* the bag is empty in this battle */
 
+/* wild evolution: BTL_WILD_EVOLUTION[] (the battle overlay, battle_main.c), every slot -1 = the rule does not exist,
+ * written by tools/balance.py from content/tables/battle-rules.json "wildEvolution". A wild enemy weaker than the
+ * partner can evolve once in a battle when its HP first falls to roll.hpPercent; a chance of 0 (or -1) turns it off. */
+#define BTL_WE_CHANCE		0 /* roll.chance: percent, an evolution */
+#define BTL_WE_CHANCE_FAR	1 /* roll.chanceFar: the same for an enemy farStages or more stages below the partner */
+#define BTL_WE_FAR_STAGES	2 /* roll.farStages */
+#define BTL_WE_HP		3 /* roll.hpPercent: the roll, once, when the enemy's HP is at or below this */
+#define BTL_WE_STRENGTH		4 /* eligible.strengthPercent: the partner's strength (DANGER ALERT's) at least this percent of the enemy's */
+#define BTL_WE_PARTNER_HP	5 /* eligible.partnerHpPercent: the partner's HP at least this percent of its maximum */
+#define BTL_WE_STAT_CHAMPION	6 /* statPercent.champion: a Rookie's stats into a Champion's, percent of its own */
+#define BTL_WE_STAT_ULTIMATE	7 /* statPercent.ultimate */
+#define BTL_WE_STAT_MEGA	8 /* statPercent.mega */
+#define BTL_WE_NEW_HP		9 /* hpPercent: the evolved enemy's HP, of its new maximum */
+#define BTL_WE_BITS		10 /* bitsPercent: the pre-evolution's bits when beaten */
+#define BTL_WE_LOW_CHANCE	11 /* lowHpBattleChance: percent, once a battle, one random enemy is marked to evolve at lowHpThreshold */
+#define BTL_WE_LOW_HP		12 /* lowHpThreshold: the marked enemy evolves the first time its HP is at or below this */
+#define BTL_WE_SIZE		13
+/* BTL_WILD_EVOLVE[BTL_WE_ROWS][3] (battle_main.c, tools/wild_evolve.py): {from, to, to with NEW DIGIMON off}, -1 none;
+ * BTL_WILD_EVOLVE_MOVES[BTL_WE_MOVE_ROWS]: a target's techniques from content/battle/enemy-movesets.json */
+#define BTL_WE_ROWS		224
+#define BTL_WE_MOVE_ROWS	24
+
 /* a new game and a new partner: MOD_NEWGAME[], every slot -1 = the rule does not exist (modNewGame answers 0), written by tools/balance.py
  * from content/tables/new-game.json */
 #define MOD_NEWGAME_SIZE	78
