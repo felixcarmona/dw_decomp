@@ -28,6 +28,7 @@
 #include "common.h"
 
 extern uint8_t TYPE_FACTORS[][12]; /* NUM_ELEMENTS */
+#include <dw/type_advantage.h> /* MOD (type advantage) */
 extern int16_t ENEMY_COUNT;
 extern int32_t NO_AI_FLAG;
 extern int32_t VS_DISABLE_HITTING;
@@ -658,7 +659,7 @@ skipViewpoint:
 			}
 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
 			VS_handleHitReaction(entity, fighter, &attack, i);
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			VS_STATUS_CASTER = attacker->type;
@@ -706,7 +707,7 @@ skipViewpoint:
 			if (fighter->hpDamageBuffer >= 0x2710) {
 				fighter->hpDamageBuffer = 0x270f;
 			}
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 		}
 		VS_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
 		for (j = 0; ENEMY_COUNT >= j; j++) {

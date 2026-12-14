@@ -87,6 +87,7 @@ extern GsOT *ACTIVE_ORDERING_TABLE;
 extern uint32_t POLLED_INPUT;
 extern uint32_t POLLED_INPUT_PREVIOUS;
 extern uint8_t TYPE_FACTORS[][NUM_ELEMENTS];
+#include <dw/type_advantage.h> /* MOD (type advantage) */
 extern int32_t ACTIVE_FRAMEBUFFER;
 extern GsOT GS_ORDERING_TABLE[];
 extern PACKET GS_WORK_BASES[2][0x14000];
@@ -5679,7 +5680,7 @@ skipViewpoint:
 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
 			STD_handleHitReaction(entity, fighter, &attack, i);
-			addEntityText(entity, i, 0, dmg, critIcon);
+			addEntityText(entity, i, 0, dmg, critIcon | modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			STD_STATUS_CASTER = attacker->type;
@@ -5726,7 +5727,7 @@ skipViewpoint:
 			}
 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 		}
 		STD_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
 		for (j = 0; ENEMY_COUNT >= j; j++) {

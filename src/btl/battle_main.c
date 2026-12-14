@@ -52,6 +52,7 @@ typedef struct {
 extern int8_t PARTNER_PREVIOUS_TILE_X;
 extern int8_t PARTNER_PREVIOUS_TILE_Y;
 extern uint8_t TYPE_FACTORS[][NUM_ELEMENTS];
+#include <dw/type_advantage.h> /* MOD (type advantage) */
 extern int32_t COMBAT_AREA_X;
 extern int32_t COMBAT_AREA_Y;
 extern int32_t ACTIVE_FRAMEBUFFER;
@@ -3986,7 +3987,7 @@ void BTL_tickAttackHits(void)
 			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
 			BTL_handleHitReaction(entity, fighter, &attack, i);
-			addEntityText(entity, i, 0, dmg, critIcon);
+			addEntityText(entity, i, 0, dmg, critIcon | modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			BTL_STATUS_CASTER = attacker->type; /* MOD (unique finishers): whose numbers the status uses */
@@ -4034,7 +4035,7 @@ void BTL_tickAttackHits(void)
 			/* MOD (caps): summed in 32 bits, up to DAMAGE_CAP (was 9999) */
 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
 			weGuard(i); /* MOD (wild evolution): its roll, and 1 HP kept for an evolution */
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, modTypeIcon(attacker->type, entity->type, tech)); /* MOD (type advantage) */
 		}
 		BTL_addFinisherProgress(fighter, fighter->finisherGoal * BM(BLOCK_GAIN_DEF) / 100);
 		for (j = 0; ENEMY_COUNT >= j; j++) {
