@@ -691,7 +691,7 @@ int32_t shopFillBuyItemList()
 		}
 	}
 
-	for (itemId = 0; itemId < NUM_ITEMS; itemId++) {
+	for (itemId = 0; itemId < NUM_ORIGINAL_ITEMS; itemId++) { /* MOD: stock flags exist for the disc's items only */
 		if (!isTriggerSet(TRIGGER_SHOP_STOCK_BASE + itemId)) {
 			continue;
 		}
@@ -1370,7 +1370,7 @@ void handleItemLoss(void)
 	k = 0;
 	count = 0;
 	while (k < size) {
-		if (INVENTORY.types.array[k] != ITEM_NONE) {
+		if (INVENTORY.types.array[k] != ITEM_NONE && !ITEM_IS_KEPT(INVENTORY.types.array[k])) { /* MOD: kept items stay */
 			pool[count] = k;
 			count += 1;
 		}
@@ -1388,7 +1388,7 @@ void handleItemLoss(void)
 		k = 0;
 		count = 0;
 		while (k < size) {
-			if (INVENTORY.types.array[k] != ITEM_NONE) {
+			if (INVENTORY.types.array[k] != ITEM_NONE && !ITEM_IS_KEPT(INVENTORY.types.array[k])) {
 				pool[count] = k;
 				count += 1;
 			}
@@ -1776,7 +1776,7 @@ void openShop(void)
 		SHOP_ACTION_SELECTED = 0;
 
 		found = 0;
-		for (i = 0; i < NUM_ITEMS; i++) {
+		for (i = 0; i < NUM_ORIGINAL_ITEMS; i++) { /* MOD: stock flags exist for the disc's items only */
 			if (isTriggerSet(i + TRIGGER_SHOP_STOCK_BASE)) {
 				found = 1;
 				break;

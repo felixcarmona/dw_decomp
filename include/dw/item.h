@@ -18,8 +18,12 @@ typedef struct
 	int16_t sortingValue;
 	uint8_t itemColor;
 	uint8_t droppable;
-	uint16_t unk;
+	uint16_t flags; /* MOD: was unk (0 in every original row); ITEM_FLAG_* */
 } Item;
+
+/* MOD: never lost to a lost battle and never stored at the Item Keeper (quest items that must stay in the bag) */
+#define ITEM_FLAG_KEPT 1
+#define ITEM_IS_KEPT(type) (ITEM_PARA[type].flags & ITEM_FLAG_KEPT)
 
 typedef struct {
 	SVECTOR spriteLocation;

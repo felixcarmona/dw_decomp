@@ -1905,6 +1905,32 @@ Item ITEM_PARA[NUM_ITEMS] = {
 		0x00,
 		0x01,
 		0x0000,
+	},	{
+		ITEM_PARA_NAME(BOARD_FRAGMENT_1)
+		0x00000000,
+		0x0000,
+		0x0005,
+		0xff,
+		0x00,
+		ITEM_FLAG_KEPT,
+	},
+	{
+		ITEM_PARA_NAME(BOARD_FRAGMENT_2)
+		0x00000000,
+		0x0000,
+		0x0005,
+		0xff,
+		0x00,
+		ITEM_FLAG_KEPT,
+	},
+	{
+		ITEM_PARA_NAME(BOARD_FRAGMENT_3)
+		0x00000000,
+		0x0000,
+		0x0005,
+		0xff,
+		0x00,
+		ITEM_FLAG_KEPT,
 	},
 };
 
@@ -1929,6 +1955,8 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
 	0x04, 0x0a, 0x17, 0x05, 0x04, 0x10, 0x05, 0x0a,
 	0x04, 0x07, 0x08, 0x0e, 0x14, 0x09, 0x04, 0x10,
 	0x04, 0x17, 0x15, 0x04, 0x0e, 0x04, 0x04, 0x04,
+	/* MOD: the new items (128..) */
+	0x0b, 0x0b, 0x0b,
 };
 
 uint8_t EVOLUTION_ITEM_TARGET[44] = {
@@ -2069,6 +2097,10 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
 	(ItemFunction)handleEvoItems,
 	(ItemFunction)handleEvoItems,
 	(ItemFunction)handleEvoItems,
+	/* MOD: the three Board Fragments: quest items, never used */
+	NULL,
+	NULL,
+	NULL,
 };
 // clang-format on
 
