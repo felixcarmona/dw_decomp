@@ -649,8 +649,12 @@ shards:
 		VIEWPORT_DISTANCE = MAIN_D_801351EC;
 		fadeoutCLUT1(0, EVL_D_80063F3C, 0);
 		fadeoutCLUT2(0, EVL_D_80064D50, 0);
-		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, EVL_D_800679E4, 0, 1, 0);
-		EVL_fadeClutBank1((int16_t *)EVL_D_8006569C, partner, EVL_D_800679E4, 0, 1, 0);
+		/* MOD: restored in place from each snapshot (frame 0 writes back the same values), not through EVL_D_800679E4:
+		 * LoadImage only queues its address while the GPU still draws the last frame, so bank 1's values overwrote the
+		 * shared buffer before bank 0's upload read it (the tamer took bank 1's first rows, zeros where no NPC is loaded:
+		 * invisible until a reset), and after a cancel bank 0's overwrote the partner's brightened palette */
+		EVL_fadeClutBank0((int16_t *)EVL_D_80065398, partner, (int16_t *)EVL_D_80065398, 0, 1, 0);
+		EVL_fadeClutBank1((int16_t *)EVL_D_8006569C, partner, (int16_t *)EVL_D_8006569C, 0, 1, 0);
 		EVL_setOtherEntitiesVisible(1);
 		setMapLayerEnabled(1);
 		forceUpdateBGM();
