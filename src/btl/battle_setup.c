@@ -10,6 +10,7 @@
 #include <dw/params.h>
 #include <dw/script.h>
 #include <dw/mod_options.h> /* MOD (quick battle start) */
+#include <dw/species.h> /* COLD_ANIM_FLAG */
 #include <dw/tech_rules.h>
 extern TechRules BTL_TECH_RULES;
 
@@ -309,6 +310,39 @@ void BTL_endQuickStartText(void)
 	}
 }
 
+/* The Digimon that neither fight nor run off (a conversation Digimon in a wild battle, or a model without the flee
+ * animation): off the map while the battle lasts, back where they stood when it ends */
+static int32_t BTL_BYSTANDERS;
+extern uint8_t IS_PREDEFINED_BATTLE; /* btl.c */
+void removeFleeBubble(int32_t id);
+
+void BTL_restoreBystanders(void)
+{
+	int32_t i;
+
+	for (i = 2; i < 0xa; i++) {
+		if ((BTL_BYSTANDERS & (1 << i)) && (ENTITY_TABLE[i] != NULL)) {
+			ENTITY_TABLE[i]->isOnMap = 1;
+		}
+	}
+	BTL_BYSTANDERS = 0;
+}
+
+/* A model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
+ * reading past the end hangs the game */
+static int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
+{
+	uint32_t *table = (uint32_t *)entity->animPtr;
+	uint32_t i;
+
+	for (i = 0; i <= id; i++) {
+		if ((table[i] != 0) && !(table[i] & COLD_ANIM_FLAG) && (table[i] < 4 * (id + 1))) {
+			return 0;
+		}
+	}
+	return table[id] != 0;
+}
+
 void BTL_handleBattleIntro(void)
 {
 	int32_t i;
@@ -330,6 +364,7 @@ void BTL_handleBattleIntro(void)
 	entityLookAtLocation(&PARTNER_ENTITY.digimonEntity.entity, &ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]]->posData->location);
 	BTL_initializeBattleStartText();
 	count = 0;
+	BTL_BYSTANDERS = 0;
 	for (i = 2; i < 0xa; i++) {
 		npc = (NPCEntity *)ENTITY_TABLE[i];
 		if (isInvisible(&npc->digimonEntity.entity) == 0) {
@@ -339,6 +374,13 @@ void BTL_handleBattleIntro(void)
 				}
 			}
 			if (j == (ENEMY_COUNT + 1)) {
+				if ((!IS_PREDEFINED_BATTLE && (npc->autotalk == 0)) ||
+				    !BTL_hasAnimation(&npc->digimonEntity.entity, 0x24)) {
+					npc->digimonEntity.entity.isOnMap = 0;
+					BTL_BYSTANDERS |= 1 << i;
+					removeFleeBubble(i);
+					continue;
+				}
 				startAnimation(&npc->digimonEntity.entity, 0x24);
 				npc->digimonEntity.entity.anim.animFlag |= 4;
 				flee = npc->flee;
