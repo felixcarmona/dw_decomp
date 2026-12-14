@@ -6286,6 +6286,9 @@ void initializeInventoryModules(void)
 	initializeEntityText();
 }
 
+/* MOD (smooth motion): the thrown item's place before this tick's step */
+static SVECTOR modThrowPrev;
+
 void addThrownItem(type)
 	int16_t type;
 {
@@ -6296,6 +6299,7 @@ void addThrownItem(type)
 		TAMER_ITEM.worldItem.spriteLocation.vx = workm->t[0];
 		TAMER_ITEM.worldItem.spriteLocation.vy = workm->t[1];
 		TAMER_ITEM.worldItem.spriteLocation.vz = workm->t[2];
+		modThrowPrev = TAMER_ITEM.worldItem.spriteLocation;
 		TAMER_ITEM.time = 0;
 		TAMER_ITEM.worldItem.type = type;
 		addObject(0x194, 0, tickThrownItem, renderThrownItem);
@@ -6316,6 +6320,7 @@ void tickThrownItem(int32_t instanceId)
 	MATRIX *workm;
 	VECTOR *loc;
 
+	modThrowPrev = TAMER_ITEM.worldItem.spriteLocation;
 	if ((TAMER_ENTITY.entity.anim.animId == 6) && (TAMER_ENTITY.entity.anim.animFrame < 7)) {
 		workm = &TAMER_ENTITY.entity.posData[9].posMatrix.workm;
 		TAMER_ITEM.worldItem.spriteLocation.vx = workm->t[0];
@@ -6355,7 +6360,14 @@ void tickThrownItem(int32_t instanceId)
 
 void renderThrownItem(int32_t instanceId)
 {
-	renderOverworldItem(&TAMER_ITEM.worldItem);
+	WorldItem item;
+
+	/* MOD (smooth motion): drawn between the last two ticks' places (the draw reads the place and the type) */
+	item.type = TAMER_ITEM.worldItem.type;
+	item.spriteLocation.vx = modTickLerp(modThrowPrev.vx, TAMER_ITEM.worldItem.spriteLocation.vx);
+	item.spriteLocation.vy = modTickLerp(modThrowPrev.vy, TAMER_ITEM.worldItem.spriteLocation.vy);
+	item.spriteLocation.vz = modTickLerp(modThrowPrev.vz, TAMER_ITEM.worldItem.spriteLocation.vz);
+	renderOverworldItem(&item);
 }
 
 void handleBuffDisks(type)
