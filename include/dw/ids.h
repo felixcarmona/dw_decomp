@@ -195,6 +195,10 @@ typedef uint16_t CardId;
 /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
 /* SET/UNSET_TRIGGER and IF operands for species 112..1023; saved recruit bits. */
 #define TRIGGER_SPECIES_RECRUITED_BASE 0x8000
+/* MOD (card duels): trigger 0x9000 + n is bit n of the saved wide registers 0-1, the card rivals beaten (docs/mods/card-duels.md);
+ * New Game Plus keeps them */
+#define TRIGGER_CARD_RIVAL_BASE	0x9000
+#define CARD_RIVAL_WREGS	2
 #define TRIGGER_RECRUITED_BASE	200	/* + Digimon type */
 #define TRIGGER_SHOP_STOCK_BASE	0x180	/* + item id */
 #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */

@@ -467,11 +467,11 @@ CHART_TEXT:
       en_us: "Card Master"
       ja: "Card Master"
     STR_MEDAL_DESCRIPTION_CARD_MASTER_1:
-      en_us: "Beat all eight card"
-      ja: "Beat all eight card"
+      en_us: "Beat every card"
+      ja: "Beat every card"
     STR_MEDAL_DESCRIPTION_CARD_MASTER_2:
-      en_us: "rivals in the city"
-      ja: "rivals in the city"
+      en_us: "rival on the island"
+      ja: "rival on the island"
     STR_MEDAL_EARNED:
       en_us: "Earned"
       ja: "Earned"
