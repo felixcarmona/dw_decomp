@@ -199,8 +199,9 @@ typedef uint16_t CardId;
 #define TRIGGER_SHOP_STOCK_BASE	0x180	/* + item id */
 #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
 /* MOD (technique medals): medal m is trigger 0x16C + m up to medal 19 (0x180 is the shop stock); medal 20 is trigger 641;
- * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised): a medal past 26 needs another free block */
-#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) - 21 + 643)
+ * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised); medal 27 is 637 (0x200 + 125, a type with no
+ * raised flag); 638 and 639 are free for medals 28 and 29: a medal past 29 needs another free block */
+#define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) - 27 + 637)
 
 /*
  * The current and previous screen, 16-bit since step 3 of ids.md § 10.
