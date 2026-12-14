@@ -2951,14 +2951,27 @@ void calculateBirdramonMenuStrings(ItemMenuBox *box, uint8_t row, int32_t isLast
 	raw &= 0x7f;
 	nameId = BIRDRA_TRANSPORT_TARGETS[raw].mapId;
 	nameId = MAP_ENTRIES[nameId].loadingName;
+#if VERSION_IS(US)
+	/* MOD (item names): area names come padded with spaces to sit centred, which is ragged in a proportional font: start
+	 * every row alike; 0x1B then moves to the cost's column */
+	{
+		const char *name = MAP_NAME_PTR[nameId];
+
+		while (*name == ' ') {
+			name++;
+		}
+		strcpy(out, name);
+		len = strlen(name);
+	}
+	out += len;
+	*out++ = 0x1b;
+	*out++ = 0;
+#else
 	strcpy(out, MAP_NAME_PTR[nameId]);
 	len = strlen(MAP_NAME_PTR[nameId]);
 	out += len;
 	out = padWithSpaces(out, 0xc, len);
 	*out++ = 0xf;
-	*out++ = 0;
-#if VERSION_IS(US)
-	*out++ = 0x1b;
 	*out++ = 0;
 #endif
 	out = intToStringSJIS(out, BIRDRA_TRANSPORT_TARGETS[raw].cost, 4, 0);
