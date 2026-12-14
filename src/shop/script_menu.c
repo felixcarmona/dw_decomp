@@ -3806,6 +3806,17 @@ static void openPackResults(void)
 		out += strlen(STR_PACK_NEW);
 		*out = 0;
 		PACK_HEAD_W = measureStringMode((char *)TEXTBOX_LINES_PTR + (r << 6), FIT_VANILLA);
+#if VERSION_IS(US)
+		/* the row is drawn by drawString2, which advances a space 8 pixels with the original font where the measure
+		 * takes the space glyph's 4: without the difference the crop cut the head's last letters ("6 nova") */
+		if (!FONT_PROPORTIONAL) {
+			for (out = TEXTBOX_LINES_PTR + (r << 6); *out != 0; out++) {
+				if (*out == ' ') {
+					PACK_HEAD_W += 4;
+				}
+			}
+		}
+#endif
 		*out = 0xd;
 	}
 
