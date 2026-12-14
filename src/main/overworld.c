@@ -1393,7 +1393,9 @@ static void takeOverBossSlot(DigimonId type)
 int32_t scriptSetDigimon(DigimonId type, uint8_t slot, uint8_t autotalk) /* MOD: type was u8 */
 {
 	type = npcSpeciesType(type, 0);
-	if (slot == 0 && type == 289 && MAP_DIGIMON_TABLE[0].typeId == 115) {
+	/* MOD (Chaos summoning): NeoCrimson comes out the same way, after the fight with Chaosdramon */
+	if (slot == 0 && (type == 289 || type == 402) &&
+	    (MAP_DIGIMON_TABLE[0].typeId == 115 || MAP_DIGIMON_TABLE[0].typeId == 289)) {
 		takeOverBossSlot(type);
 	}
 	if (type != npcSpeciesType(MAP_DIGIMON_TABLE[slot].typeId, 0)) {
