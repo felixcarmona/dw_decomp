@@ -848,6 +848,8 @@ FileEntry FILE_OFFSET_TABLE[] = {
 	{ 0x00000000, 0x00000001, 0x05DF3A }, /* { 0x00000000, 0x00000001, "ANLP.MMD" } */ /* MOD (analogman) */
 	/* MOD (menu overlay): the title and card menus (main_menu.c), a new file; build-disc.py --relayout --add writes it */
 	{ 0x00000000, 0x00000000, 0x6CAC49 }, /* { 0x00000000, 0x00000000, "MENU_REL.BIN" } */
+	/* MOD (card duels): the duel's overlay (src/duel), a new file as MENU_REL.BIN is */
+	{ 0x00000000, 0x00000000, 0x0CAE64 }, /* { 0x00000000, 0x00000000, "DUEL_REL.BIN" } */
 	/*
 	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
 	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every

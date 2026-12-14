@@ -23,6 +23,7 @@ typedef enum Overlay
     ENDI_REL = 15,
     EAB_REL  = 16,
     MENU_REL = 17, /* MOD (menu overlay): the title and card menus (main_menu.c), loaded where they open */
+    DUEL_REL = 18, /* MOD (card duels): the duel's rules and screen (src/duel), read by script routine 20 */
     OFFSET   = -1,
 } Overlay;
 

@@ -271,6 +271,15 @@
 /* MOD (death map entry): 1 while the screen was loaded by the partner's death or lost life (Jijimon's house, 218 or 205,
    where the death and rebirth scenes play), 0 after any other load; checkShopMap writes it on every map load (not saved).
    A story's enter code on those screens tests it, so that it waits for a real homecoming */
+/* MOD (card duels): the player's own deck, as one number (src/duel/duel.c duelDeckWrite), lives in variables no
+ * script uses and the saved prefix does not hold; a save keeps them after its version word (payload 0x4E9,
+ * docs/reference/save-format.md). All zero: no deck, the starter deck plays. */
+#define DUEL_DECK_PSTAT			144
+#define DUEL_DECK_PSTATS		18
+/* MOD (card duels): the rivals beaten, right after the deck and saved with it in the last free byte (payload 0x4FB):
+   0 the duels never opened, 1 + n with n rivals beaten (story/base/names.dws card_duel_progress) */
+#define DUEL_PROGRESS_PSTAT		(DUEL_DECK_PSTAT + DUEL_DECK_PSTATS)
+#define DUEL_SAVED_PSTATS		(DUEL_DECK_PSTATS + 1)
 #define PSTAT_DEATH_MAP_ENTRY		PSTAT_124
 #define PSTAT_WEATHER			PSTAT_127 /* MOD (weather): the screen's weather when it was loaded (MOD_WEATHER_*, 0 clear); not saved */
 

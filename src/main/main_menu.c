@@ -175,6 +175,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
 SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
 SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
 SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
+SAVE_LAYOUT_CHECK(duelBytes, 5 + DUEL_SAVED_PSTATS <= 0x18);
 SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_SAVED <= 3);
 
 /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
@@ -4450,7 +4451,8 @@ void modNewGamePlusReset(void)
 	for (i = 0; i < SCRIPT_NUM_WREGS; i++) {
 		SCRIPT_STATE_PTR->wregs[i] = 0;
 	}
-	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them */
+	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them; the duels' deck and rivals stay */
+		if (i >= DUEL_DECK_PSTAT && i < DUEL_DECK_PSTAT + DUEL_SAVED_PSTATS) continue;
 		SCRIPT_STATE_PTR->pstats[i] = 0;
 	}
 	MOD_SWAP_FROM = MOD_SWAP_TO = 0;
@@ -4596,6 +4598,8 @@ void loadSavegame(SavegamePayload *savegame)
 	TOURNAMENT_WINS = savegame->tournamentWins;
 	TOURNAMENTS_LOST = savegame->tournamentsLost;
 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
+	/* MOD (card duels): the deck and the rivals beaten, in the bytes after the version word (zero in a save without one) */
+	memcpy(&SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], savegame->unknown4E4 + 5, DUEL_SAVED_PSTATS);
 	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_SAVED); /* MOD: older saves and new games hold 0 there */
 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
 	for (i = 0; i < 6; i++) {
@@ -5280,6 +5284,9 @@ static void prepareSaveFile(int32_t fromRam)
 	p[2] = '2';
 	p[3] = '\0';
 	p[4] = SAVE_INLINE_VERSION;
+	if (fromRam) { /* MOD (card duels): the deck's 18 bytes and the rivals beaten; the records have no room for them */
+		memcpy(p + 5, &SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], DUEL_SAVED_PSTATS);
+	}
 	/* The record list must fit even with every supported field populated. */
 	head->v1Checksum = inlineBaseChecksum(0);
 	*(int32_t *)(e + size - 4) = createByteSum(e, size - 4);

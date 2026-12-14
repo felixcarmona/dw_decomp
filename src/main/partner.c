@@ -11,6 +11,7 @@
 #include <dw/level.h>
 #include <dw/item.h>
 #include <dw/kar.h>
+#include <dw/duel_game.h>
 #include <dw/main.h>
 #include <dw/map.h>
 #include <dw/params.h>
@@ -1421,6 +1422,12 @@ uint8_t routine;
 		   Digimon asks before it starts). */
 		writePStat(PSTAT_254, MOD_OPT_NEW_DIGIMON != 0);
 		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+		break;
+	case 21:
+		/* MOD (card duels, docs/mods/card-duels.md): a duel against the deck in p138 (0 any); p139 = 1 won, 2 lost,
+		   3 a draw. The overlay goes where curling's does and the scene changes screen afterwards. */
+		loadDynamicLibrary(DUEL_REL, 0, 0, 0, 0);
+		DUEL_start();
 		break;
 	default:
 		break;

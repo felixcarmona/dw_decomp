@@ -46,6 +46,13 @@
 #define OVL_BTL_BASE		0x80052AE0	/* BTL, STD, VS: TIM + TMD prefix, then code */
 #define OVL_MENU_BASE		0x80052000	/* MENU (card menus) and CARD_DATA: right above SAVE_EXT, world scratch */
 #define OVL_KAR_BASE		0x80053800
+/* MOD (card duels): the duel's overlay takes the curling overlay's place and, above its code, the work memory of
+ * its screen up to the fishing overlay's place (src/duel/duel.c) */
+#define OVL_DUEL_BASE		OVL_KAR_BASE
+#define OVL_DUEL_TIM		0x80060000	/* one card picture as on the disc, 14 sectors */
+#define OVL_DUEL_PIX		0x80067000	/* the picture made smaller, 75 x 90 of 16 bits */
+#define OVL_DUEL_TABLE		0x8006B000	/* CARD/DUELTAB.BIN, three sectors */
+#define OVL_DUEL_CARDTAB	0x8006C800	/* CARD/CARDTAB.BIN, one sector */
 #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
 #define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
 #define OVL_MURD_BASE		0x8007C000

@@ -139,6 +139,15 @@ $(eval $(call unit,MAIN,main))
 # (config/us/overlay.ld), read where a card menu opens; the file stays a MAIN source
 OVERLAY += MENU ZH
 
+# MOD (card duels, docs/mods/card-duels.md): the duel's rules and screen, an overlay read by script routine 20.
+# No small data: an overlay's is out of the executable's GP window
+DUEL_C_SRC := \
+	src/duel/duel.c \
+	src/duel/duel_rules.c
+$(eval $(call unit,DUEL,duel))
+OVERLAY += DUEL
+$(BUILD_DIR)/src/duel/duel.c.o $(BUILD_DIR)/src/duel/duel_rules.c.o: GCC_FLAGS += -G0
+
 SHOP_C_SRC := \
 	src/shop/script_menu.c
 
