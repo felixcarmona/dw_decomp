@@ -5,6 +5,7 @@
 #include <dw/combat.h>
 #include <dw/version.h>
 #include <dw/world_object.h>
+#include <dw/tech_row_icons.h>
 
 void setPosDataPolyFT4(POLY_FT4 *prim, int32_t posX, int32_t posY, int32_t width, int32_t height);
 void setUVDataPolyFT4(POLY_FT4 *prim, int32_t uPos, int32_t vPos, int32_t width, int32_t height);
@@ -184,10 +185,7 @@ int16_t arg0;
 			setXY4(prim, x, ((i % 2) == 1) ? BTL_COMMAND_MENU_X + 3 : BTL_COMMAND_MENU_X + 0xd, x + 0x10, ((i % 2) == 1) ? BTL_COMMAND_MENU_X + 3 : BTL_COMMAND_MENU_X + 0xd, x, ((i % 2) == 1) ? BTL_COMMAND_MENU_Y - 0xd : BTL_COMMAND_MENU_Y - 3, x + 0x10, ((i % 2) == 1) ? BTL_COMMAND_MENU_Y - 0xd : BTL_COMMAND_MENU_Y - 3);
 		}
 		if ((i == COMBAT_DATA_PTR->player.hoveredCommand[0]) && (BTL_COMMAND_MENU_BLINK == 1)) {
-			prim->u0 += 0x10;
-			prim->u1 += 0x10;
-			prim->u2 += 0x10;
-			prim->u3 += 0x10;
+			TECH_ROW_BLINK_ICON(prim);
 		}
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}

@@ -21,6 +21,7 @@
 #include <dw/version.h>
 #include <dw/vs.h>
 #include <dw/world_object.h>
+#include <dw/tech_row_icons.h>
 #include <text/vs/vs_main.h>
 
 #include "common.h"
@@ -206,7 +207,8 @@ uint8_t VS_COMMAND_ICON_UVS[8][2] = {
 	{ 0x00, 0x00 },
 };
 
-uint8_t VS_SPECIAL_ICON_UVS[8][2] = {
+/* MOD (new technique rows): one icon per element; the original's eighth row was { 0, 0 }, a cell outside BTLCOMND */
+uint8_t VS_SPECIAL_ICON_UVS[NUM_ELEMENTS][2] = {
 	{ 0x00, 0xd0 },
 	{ 0x20, 0xd0 },
 	{ 0x40, 0xd0 },
@@ -214,7 +216,7 @@ uint8_t VS_SPECIAL_ICON_UVS[8][2] = {
 	{ 0x80, 0xd0 },
 	{ 0xa0, 0xd0 },
 	{ 0xc0, 0xd0 },
-	{ 0x00, 0x00 },
+	TECH_ROW_BATTLE_ICON_UVS,
 };
 // clang-format on
 
@@ -1953,7 +1955,7 @@ void VS_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, int32_t index)
 
 	if ((index >= 8U) && (index < 0xcU)) {
 		eff = modSpeciesMove(digimon->entity.type, entityGetTechFromAnim(&digimon->entity, digimon->stats.base.moves[index - 8]))->special;
-		setUVWH(prim, VS_SPECIAL_ICON_UVS[eff][0], VS_SPECIAL_ICON_UVS[eff][1], 0x10, 0xf);
+		TECH_ROW_SET_ICON(prim, VS_SPECIAL_ICON_UVS, eff);
 	} else {
 		setUVWH(prim, VS_COMMAND_ICON_UVS[index - 1][0], VS_COMMAND_ICON_UVS[index - 1][1], 0x10, 0xf);
 	}

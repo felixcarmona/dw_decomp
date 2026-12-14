@@ -47,6 +47,7 @@ static int32_t STD_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
 #include <dw/version.h>
 #include <dw/world_object.h>
 #include <dw/mod_rules.h>
+#include <dw/tech_row_icons.h>
 #include <text/std/std_main.h>
 
 #include "common.h"
@@ -1364,7 +1365,8 @@ uint8_t STD_COMMAND_ICON_UVS[8][2] = {
 	{ 0x00, 0x00 },
 };
 
-uint8_t STD_SPECIAL_ICON_UVS[8][2] = {
+/* MOD (new technique rows): one icon per element; the original's eighth row was { 0, 0 }, a cell outside BTLCOMND */
+uint8_t STD_SPECIAL_ICON_UVS[NUM_ELEMENTS][2] = {
 	{ 0x00, 0xd0 },
 	{ 0x20, 0xd0 },
 	{ 0x40, 0xd0 },
@@ -1372,7 +1374,7 @@ uint8_t STD_SPECIAL_ICON_UVS[8][2] = {
 	{ 0x80, 0xd0 },
 	{ 0xa0, 0xd0 },
 	{ 0xc0, 0xd0 },
-	{ 0x00, 0x00 },
+	TECH_ROW_BATTLE_ICON_UVS,
 };
 // clang-format on
 
@@ -1650,10 +1652,7 @@ void STD_renderCommandMenu(uint8_t id)
 			setXY4(prim, x, ((i % 2) == 1) ? STD_COMMAND_MENU_TOP[id] + 3 : STD_COMMAND_MENU_TOP[id] + 0xd, x + 0x10, ((i % 2) == 1) ? STD_COMMAND_MENU_TOP[id] + 3 : STD_COMMAND_MENU_TOP[id] + 0xd, x, ((i % 2) == 1) ? STD_COMMAND_MENU_BOTTOM[id] - 0xd : STD_COMMAND_MENU_BOTTOM[id] - 3, x + 0x10, ((i % 2) == 1) ? STD_COMMAND_MENU_BOTTOM[id] - 0xd : STD_COMMAND_MENU_BOTTOM[id] - 3);
 		}
 		if ((i == COMBAT_DATA_PTR->player.hoveredCommand[id]) && (STD_COMMAND_MENU_BLINK[id] == 1)) {
-			prim->u0 += 0x10;
-			prim->u1 += 0x10;
-			prim->u2 += 0x10;
-			prim->u3 += 0x10;
+			TECH_ROW_BLINK_ICON(prim);
 		}
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}
@@ -7566,7 +7565,7 @@ void STD_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, uint8_t index)
 
 	if ((index >= 8U) && (index < 0xcU)) {
 		eff = modSpeciesMove(digimon->entity.type, entityGetTechFromAnim(&digimon->entity, digimon->stats.base.moves[index - 8]))->special;
-		setUVWH(prim, STD_SPECIAL_ICON_UVS[eff][0], STD_SPECIAL_ICON_UVS[eff][1], 0x10, 0xf);
+		TECH_ROW_SET_ICON(prim, STD_SPECIAL_ICON_UVS, eff);
 	} else {
 		setUVWH(prim, STD_COMMAND_ICON_UVS[index - 1][0], STD_COMMAND_ICON_UVS[index - 1][1], 0x10, 0xf);
 	}
