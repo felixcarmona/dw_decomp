@@ -26,7 +26,7 @@ int32_t checkTournamentMedalConditions(void);
  * content/tables/medals.json. A row is checked every tamer tick (MOD_MEDAL_TICK), by the script routine 0x16 (MOD_MEDAL_SCRIPT, `text`
  * is the textbox shown), or both, and may raise the tamer level (MOD_MEDAL_LEVEL_UP).
  */
-#define MOD_MEDAL_MAX		21
+#define MOD_MEDAL_MAX		22
 #define MOD_MEDAL_TICK		1
 #define MOD_MEDAL_SCRIPT	2
 #define MOD_MEDAL_LEVEL_UP	4
@@ -37,7 +37,8 @@ int32_t checkTournamentMedalConditions(void);
 #define MOD_MEDAL_HIDE		64
 /* where the original game's residents end: the ids from here on are Horizon's (the City page marks them) */
 #define MOD_ORIGINAL_RESIDENTS_END	59
-#define MOD_MEDAL_COUNT		23 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21.. are 643.. (MEDAL_TRIGGER) */
+#define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+#define MOD_MEDAL_COUNT		27 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21.. are 643.. (MEDAL_TRIGGER) */
 enum {
 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
 	MOD_MEDAL_WINS,             /* tournament wins >= a */
@@ -51,6 +52,8 @@ enum {
 	MOD_MEDAL_ALL_PARTNERS,     /* every species of the partner list raised once */
 	MOD_MEDAL_RESIDENTS,        /* every city resident recruited (a = 1: the original game's only) */
 	MOD_MEDAL_EVERY_MOVE,       /* the first a techniques and every technique of the new rows learned */
+	MOD_MEDAL_ALL_CUPS,         /* every cup of the mask (a: cups 0..31, b: 32..63) won */
+	MOD_MEDAL_TAMER_LEVEL,      /* tamer level >= a */
 };
 typedef struct {
 	int16_t medal; /* -1 = unused row */

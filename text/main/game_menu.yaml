@@ -409,6 +409,42 @@ CHART_TEXT:
     STR_MEDAL_DESCRIPTION_SECOND_JOURNEY_2:
       en_us: "in a New Game+"
       ja: "in a New Game+"
+    STR_MEDAL_NAME_MASTER_TAMER:
+      en_us: "Master Tamer"
+      ja: "Master Tamer"
+    STR_MEDAL_DESCRIPTION_MASTER_TAMER_1:
+      en_us: "Reached tamer"
+      ja: "Reached tamer"
+    STR_MEDAL_DESCRIPTION_MASTER_TAMER_2:
+      en_us: "level 10"
+      ja: "level 10"
+    STR_MEDAL_NAME_FIELD_CUPS:
+      en_us: "Field Cups"
+      ja: "Field Cups"
+    STR_MEDAL_DESCRIPTION_FIELD_CUPS_1:
+      en_us: "Won all eight"
+      ja: "Won all eight"
+    STR_MEDAL_DESCRIPTION_FIELD_CUPS_2:
+      en_us: "Field cups"
+      ja: "Field cups"
+    STR_MEDAL_NAME_SPECIALTY_CUPS:
+      en_us: "Specialty Cups"
+      ja: "Specialty Cups"
+    STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_1:
+      en_us: "Won all twelve"
+      ja: "Won all twelve"
+    STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2:
+      en_us: "specialty cups"
+      ja: "specialty cups"
+    STR_MEDAL_NAME_HARD_CLEAR:
+      en_us: "Hard Clear"
+      ja: "Hard Clear"
+    STR_MEDAL_DESCRIPTION_HARD_CLEAR_1:
+      en_us: "Beat Machinedramon"
+      ja: "Beat Machinedramon"
+    STR_MEDAL_DESCRIPTION_HARD_CLEAR_2:
+      en_us: "on HARD"
+      ja: "on HARD"
     STR_MEDAL_EARNED:
       en_us: "Earned"
       ja: "Earned"

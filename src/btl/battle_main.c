@@ -33,6 +33,10 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
 #include <dw/swap.h>
 #include <dw/version.h>
 #include <dw/mod_rules.h>
+#include <dw/tournament.h> /* MOD (milestone medals) */
+void unlockMedal(uint16_t medal); /* script_common.c */
+int32_t hasMedal(uint16_t medal);
+extern int32_t MEDAL_AWARD_PENDING; /* tamer.c */
 #include <dw/level.h> /* MOD (wild evolution) */
 #include <dw/fade.h> /* MOD (wild evolution) */
 #include <dw/model.h> /* MOD (wild evolution) */
@@ -3496,6 +3500,9 @@ int32_t BTL_battleMain(void)
 	int16_t enemies[4];
 	int16_t remaining;
 	int32_t lateHP;
+#ifndef __wasm__
+	int32_t hardClear; /* MOD (milestone medals): Machinedramon, on HARD from the first frame to the last */
+#endif
 
 	timeLimit = readPStat(PSTAT_BATTLE_TIME_LIMIT) * 20;
 	timedOut = 0;
@@ -3514,6 +3521,11 @@ int32_t BTL_battleMain(void)
 		COMBAT_DATA_PTR->player.entityIds[0] = enemies[0];
 		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
 	}
+#ifndef __wasm__
+	/* read before wild evolution can change an enemy; an online fight never counts */
+	hardClear = !BTL_OL.active && MOD_OPT_DIFFICULTY == MOD_DIFF_HARD &&
+		    ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]]->type == DIGIMON_MACHINEDRAMON;
+#endif
 	BTL_initializeCombat();
 	weInit(timeLimit); /* MOD (wild evolution) */
 	BTL_handleBattleIntro();
@@ -3560,6 +3572,9 @@ int32_t BTL_battleMain(void)
 			handlePause();
 		}
 		BATTLE_FRAME_COUNT++;
+#ifndef __wasm__
+		hardClear &= MOD_OPT_DIFFICULTY == MOD_DIFF_HARD;
+#endif
 	}
 	BTL_onlineEnd();
 	weRelease(); /* MOD (wild evolution) */
@@ -3585,6 +3600,12 @@ int32_t BTL_battleMain(void)
 		return 0;
 	}
 
+#ifndef __wasm__
+	if (hardClear && !hasMedal(MOD_MEDAL_HARD_CLEAR)) {
+		unlockMedal(MOD_MEDAL_HARD_CLEAR);
+		MEDAL_AWARD_PENDING = 1;
+	}
+#endif
 	return 1;
 }
 
