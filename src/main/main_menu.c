@@ -289,14 +289,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
 #define MOD_OPT_ROW_STRENGTH	7 /* MOD (danger mark): DANGER ALERT, under QUICK BATTLE START */
 #define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
 #define MOD_OPT_ROW_WILD	9 /* MOD (wild evolution): WILD EVOLVE, under WALK AS ROOKIE */
-#define MOD_OPT_ROW_FPS 10
+#define MOD_OPT_ROW_COLORS	10 /* MOD (type advantage): DAMAGE COLORS, under WILD EVOLUTION */
+#define MOD_OPT_ROW_FPS 11
 #if FONT_SWITCH
-#define MOD_OPT_ROWS	15 /* MOD (options): and FONT, in a build with both fonts */
-#define MOD_OPT_ROW_FONT	11
-#define MOD_OPT_ROW_LANG	12
+#define MOD_OPT_ROWS	16 /* MOD (options): and FONT, in a build with both fonts */
+#define MOD_OPT_ROW_FONT	12
+#define MOD_OPT_ROW_LANG	13
 #else
-#define MOD_OPT_ROWS	14
-#define MOD_OPT_ROW_LANG	11
+#define MOD_OPT_ROWS	15
+#define MOD_OPT_ROW_LANG	12
 #endif
 #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
 static void renderOptionsMenu(void);
@@ -1055,7 +1056,7 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
 		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
 		0x000c,
 		0x0035,
-		0x0025, /* MOD_OPT_TOP + 5: the box starts higher for its 15 rows */
+		0x001d, /* MOD_OPT_TOP + 5: the box starts higher for its 16 rows */
 		0x00d6,
 		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
 	},
@@ -4866,7 +4867,8 @@ static void modOptionBytes(uint8_t *d)
 	/* Inverted: old saves enable new cards and the danger marks. */
 	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
 	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0) | /* WALK AS ROOKIE: not inverted, old saves read OFF */
-	       (MOD_OPT_WILD_EVO ? 0 : 0x10); /* WILD EVOLVE: inverted, old saves read ON */
+	       (MOD_OPT_WILD_EVO ? 0 : 0x10) | /* WILD EVOLVE: inverted, old saves read ON */
+	       (MOD_OPT_DAMAGE_COLORS ? 0 : 0x08); /* DAMAGE COLORS: inverted, old saves read ON */
 	d[7] = MOD_LANG; /* MOD (language) */
 	d[8] = MOD_OPT_SIGNS;
 	d[9] = MOD_OPT_STORY; /* MOD (story) */
@@ -4905,6 +4907,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
 	MOD_OPT_STRENGTH = len < 7 || !(d[6] & 0x40);
 	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
 	MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10); /* MOD (wild evolution): old saves ON */
+	MOD_OPT_DAMAGE_COLORS = len < 7 || !(d[6] & 0x08); /* MOD (type advantage): old saves ON */
 	if (len >= 7) {
 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
 		modApplySpeciesLevels(); /* MOD (canon levels) */
@@ -6270,7 +6273,7 @@ void renderInitialMenu(void)
  */
 #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
 #define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
-#define MOD_OPT_TOP	0x20	/* the box's top on the screen: 15 rows end at 0xDE */
+#define MOD_OPT_TOP	0x18	/* the box's top on the screen: 16 rows end at 0xE2 */
 #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
 #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
 
@@ -6285,6 +6288,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
 	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
 	{ MOD_OPT_STR_WILD, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (wild evolution) */
+	{ MOD_OPT_STR_COLORS, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (type advantage) */
     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
 #if FONT_SWITCH
 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
@@ -6383,6 +6387,8 @@ static int32_t modOptionValue(int32_t row)
 		return MOD_OPT_WALK_ROOKIE != 0;
 	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
 		return MOD_OPT_WILD_EVO != 0;
+	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
+		return MOD_OPT_DAMAGE_COLORS != 0;
 #if FONT_SWITCH
 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
@@ -6445,6 +6451,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
 		break;
 	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
 		MOD_OPT_WILD_EVO = value;
+		break;
+	case MOD_OPT_ROW_COLORS: /* MOD (type advantage) */
+		MOD_OPT_DAMAGE_COLORS = value;
 		break;
 #if FONT_SWITCH
 	case MOD_OPT_ROW_FONT:

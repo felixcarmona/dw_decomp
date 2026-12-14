@@ -4,6 +4,7 @@
 #include <dw/entity.h>
 #include <dw/garbage.h>
 #include <dw/mod_fps.h>
+#include <dw/mod_options.h> /* MOD (type advantage): DAMAGE COLORS */
 #include <dw/params.h>
 #include <dw/types.h>
 #include <dw/world_object.h>
@@ -282,8 +283,10 @@ void renderEntityText(instanceId)
 		/* MOD (smooth motion): the number moves between its last two ticks' places */
 		y = modTickLerp(entry->y - entry->step, entry->y);
 
-		MOD_ETEXT_TINT = entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
-				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1; /* MOD (type advantage) */
+		/* MOD (type advantage): blue or red, unless OPTIONS' DAMAGE COLORS is OFF */
+		MOD_ETEXT_TINT = !MOD_OPT_DAMAGE_COLORS ? -1
+				: entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
+				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1;
 		/* In battle, the number follows its fighter. */
 		if (GAME_STATE == 4) {
 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
