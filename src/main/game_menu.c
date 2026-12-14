@@ -3955,7 +3955,10 @@ void renderCardImage(void)
 
 void renderCardCount(void)
 {
-	renderNumber(0, 0x59, 0x4b, 1, getCardAmount(SELECTED_CARD), 3);
+	int32_t n = getCardAmount(SELECTED_CARD);
+
+	/* MOD (99 copies): two digits from 10 on, the units where the one digit was */
+	renderNumber(0, n > 9 ? 0x59 - (VERSION_IS(US) ? 8 : 12) : 0x59, 0x4b, n > 9 ? 2 : 1, n, 3);
 	renderString(0, 0x6b, 0x4c, 0xc, 0xc, 0xd8, 0xc, 0);
 }
 

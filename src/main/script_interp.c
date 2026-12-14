@@ -1118,7 +1118,7 @@ void scriptInstruction28to3F(op)
 	case SCRIPT_OP_GIVE_CARD:
 		pollNextScriptUByte(&byteArg1);
 		byteArg2 = getCardAmount(byteArg1);
-		if (byteArg2 < 9) {
+		if (byteArg2 < econAmt(MOD_ECON_CARD_MAX)) { /* MOD (99 copies): was 9 */
 			byteArg2++;
 			setCardAmount(byteArg1, byteArg2);
 		}
@@ -2548,32 +2548,65 @@ void scriptLearnMove(moveId)
 	learnMove((int16_t)(int32_t)moveId);
 }
 
+/* MOD (99 copies): `width` bits of MOD_CARD_EXTRA at `bit` (a field never crosses three bytes); value >= 0 writes it */
+static int32_t cardCountBits(int32_t bit, int32_t width, int32_t value)
+{
+	uint8_t *b = &MOD_CARD_EXTRA[bit >> 3];
+	uint32_t w = b[0] | b[1] << 8 | b[2] << 16, mask = ((1 << width) - 1) << (bit & 7);
+
+	if (value >= 0) {
+		w = (w & ~mask) | (((uint32_t)value << (bit & 7)) & mask);
+		b[0] = w;
+		b[1] = w >> 8;
+		b[2] = w >> 16;
+	}
+	return (w & mask) >> (bit & 7);
+}
+
+/*
+ * MOD (99 copies): the count of a card in the layout of cards.h, whether or not the card is shown (the loader moves
+ * older saves' counts with it); value >= 0 sets it first, clamped to what the card can hold. A count no write can
+ * make (a damaged record) reads as at most CARD_COUNT_MAX, a damaged group as none.
+ */
+int32_t modCardCount(int32_t id, int32_t value)
+{
+	uint8_t *p;
+	int32_t k, n, unit, v;
+
+	if ((uint32_t)id >= CARD_COUNTED_END) return 0;
+	if (value > CARD_COUNT_MAX) value = CARD_COUNT_MAX;
+	if (id < 66) {
+		if ((uint32_t)(id - 1) >= 64 && value > 15) value = 15; /* the album-only 0 and 65: the nibble alone */
+		p = &SCRIPT_STATE_PTR->cards[id / 2];
+		k = (id & 1) * 4;
+		if (value >= 0) *p = (*p & ~(0xf << k)) | (value & 0xf) << k;
+		n = *p >> k & 0xf;
+		if ((uint32_t)(id - 1) < 64) n |= cardCountBits((id - 1) * 3, 3, value >= 0 ? value >> 4 : -1) << 4;
+		return n > CARD_COUNT_MAX ? CARD_COUNT_MAX : n;
+	}
+	k = id - 66;
+	unit = k % 3 == 0 ? 1 : k % 3 == 1 ? 100 : 10000;
+	k = CARD_HIGH_BYTES * 8 + k / 3 * 20;
+	v = cardCountBits(k, 20, -1);
+	if (v >= 1000000) v = 0;
+	n = v / unit % 100;
+	if (value >= 0) {
+		cardCountBits(k, 20, v + (value - n) * unit);
+		n = value;
+	}
+	return n;
+}
+
 uint8_t getCardAmount(int32_t cardId)
 {
-	uint8_t *cardPtr;
-
 	if ((uint32_t)cardId >= 66 && !modCardIsReal(cardId)) return 0;
-	cardPtr = cardId < 66 ? &SCRIPT_STATE_PTR->cards[cardId / 2] : &MOD_CARD_EXTRA[(cardId - 66) / 2];
-	if ((cardId & 1) == 0) {
-		return *cardPtr & 0xf;
-	} else {
-		return *cardPtr >> 4;
-	}
+	return modCardCount(cardId, -1);
 }
 
 int32_t setCardAmount(int32_t cardId, int32_t value)
 {
-	uint8_t *cardPtr;
-
 	if ((uint32_t)cardId >= 66 && !modCardIsReal(cardId)) return 0;
-	cardPtr = cardId < 66 ? &SCRIPT_STATE_PTR->cards[cardId / 2] : &MOD_CARD_EXTRA[(cardId - 66) / 2];
-	if (value < 0) value = 0;
-	if (value > 9) value = 9;
-	if ((cardId & 1) == 0) {
-		*cardPtr = (*cardPtr & 0xf0) | value;
-	} else {
-		*cardPtr = (*cardPtr & 0xf) | (value << 4);
-	}
+	modCardCount(cardId, value < 0 ? 0 : value);
 	return 0;
 }
 
@@ -3126,7 +3159,7 @@ void scriptInstruction80to9F(uint8_t op)
 	case SCRIPT_OP_GIVE_CARD16:
 		skipOneReadOneUShort(&id);
 		byteArg1 = getCardAmount(id);
-		if (byteArg1 < 9) {
+		if (byteArg1 < econAmt(MOD_ECON_CARD_MAX)) { /* MOD (99 copies): was 9 */
 			setCardAmount(id, byteArg1 + 1);
 		}
 		break;
