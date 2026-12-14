@@ -37,8 +37,8 @@ enum {
 
 /* Capacity of the index tables in RAM (4 bytes per entry) */
 #define SOUND_MAX_FONTS		254	/* fonts 1..254; 0xFF stops the music */
-#define SOUND_MAX_VBALL		256	/* u8 ids in DIGIMON_VBALL_SOUND_ID */
-#define SOUND_MAX_VLALL		256	/* u8 ids in DIGIMON_VLALL_SOUND_ID */
+#define SOUND_MAX_VBALL		384	/* 16-bit ids in the species record (vballId, vballHigh) */
+#define SOUND_MAX_VLALL		64	/* the disc has 16; the room went to VBALL */
 #define SOUND_MAX_ESALL		32	/* 5-bit MAP_ENTRIES.flags field */
 
 typedef struct {
