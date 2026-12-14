@@ -48,7 +48,7 @@ typedef struct {
 	uint8_t count;   /* entries in use */
 	uint8_t used;    /* rewinds this egg has made */
 	uint8_t rewound; /* bit n: the partner was rewound out of level n (its tamer-level roll is not given again); bit 7: this egg had its remodel (digimon routine 18) */
-	uint8_t pending; /* a rewind the script started, for EVL_applyEvolution (always 0 when saved) */
+	uint8_t pending; /* a rewind the script started, or an evolution item used (no tamer-level roll), for EVL_applyEvolution (always 0 when saved) */
 	ModLineEntry entry[MOD_LINE_MAX];
 } ModPartnerLine;
 #define MOD_LINE_ENTRY_BYTES 16 /* 127 bits: species 10, hp 15, mp 15, off/def/speed/brain 14, lifetime 15, age 8, weight 8 */
