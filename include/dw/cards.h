@@ -11,7 +11,7 @@ typedef char CardTableSectorCheck[sizeof(CardData) * NUM_CARDS == 2048 ? 1 : -1]
 
 /* One sector, owned by the album or card shop while no battle is active. */
 #include <dw/memmap.h>
-#define CARD_DATA ((CardData *)OVL_BTL_BASE)
+#define CARD_DATA ((CardData *)OVL_MENU_BASE)
 #define CARD_EXTRA_BYTES ((NUM_CARDS - 66) / 2)
 #define CARD_NONE 0xffff
 extern uint8_t MOD_CARD_EXTRA[CARD_EXTRA_BYTES];

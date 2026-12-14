@@ -5998,7 +5998,7 @@ void renderMenuSelector(MenuHighlight *b)
 
 /*
  * MOD (menu overlay, docs/mods/memory.md "The menu overlay"): most of this file's code is linked into MENU_REL.BIN at
- * OVL_BTL_BASE (config/us/main.ld keeps the rest in the executable) and read where a card menu opens: the title
+ * OVL_MENU_BASE (config/us/main.ld keeps the rest in the executable) and read where a card menu opens: the title
  * (runMainMenu), the sleep save (partner.c), the save machine and the game-clear save (below). Nothing of a battle,
  * the tournament or VS is loaded then; KAR (0x80053800) is, on the curling screen, so a menu closing in the world
  * reads it again.
