@@ -77,6 +77,15 @@ void initializeDrawingOffsets(MapTileData *tiles);
 void initializeLoadedDrawingOffsets(void);
 void clearMapObjects(LocalMapObjectInstance *instances);
 void calcMapObjectOrder(LocalMapObjectInstance *instances);
+/* MOD (weather): what falls on the current screen (overworld.c) */
+#define MOD_WEATHER_RAIN	1
+#define MOD_WEATHER_STORM	2
+#define MOD_WEATHER_BLIZZARD	3
+#define MOD_WEATHER_MIST	4
+#define MOD_WEATHER_SAND	5
+extern uint8_t MOD_WEATHER;	/* the weather drawn now, 0 = clear */
+int32_t modWeatherOf(void);	/* the weather the calendar gives the current screen */
+
 void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
 void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
 
