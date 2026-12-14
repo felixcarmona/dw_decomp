@@ -75,15 +75,11 @@ static int32_t TB_box2Y(void)
 /* The clock slides the field gauges away while training pauses game time.
    Render the existing live HUD from the gym object without changing that clock state. */
 extern int16_t STATUS_UI_OFFSET_X;
-void renderStatusBars(int32_t state);
+void renderStatusBars(int32_t x); /* x: the bars' left edge (smooth motion) */
 void TB(renderCareHUD)(int32_t instanceId)
 {
-	int16_t saved;
 	if (!IS_GAMETIME_RUNNING) {
-		saved = STATUS_UI_OFFSET_X;
-		STATUS_UI_OFFSET_X = 75;
-		renderStatusBars(1);
-		STATUS_UI_OFFSET_X = saved;
+		renderStatusBars(95);
 	}
 }
 
