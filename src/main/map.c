@@ -4936,6 +4936,7 @@ static __attribute__((noinline)) int32_t modCamBandReady(int32_t flags)
  * pad released. Entities, animation, input and the file queue keep ticking. */
 static int16_t modCamDebtX;
 static int16_t modCamDebtY;
+#define MOD_CAM_DEBT_MAX	48	/* px: the whole tamer stays on the screen */
 
 void tickCameraFollowPlayer(void)
 {
@@ -5010,13 +5011,22 @@ void tickCameraFollowPlayer(void)
 				if (x > (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W) x = (wx + MOD_WIN_COLS) * 128 - MOD_SCREEN_W;
 				if (y < wy * 128) y = wy * 128;
 				if (y > (wy + MOD_WIN_ROWS) * 128 - 240) y = (wy + MOD_WIN_ROWS) * 128 - 240;
-				modCamDebtX += MAP_TILE_DATA.cameraX - x;
-				modCamDebtY += MAP_TILE_DATA.cameraY - y;
-				DRAWING_OFFSET_X += MAP_TILE_DATA.cameraX - x;
-				DRAWING_OFFSET_Y += MAP_TILE_DATA.cameraY - y;
-				MAP_TILE_DATA.cameraX = x;
-				MAP_TILE_DATA.cameraY = y;
-				return;
+				x = modCamDebtX + MAP_TILE_DATA.cameraX - x;
+				y = modCamDebtY + MAP_TILE_DATA.cameraY - y;
+				/* The debt moves the tamer off his framing. Right after a map load the
+				 * ring is empty and the camera can start at the window's edge: the band
+				 * then takes a seek and four reads, and walking on would carry him off
+				 * the screen. Past MOD_CAM_DEBT_MAX wait for the band instead. */
+				if (x <= MOD_CAM_DEBT_MAX && x >= -MOD_CAM_DEBT_MAX &&
+				    y <= MOD_CAM_DEBT_MAX && y >= -MOD_CAM_DEBT_MAX) {
+					DRAWING_OFFSET_X += x - modCamDebtX;
+					DRAWING_OFFSET_Y += y - modCamDebtY;
+					MAP_TILE_DATA.cameraX -= x - modCamDebtX;
+					MAP_TILE_DATA.cameraY -= y - modCamDebtY;
+					modCamDebtX = x;
+					modCamDebtY = y;
+					return;
+				}
 			}
 		}
 		/* MOD (camera): the background rows/columns are streamed for the way the scroll
