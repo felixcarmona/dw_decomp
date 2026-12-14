@@ -441,6 +441,7 @@ void tamerTickOverworld(int16_t instanceId)
 	switch (TAMER_STATE) {
 	case 0:
 		tamerTickWalkingState(instanceId);
+		modWalkTick(); /* MOD (walk form): the Rookie again (after a battle or the status page) */
 		modBtlPreloadTick(); /* MOD (quick battle start), btl.c */
 		break;
 	case 1:

@@ -34,7 +34,7 @@ static int32_t smoothSlot(Entity *e, int32_t s)
 {
     /* Slot1 is the poor-condition field idle, selected by setPartnerIdle. */
     return s==0 || s==1 || s==2 || s==3 || s==4 || s==5 || s==18 ||
-        (e->type==191 && (s==6 || s==20 || s==26 || s==28 ||
+        (modShownType(e)==191 && (s==6 || s==20 || s==26 || s==28 ||
                          (s>=29 && s<=32)));
 }
 
@@ -53,18 +53,18 @@ void modSmoothMapReset(void)
 
 static int32_t smoothEligible(Entity *e)
 {
-    /* All imported species, including future imports; vanilla/tamer untouched. */
-    return MOD_SMOOTH_TRANSITIONS && e && e->type>=180 && e->posData &&
+    /* All imported species, including future imports; vanilla/tamer untouched (MOD walk form: the drawn model's type). */
+    return MOD_SMOOTH_TRANSITIONS && e && modShownType(e)>=180 && e->posData &&
         GAME_STATE==0 && !IS_IN_MENU && e->flatSprite==-1 &&
-        DIGI_PARA(e->type).boneCount>=2 &&
-        DIGI_PARA(e->type).boneCount<=SMOOTH_BONES+1;
+        DIGI_PARA(modShownType(e)).boneCount>=2 &&
+        DIGI_PARA(modShownType(e)).boneCount<=SMOOTH_BONES+1;
 }
 
 static int32_t smoothIdentity(SmoothState *s, Entity *e)
 {
     return s && s->entity==e && s->positions==e->posData &&
-        s->type==e->type && s->animation==e->animPtr &&
-        s->map==MOD_INTERP_MAP_GEN && s->count==DIGI_PARA(e->type).boneCount;
+        s->type==modShownType(e) && s->animation==e->animPtr &&
+        s->map==MOD_INTERP_MAP_GEN && s->count==DIGI_PARA(modShownType(e)).boneCount;
 }
 
 /* Actual transformed mesh, rather than bone origins or an anatomy guess.
@@ -120,7 +120,7 @@ void modSmoothBeforeStart(void *entity, int32_t destination)
     }
     /* Repeating a start in its first frame is not another motion transition. */
     if(destination==e->anim.animId && e->anim.animFrame<=1) return;
-    n=DIGI_PARA(e->type).boneCount;
+    n=DIGI_PARA(modShownType(e)).boneCount;
     continuing=smoothIdentity(s,e) && MOD_FPS_TICKS-s->lastTick<=1 &&
         MOD_FPS_TICKS>=s->lastTick;
     if(!continuing) {
@@ -143,7 +143,7 @@ void modSmoothBeforeStart(void *entity, int32_t destination)
         modFlagBones(pd,n); s->floor=smoothFloor(e,n);
     }
     s->entity=e; s->positions=pd; s->animation=e->animPtr;
-    s->type=e->type; s->map=MOD_INTERP_MAP_GEN; s->count=n;
+    s->type=modShownType(e); s->map=MOD_INTERP_MAP_GEN; s->count=n;
     s->start=MOD_FPS_TICKS+1; memcpy(s->fromValid,valid,sizeof(valid));
     /* A second start in this same tick must still use the captured pose. */
     smoothWords(s->pose+n-1,s->pose,(n-1)*sizeof(SmoothPose));

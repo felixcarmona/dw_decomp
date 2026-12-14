@@ -94,6 +94,7 @@ int16_t isInitialized;
 	data->heightFactor = (DIGI_PARA(data->digimonId).height << 12) /
 			     DIGI_PARA(partner->digimonEntity.entity.type).height;
 
+	modWalkReal(1); /* MOD (walk form): the evolution starts from the partner's own form */
 	startAnimation(&PARTNER_ENTITY.digimonEntity.entity, 0);
 	stopSound();
 	loadMapSounds2(18);

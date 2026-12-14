@@ -18,6 +18,7 @@
 #include <dw/map_object.h>
 #include <dw/math.h>
 #include <dw/model.h>
+int32_t modWalkBattleGate(void); /* MOD (walk form), model.c */
 #include <dw/params.h>
 #include <dw/partner.h>
 #include <dw/pstat.h>
@@ -1890,6 +1891,13 @@ void scriptInstruction64to7E(op)
 		PARTNER_PARA.condition &= ~byteArg1;
 		break;
 	case SCRIPT_OP_START_BATTLE:
+		if (modWalkBattleGate()) {
+			/* MOD (walk form): the partner changes back in the field first; this instruction runs again next tick */
+			SCRIPT_POINTER--;
+			DELAY_FRAMES = 1;
+			ACTIVE_INSTRUCTION = SCRIPT_OP_DELAY;
+			longjmp(SCRIPT_JMP_BUF, 2);
+		}
 		pollNextScriptUByte(&byteArg1);
 		if (BATTLES_STARTED < 0x270f) {
 			BATTLES_STARTED++;

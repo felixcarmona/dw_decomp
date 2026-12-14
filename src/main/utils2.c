@@ -454,14 +454,22 @@ int32_t isInvisible(Entity* entity)
 }
 
 void modBtlPreloadDrop(void); /* MOD (quick battle start), btl.c */
+void modWalkReal(int32_t hold); /* MOD (walk form), model.c */
+void modWalkDrain(void);
 
 void loadDynamicLibrary(Overlay lib, uint8_t *isComplete, uint8_t isAsync,
 			FileCallback callback, void *param)
 {
 	uint8_t *nv;
 
+	modWalkDrain(); /* MOD (walk form): an overlay may be read over the walk stage */
 	if (lib != BTL_REL) {
 		modBtlPreloadDrop(); /* MOD (quick battle start), btl.c */
+		if (lib != MENU_REL && lib != EVL_REL) {
+			/* MOD (walk form): the overlays (gym, shop, fishing, tournaments...) see the real model. Not the menus nor
+			 * EVL, which the tamer's looks also read (evolution asks for the model itself, evl.c) */
+			modWalkReal(1);
+		}
 	}
 	if (lib == TRN_REL || lib == TRN2_REL) {
 		modTamerColdPrefetch(9); /* MOD (tamer looks): the gym's gesture, read with the gym and not when it starts */

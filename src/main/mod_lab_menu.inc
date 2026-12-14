@@ -262,6 +262,7 @@ static __attribute__((noinline)) int32_t modLabBefore(int32_t a, int32_t b)
 static void modLabList(int32_t view)
 {
     int32_t i, j, first, id;
+    modWalkDrain(); /* MOD (walk form): the keys share the world scratch with the walk stage's read */
     labCount = 0;
     MOD_LAB_VIEW = view;
     MOD_LAB_CURSOR = labTop = 0;

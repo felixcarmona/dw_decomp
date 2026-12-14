@@ -4645,7 +4645,7 @@ static int32_t modAbs(int32_t v)
 static void modClearBoneFlags(Entity *entity)
 {
 	PositionData *pd = entity->posData;
-	int32_t n = DIGI_PARA(entity->type).boneCount;
+	int32_t n = DIGI_PARA(modShownType(entity)).boneCount;
 	int32_t i;
 
 	for (i = 0; i < n; i++, pd++) {
@@ -4708,12 +4708,12 @@ static void modInterpSnapshotBones(int32_t snap)
 		    (MOD_FPS_INTERP_BONES == 1 && i > 1) || e == NULL ||
 		    !modRootCur[i].valid || !modRootPrev[i].valid ||
 		    modRootPrev[i].entity != e || modBonePrevEntity[i] != e ||
-		    modBonePrevType[i] != e->type ||
+		    modBonePrevType[i] != modShownType(e) ||
 		    modBonePrevGen[i] != modBoneStartGen[i] ||
 		    !(modBonePrevAnimFlag[i] & 1)) {
 			continue;
 		}
-		n = DIGI_PARA(e->type).boneCount;
+		n = DIGI_PARA(modShownType(e)).boneCount;
 		pd = e->posData + 1;
 		pb = modBonePrev[i];
 		mask = 0;
@@ -4841,7 +4841,7 @@ static void modInterpKeepBones(void)
 		    modRootOwnRender[i]) {
 			continue;
 		}
-		n = DIGI_PARA(e->type).boneCount;
+		n = DIGI_PARA(modShownType(e)).boneCount;
 		if (n - 1 > MOD_BONES_MAX) {
 			continue;
 		}
@@ -4865,7 +4865,7 @@ static void modInterpKeepBones(void)
 		}
 		if (b == n) {
 			modBonePrevEntity[i] = e;
-			modBonePrevType[i] = e->type;
+			modBonePrevType[i] = modShownType(e);
 			modBonePrevGen[i] = modBoneStartGen[i];
 			modBonePrevAnimFlag[i] = e->anim.animFlag;
 		}
@@ -5022,7 +5022,7 @@ static void modInterpSnapshot(void)
 		}
 		pd = e->posData;
 		cur->entity = e;
-		cur->type = e->type;
+		cur->type = modShownType(e);
 		modCopy(&cur->coord, &pd->posMatrix.coord, sizeof(MATRIX));
 		modCopy(&cur->location, &pd->location, sizeof(VECTOR));
 		modCopy(&cur->scale, &pd->scale, sizeof(VECTOR));
@@ -5316,7 +5316,7 @@ static void modInterpEndTick(void)
 		}
 		e = ENTITY_TABLE[i];
 		pd = e->posData;
-		n = DIGI_PARA(e->type).boneCount;
+		n = DIGI_PARA(modShownType(e)).boneCount;
 		for (b = 0; b < n; b++, pd++) {
 			if (pd->obj.tmd != NULL) {
 				GsGetLws(pd->obj.coord2, &lw, &ls);

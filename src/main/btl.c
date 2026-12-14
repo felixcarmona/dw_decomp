@@ -657,6 +657,7 @@ void loadBattleData(int32_t entityId, int32_t count)
 	int32_t j;
 	DigimonEntity *e;
 
+	modWalkBattle(); /* MOD (walk form): the battle has the partner's own model */
 	if (MOD_OPT_QUICK_BATTLE) {
 		modLoadBattleDataQuick(entityId, count); /* MOD (quick battle start) */
 		return;
