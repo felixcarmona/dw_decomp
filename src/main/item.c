@@ -2291,12 +2291,13 @@ void handleChips(int16_t chipId)
 		lifetime = MOD_FX(fx, MOD_FX_LIFETIME);
 		break;
 	}
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.hp, hp, HPMP_CAP); /* MOD (caps): was 9999 */
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.mp, mp, HPMP_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.off, off, STAT_CAP); /* MOD (caps): was 999 */
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.def, def, STAT_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.speed, speed, STAT_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.brain, brain, STAT_CAP);
+	/* MOD (mega ceiling): under the partner's ceiling (caps: were 9999 / 999) */
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, hp, 1);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.mp, mp, 1);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.off, off, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.def, def, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.speed, speed, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.brain, brain, 0);
 	modifyLifetime(lifetime);
 	if (lifetime < 0) { /* a chip that costs lifetime */
 		modTamerLevelEvent(MOD_TL_CHIP_CHANCE, -1); /* MOD (tamer level as data) */
@@ -2829,19 +2830,71 @@ void handleFood(int16_t itemId)
 	setTrainingBoost(trainFlag, trainValue, trainDuration);
 	handleItemSickness(sicknessChance);
 	PARTNER_PARA.remainingLifetime += lifetime;
-	/* MOD (caps): new limits; the 9999 heals fill a longer bar */
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, HPMP_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.mp, addedMP, HPMP_CAP);
+	/* MOD (caps): the 9999 heals fill a longer bar; MOD (mega ceiling): the
+	 * food's stats stay under the partner's ceiling */
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.hp, addedHP, 1);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.mp, addedMP, 1);
 	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.current.currentHP,
 	             CAPS_FULL_HEAL(healedHP, PARTNER_ENTITY.digimonEntity.stats.base.hp),
 	             PARTNER_ENTITY.digimonEntity.stats.base.hp);
 	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.current.currentMP,
 	             CAPS_FULL_HEAL(healedMP, PARTNER_ENTITY.digimonEntity.stats.base.mp),
 	             PARTNER_ENTITY.digimonEntity.stats.base.mp);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.off, addedOffense, STAT_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.def, addedDefense, STAT_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.speed, addedSpeed, STAT_CAP);
-	addWithLimit(&PARTNER_ENTITY.digimonEntity.stats.base.brain, addedBrain, STAT_CAP);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.off, addedOffense, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.def, addedDefense, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.speed, addedSpeed, 0);
+	modAddPartnerStat(&PARTNER_ENTITY.digimonEntity.stats.base.brain, addedBrain, 0);
+}
+
+/* MOD (mega ceiling), see <dw/caps.h> */
+int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain)
+{
+	int32_t cap = RAISE_CAP_OF_LEVEL(DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).level, hpmp);
+
+	return RAISE_CUT_GAIN(cap, current, gain);
+}
+
+void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp)
+{
+	*stat += modCapGain(hpmp, *stat, gain);
+}
+
+void modEvolveStats(const int16_t *values, int32_t level)
+{
+	BaseStats *base = &PARTNER_ENTITY.digimonEntity.stats.base;
+	int16_t *stat[6];
+	int32_t i;
+	int32_t old;
+	int32_t value;
+	int32_t cap;
+	int32_t div;
+
+	stat[0] = &base->hp;
+	stat[1] = &base->mp;
+	stat[2] = &base->off;
+	stat[3] = &base->def;
+	stat[4] = &base->speed;
+	stat[5] = &base->brain;
+	for (i = 0; i < 6; i++) {
+		old = *stat[i];
+		value = old;
+		if (old >= values[i]) {
+			div = evoAmt(MOD_EVF_STAT_GAIN_DIV);
+			if (div > 0) {
+				value = old + values[i] / div;
+			}
+		} else {
+			div = evoAmt(MOD_EVF_STAT_AVG_DIV);
+			if (div > 0) {
+				value = (values[i] + old) / div;
+			}
+		}
+		cap = RAISE_CAP_OF_LEVEL(level, i < 2);
+		if (value > cap && value > old) {
+			value = old > cap ? old : cap;
+		}
+		*stat[i] = value;
+	}
 }
 
 void addWithLimit(int16_t *value, int16_t amount, int16_t limit)

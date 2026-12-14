@@ -1442,15 +1442,6 @@ void EVL_initEvoSequence(void)
 	addObject(0x80a, instance, EVL_tickEvoSequence, (RenderFunction)EVL_renderEvoSequence);
 }
 
-/* MOD (evolution formulas as data): the stat a partner has after evolving: past the target's value it grows by a part of it, below it meets it halfway */
-static int16_t EVL_blendStat(int32_t stat, int32_t gain)
-{
-	if (stat >= gain) {
-		return stat + (evoAmt(MOD_EVF_STAT_GAIN_DIV) > 0 ? gain / evoAmt(MOD_EVF_STAT_GAIN_DIV) : 0);
-	}
-	return evoAmt(MOD_EVF_STAT_AVG_DIV) > 0 ? (gain + stat) / evoAmt(MOD_EVF_STAT_AVG_DIV) : stat;
-}
-
 /* MOD (partner rewind): once the new form stands, a rewind gets the state the form arrived with back; any other form
  * is written on top of the line (mod_qol.c). While pending is set EVL_applyEvolution gives no tamer-level roll */
 static __attribute__((noinline)) void lineArrived(Stats *s, PartnerPara *para, int32_t oldType, int32_t oldLevel)
@@ -1517,14 +1508,10 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
 		newId = gains->targetDigimon;
 	} else {
 		if (HAS_USED_EVOITEM == 0) {
-			stats->base.hp = EVL_blendStat(stats->base.hp, gains->hp);
-			stats->base.mp = EVL_blendStat(stats->base.mp, gains->mp);
-			stats->base.off = EVL_blendStat(stats->base.off, gains->offense);
-			stats->base.def = EVL_blendStat(stats->base.def, gains->defense);
-			stats->base.speed = EVL_blendStat(stats->base.speed, gains->speed);
-			stats->base.brain = EVL_blendStat(stats->base.brain, gains->brains);
-
-			EVL_clampBaseStats();
+			/* MOD (mega ceiling): the formula (a stat at or above the new species' value grows by a part of it, one
+			 * below meets it halfway) and the ceiling of the new level are resident, modEvolveStats in item.c; what
+			 * it leaves is inside the field limits */
+			modEvolveStats(&gains->hp, level);
 			if (IS_SCRIPT_PAUSED == 1 && !MOD_PARTNER_LINE.pending && !(MOD_PARTNER_LINE.rewound & (1 << DIGI_PARA(newId).level))) {
 				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg */
 				if (DIGI_PARA(newId).level == 4) {

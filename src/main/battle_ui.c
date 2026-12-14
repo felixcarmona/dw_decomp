@@ -111,6 +111,16 @@ static void *battle_ui_functions[] = {
 	initializeBitText,
 };
 
+/* MOD (mega ceiling), see <dw/caps.h> */
+void modCapStatsGains(void)
+{
+	int32_t i;
+
+	for (i = 0; i < 6; i++) {
+		STATS_GAINS[i] = modCapGain(i < 2, INITIAL_COMBAT_STATS[0][i], STATS_GAINS[i]);
+	}
+}
+
 void battleStatsGainsAndDrops(uint8_t *droppedItems)
 {
 	int32_t den;
@@ -196,6 +206,8 @@ void battleStatsGainsAndDrops(uint8_t *droppedItems)
 			STATS_GAINS[i] = 1;
 		}
 	}
+
+	modCapStatsGains(); /* MOD (mega ceiling): the box shows what the partner can still gain */
 
 	for (i = 0; i < 3; i++) {
 		if (i < ENEMY_COUNT) {
