@@ -3818,10 +3818,12 @@ void BTL_selectRandomTargetEntity(void)
 	Entity *entity;
 	int32_t excludeSelf;
 	int32_t n;
+	int32_t wraps; /* MOD (hang) */
 
 	excludeSelf = *--EFE_DATA_STACK;
 	for (n = modRenderRand() % 8; n >= 0; n--) { /* MOD (fps): see BTL_renderEFEEngine */
 		EFE_TARGET_ENTITY_INDEX++;
+		wraps = 0; /* MOD (hang): a pick that exists is found within one wrap */
 		while (1) {
 			while (EFE_TARGET_ENTITY_INDEX < 10) {
 				entity = ENTITY_TABLE[EFE_TARGET_ENTITY_INDEX];
@@ -3834,10 +3836,20 @@ void BTL_selectRandomTargetEntity(void)
 			}
 			if (++EFE_TARGET_ENTITY_INDEX >= 10) {
 				EFE_TARGET_ENTITY_INDEX = 1;
+				/* MOD (hang): two wraps with no living Digimon that may be picked (a caster that excludes itself
+				   and every other one at 0 HP) spun here forever: keep the current target, else the caster */
+				if (++wraps > 1) {
+					entity = EFE_SCRIPT_CONTEXT->targetEntity;
+					if (entity == NULL) {
+						entity = EFE_SCRIPT_CONTEXT->sourceEntity;
+					}
+					goto done;
+				}
 			}
 		}
 next:;
 	}
+done:
 	EFE_SCRIPT_CONTEXT->targetEntity = entity;
 }
 
