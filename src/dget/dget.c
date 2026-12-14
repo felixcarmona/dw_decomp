@@ -20,6 +20,7 @@
 #include <dw/trigger.h>
 #include <dw/ui.h>
 #include <dw/version.h>
+#include <dw/online.h> /* MOD (online battles) */
 
 
 extern uint16_t ACTIVE_MAP_SCRIPT;
@@ -745,11 +746,199 @@ void renderTournamentInfo(void)
 	}
 }
 
+/*
+ * MOD (online battles, docs/handoff/online-battles-plan.md 2.9): the room menu of the Arena lobby's online NPC. DGET is
+ * the overlay read on both lobby screens (ARENA_MAPS), so its script calls routine 0x12 (this one) with pstat 240 set to
+ * 0x80 + an operation; the routine answers in pstat 240 (OLS_*, below 0x80, so the calendar runs again as before) and the
+ * script's own lines, translated like every story line, say what that means. Everything goes through the host's lobby
+ * block in the 8 MB mailbox (dw/online.h): with 2 MB or without the host the answer is OLS_OFF and nothing is touched.
+ * The only things drawn here are a room's code, its member count and the code entry box: no words, so no text.
+ * No variables: the menu keeps its state in the lobby block's g_ fields and SCRIPT_STATE_2 (this file's data and bss
+ * are not in the overlay).
+ */
+extern int32_t MOD_COLD_CACHE_TYPE;
+extern int32_t MOD_RENDER_PASS;
+#define OL_PSTAT 240
+#define OL_CODE_LEN 5
+#define OL_WAIT_FRAMES 900
+enum { OL_OP_STATUS, OL_OP_CREATE, OL_OP_JOIN, OL_OP_START, OL_OP_LEAVE, OL_OP_WAIT, OL_OP_SEEN };
+enum { OLS_OFF, OLS_UNLINKED, OLS_NO_ROOM, OLS_WAITING, OLS_FULL_OWNER, OLS_FULL_GUEST, OLS_MATCH, OLS_WON, OLS_LOST,
+       OLS_DRAW, OLS_ERROR, OLS_CANCELLED };
+enum { OL_ST_SEND = 10, OL_ST_ENTRY = 20, OL_ST_ROOM = 30, OL_ST_CLOSE = 40 };
+static const char OL_ALPHABET[] = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* the server's (hub.go codeAlphabet) */
+
+static int32_t olState(void)
+{
+	volatile OnlineLobby *l = ONLINE_LOBBY;
+
+	if (MOD_COLD_CACHE_TYPE < 0 || ONLINE_MAILBOX->magic != OQ_MAGIC || l->magic != OQ_LOBBY_MAGIC) return OLS_OFF;
+	if (!l->linked) return OLS_UNLINKED;
+	if (l->phase == OQ_PH_MATCH) return OLS_MATCH;
+	if (l->phase == OQ_PH_ENDED && l->results != l->pad2[0]) /* a result not seen yet (OL_OP_SEEN) */
+		return l->winner == 255 ? OLS_DRAW : l->winner == l->me ? OLS_WON : OLS_LOST;
+	if (l->phase == OQ_PH_NONE || !l->code[0]) return OLS_NO_ROOM;
+	if (l->members < 2) return OLS_WAITING;
+	return l->owner ? OLS_FULL_OWNER : OLS_FULL_GUEST;
+}
+
+static void olRenderBox(void)
+{
+	volatile OnlineLobby *l = ONLINE_LOBBY;
+	RECT area;
+	char c[2];
+	int32_t i, x, y, uvY, entry = SCRIPT_STATE_2 == OL_ST_ENTRY;
+
+	uvY = TEXTBOX_DATA.box[1].vramRow * 12;
+	x = UI_BOX_DATA[1].finalPos.x;
+	y = UI_BOX_DATA[1].finalPos.y;
+	if (MOD_RENDER_PASS == 0) {
+		setRECT(&area, 0, uvY, 128, 12);
+		clearTextSubArea(&area);
+		c[1] = 0;
+		for (i = 0; i < OL_CODE_LEN; i++) {
+			c[0] = entry ? OL_ALPHABET[l->g_code[i] % 31] : l->code[i] ? l->code[i] : '-';
+			drawString(c, i * 16, uvY);
+		}
+		if (!entry) {
+			c[0] = '0' + (l->members > 2 ? 2 : l->members);
+			drawString(c, 92, uvY);
+			c[0] = '/';
+			drawString(c, 104, uvY);
+			c[0] = '2';
+			drawString(c, 112, uvY);
+		}
+	}
+	renderString(0, x + 10, y + 4, entry ? 80 : 124, 0xc, 0, uvY, 5, 1);
+	if (entry) renderSelectionCursor(x + 7 + l->g_cursor * 16, y + 3, 15, 14, 5);
+}
+
+static void olOpenBox(int32_t entry)
+{
+	RECT rect;
+	RECT origin;
+
+	setupBoxOrigin(readPStat(PSTAT_254), &origin);
+	if (entry) setRECT(&rect, -0x32, -0x62, 0x64, 0x16);
+	else setRECT(&rect, -0x48, -0x62, 0x90, 0x16);
+	createTextbox(1, 0xe1, &rect, &origin, 0, olRenderBox);
+	registerTextbox(1, 8, 2, 0, 0);
+}
+
+static void olSend(int32_t cmd)
+{
+	volatile OnlineLobby *l = ONLINE_LOBBY;
+	int32_t i;
+
+	for (i = 0; i < 8; i++) l->cmd_code[i] = cmd == OQ_CMD_JOIN && i < OL_CODE_LEN ? OL_ALPHABET[l->g_code[i] % 31] : 0;
+	l->g_errors = l->errors;
+	l->g_timer = 0;
+	l->partner = PARTNER_ENTITY.digimonEntity.entity.type;
+	l->cmd = cmd;
+	l->cmd_seq = l->cmd_seq + 1;
+}
+
+static void olFinish(int32_t result)
+{
+	writePStat(OL_PSTAT, result);
+	setInputRepeatMask(0);
+	ACTIVE_INSTRUCTION = 0;
+}
+
+static void onlineLobbyTick(void)
+{
+	volatile OnlineLobby *l = ONLINE_LOBBY;
+	int32_t op = readPStat(OL_PSTAT) & 0x7f, state = olState(), i;
+
+	if (state == OLS_OFF) { /* no host, 2 MB, or the host went away while the menu was open */
+		if (SCRIPT_STATE_2 == OL_ST_ENTRY || SCRIPT_STATE_2 == OL_ST_ROOM) triggerBoxCloseFlag(1);
+		olFinish(OLS_OFF);
+		return;
+	}
+	switch (SCRIPT_STATE_2) {
+	case 0:
+		if (op == OL_OP_SEEN) {
+			l->pad2[0] = l->results;
+			olFinish(olState());
+		} else if (op == OL_OP_CREATE || op == OL_OP_START || op == OL_OP_LEAVE) {
+			olSend(op == OL_OP_CREATE ? OQ_CMD_CREATE : op == OL_OP_START ? OQ_CMD_START : OQ_CMD_LEAVE);
+			SCRIPT_STATE_2 = OL_ST_SEND;
+		} else if (op == OL_OP_JOIN) {
+			for (i = 0; i < 8; i++) l->g_code[i] = 0;
+			l->g_cursor = 0;
+			setInputRepeatMask(0xf000);
+			olOpenBox(1);
+			SCRIPT_STATE_2 = OL_ST_ENTRY;
+		} else if (op == OL_OP_WAIT && state != OLS_WAITING && state != OLS_FULL_GUEST) {
+			olFinish(state); /* nothing to wait for: the room moved on before the box (a second tamer, the start) */
+		} else if (op == OL_OP_WAIT) {
+			l->g_from = state;
+			l->g_errors = l->errors;
+			olOpenBox(0);
+			SCRIPT_STATE_2 = OL_ST_ROOM;
+		} else {
+			olFinish(state);
+		}
+		break;
+	case OL_ST_SEND: /* the host carried the command out and the room shows it, the server refused it, or no answer */
+		l->g_timer++;
+		if (l->errors != l->g_errors || l->g_timer > OL_WAIT_FRAMES) {
+			olFinish(OLS_ERROR);
+		} else if (l->cmd_done == l->cmd_seq &&
+		           (op == OL_OP_START ? l->phase >= OQ_PH_MATCH : op == OL_OP_LEAVE ? l->phase == OQ_PH_NONE : l->code[0] != 0)) {
+			olFinish(state);
+		}
+		break;
+	case OL_ST_ENTRY:
+		if (UI_BOX_DATA[1].state != 1) break;
+		if (isKeyDown(PADLup)) {
+			l->g_code[l->g_cursor] = (l->g_code[l->g_cursor] + 1) % 31;
+			playSound(0, 2);
+		} else if (isKeyDown(PADLdown)) {
+			l->g_code[l->g_cursor] = (l->g_code[l->g_cursor] + 30) % 31;
+			playSound(0, 2);
+		} else if (isKeyDown(PADLright)) {
+			l->g_cursor = (l->g_cursor + 1) % OL_CODE_LEN;
+			playSound(0, 2);
+		} else if (isKeyDown(PADLleft)) {
+			l->g_cursor = (l->g_cursor + OL_CODE_LEN - 1) % OL_CODE_LEN;
+			playSound(0, 2);
+		} else if (isKeyDown(CONFIRM_BUTTON)) {
+			triggerBoxCloseFlag(1);
+			setInputRepeatMask(0);
+			olSend(OQ_CMD_JOIN);
+			playSound(0, 3);
+			SCRIPT_STATE_2 = OL_ST_SEND;
+		} else if (isKeyDown(CANCEL_BUTTON)) {
+			triggerBoxCloseFlag(1);
+			playSound(0, 4);
+			l->pad2[1] = OLS_CANCELLED;
+			l->g_timer = 0;
+			SCRIPT_STATE_2 = OL_ST_CLOSE;
+		}
+		break;
+	case OL_ST_ROOM: /* the room's code and members until something changes (a second player, the start, a result) */
+		if (state != l->g_from || l->errors != l->g_errors || (UI_BOX_DATA[1].state == 1 && isKeyDown(CANCEL_BUTTON))) {
+			triggerBoxCloseFlag(1);
+			l->pad2[1] = state != l->g_from ? state : l->errors != l->g_errors ? OLS_ERROR : OLS_CANCELLED;
+			l->g_timer = 0;
+			SCRIPT_STATE_2 = OL_ST_CLOSE;
+		}
+		break;
+	case OL_ST_CLOSE:
+		if (UI_BOX_DATA[1].state == 0 || ++l->g_timer > 30) olFinish(l->pad2[1]);
+		break;
+	}
+}
+
 void initTournamentSchedule(void)
 {
 	uint32_t selectionResult;
 	uint8_t value;
 
+	if (readPStat(OL_PSTAT) & 0x80) { /* MOD (online battles): the lobby's room menu */
+		onlineLobbyTick();
+		return;
+	}
 	selectionResult = 0;
 
 	switch (SCRIPT_STATE_2) {

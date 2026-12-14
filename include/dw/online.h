@@ -29,6 +29,32 @@ typedef struct {
 
 #define ONLINE_MAILBOX ((volatile OnlineMailbox *)ONLINE_MAILBOX_ADDR)
 
+/*
+ * The lobby block (tools/player/online_queue.h, the same layout): the in-game room menu of the Arena lobby's online NPC
+ * (dget.c, routine 0x12 with pstat 240 >= 0x80) asks the host for a room through it and reads the room's state from it,
+ * so nothing but a fight ever passes through the rings. The host writes its part (magic first) every frame; the game
+ * writes a command (create, join with a code, start, leave) with a new cmd_seq, the host carries it out once and sets
+ * cmd_done to it. The g_ fields are the game's own scratch while the menu is open (the overlay keeps no variables).
+ */
+#define OQ_LOBBY_ADDR (ONLINE_MAILBOX_ADDR + 0xC00)
+#define OQ_LOBBY_MAGIC 0x424C5A48u /* "HZLB" */
+enum { OQ_CMD_NONE, OQ_CMD_CREATE, OQ_CMD_JOIN, OQ_CMD_START, OQ_CMD_LEAVE };
+enum { OQ_PH_NONE, OQ_PH_ROOM, OQ_PH_STARTING, OQ_PH_MATCH, OQ_PH_ENDED };
+typedef struct {
+	uint32_t magic;
+	uint8_t linked, phase, members, owner; /* phase OQ_PH_*, owner: this player made the room */
+	uint8_t me, winner, reason, results;   /* me: this player's fighter; winner 0/1 (255 a draw); results: TResults */
+	uint8_t error, errors, cmd_done, pad0; /* the last TError's code, TErrors so far; the last command carried out */
+	char code[8];			       /* the room's code ("" none) */
+	uint8_t cmd_seq, cmd;		       /* the game's */
+	uint16_t partner;		       /* the game's: its partner's species, with each command (the host picks the arena by it) */
+	char cmd_code[8];
+	uint8_t g_cursor, g_errors, pad2[2];
+	uint16_t g_timer, g_from;
+	uint8_t g_code[8];
+} OnlineLobby;
+#define ONLINE_LOBBY ((volatile OnlineLobby *)OQ_LOBBY_ADDR)
+
 /* the server protocol's frame types the game uses */
 #define OL_ORDER 6
 #define OL_HASH 7
