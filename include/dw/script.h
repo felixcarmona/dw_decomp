@@ -462,6 +462,7 @@ void setupNameSelectorBox(void);
 void setupNameDisplayBox(void);
 void openRecycleShop(void);
 void rollCardPack(void);
+void buyFarmFood(void);
 void openBuyCardMenu(void);
 void openSellCardMenu(void);
 void openMeritShop(void);
