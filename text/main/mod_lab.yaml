@@ -598,6 +598,60 @@ MOD_LAB:
     LAB_STR_KEY_CANCEL:
       ja: "×"
       en_us: "×"
+    LAB_STR_KEY_SQUARE:
+      ja: "□"
+      en_us: "□"
+    LAB_STR_PERKS_OPEN:
+      ja: "Perks"
+      en_us: "Perks"
+    LAB_STR_PERK_NAME_RECOVERY:
+      ja: "Recovery"
+      en_us: "Recovery"
+    LAB_STR_PERK_NAME_LINE:
+      ja: "Fishing line"
+      en_us: "Fishing line"
+    LAB_STR_PERK_NAME_BITS:
+      ja: "Battle bits"
+      en_us: "Battle bits"
+    LAB_STR_PERK_NAME_LEARN:
+      ja: "Learning"
+      en_us: "Learning"
+    LAB_STR_PERK_NAME_LIFE:
+      ja: "Lifespan"
+      en_us: "Lifespan"
+    LAB_STR_PERK_VALUE_HOUR:
+      ja: "%d%% / hour"
+      en_us: "%d%% / hour"
+    LAB_STR_PERK_VALUE_PLUS:
+      ja: "+%d"
+      en_us: "+%d"
+    LAB_STR_PERK_VALUE_PERCENT:
+      ja: "+%d%%"
+      en_us: "+%d%%"
+    LAB_STR_PERK_VALUE_HOURS:
+      ja: "+%d h"
+      en_us: "+%d h"
+    LAB_STR_PERK_LEVEL:
+      ja: "Level %d"
+      en_us: "Level %d"
+    LAB_STR_PERK_BEST:
+      ja: "At its best."
+      en_us: "At its best."
+    LAB_STR_PERK_NOTE_RECOVERY:
+      ja: "Walking restores HP and MP."
+      en_us: "Walking restores HP and MP."
+    LAB_STR_PERK_NOTE_LINE:
+      ja: "A stronger line when fishing."
+      en_us: "A stronger line when fishing."
+    LAB_STR_PERK_NOTE_BITS:
+      ja: "More bits from every battle."
+      en_us: "More bits from every battle."
+    LAB_STR_PERK_NOTE_LEARN:
+      ja: "Easier to learn techniques."
+      en_us: "Easier to learn techniques."
+    LAB_STR_PERK_NOTE_LIFE:
+      ja: "Newly born partners live longer."
+      en_us: "Newly born partners live longer."
     LAB_STR_MSG_LEARNED:
       ja: "Learned!"
       en_us: "Learned!"
