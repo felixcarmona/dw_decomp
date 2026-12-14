@@ -4284,7 +4284,8 @@ int32_t MOD_NEWGAME[MOD_NEWGAME_SIZE] = { [0 ... MOD_NEWGAME_SIZE - 1] = -1 };
 int32_t modNewGameStarter(void)
 {
 	uint32_t index = readPStat(PSTAT_254);
-	return MOD_QUIZ_STARTERS[index < MOD_QUIZ_COUNT ? index : 0];
+	/* the spare slots hold 0xFFFF: no quiz cell names them, and a stray p254 falls back to the first starter */
+	return MOD_QUIZ_STARTERS[index < MOD_QUIZ_COUNT && MOD_QUIZ_STARTERS[index] != 0xFFFF ? index : 0];
 }
 
 /* MOD (starter quiz): all seven answers contribute. A tie goes to the latest
@@ -4306,8 +4307,8 @@ uint8_t modQuizResult(const uint8_t *answers)
 			}
 		}
 	}
-	for (lo = 0; lo < 11; lo = hi) {
-		hi = lo == 0 ? 5 : lo + 3;
+	for (lo = 1; lo < 11; lo = hi) { /* axis 0 is unused: four elements, one cell per starter */
+		hi = lo == 1 ? 5 : lo + 3;
 		best = lo;
 		for (j = lo + 1; j < hi; j++) {
 			if (score[j] > score[best] || (score[j] == score[best] && last[j] > last[best])) {
