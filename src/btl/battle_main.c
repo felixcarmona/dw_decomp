@@ -56,7 +56,7 @@ extern int8_t PARTNER_WAYPOINT_CURRENT;
 extern int8_t PARTNER_WAYPOINT_X[];
 extern int8_t PARTNER_WAYPOINT_Y[];
 extern uint8_t BTL_COMMAND_ICON_UVS[8][2];
-extern uint8_t BTL_SPECIAL_ICON_UVS[8][2];
+extern uint8_t BTL_SPECIAL_ICON_UVS[NUM_ELEMENTS][2];
 
 void removeObject(int32_t objectId, int32_t instanceId);
 void addObject(int32_t objectId, int32_t instanceId, void *tick, void *render);
@@ -2433,6 +2433,7 @@ void BTL_buffStats(digimon, slot, value, stat, color, flag)
 }
 
 #include <dw/enemy_bars.h>
+#include <dw/tech_row_icons.h>
 
 void BTL_renderEnemyHPBars(void)
 {
@@ -4087,7 +4088,7 @@ void BTL_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, uint8_t index)
 
 	if ((index >= 8U) && (index < 0xcU)) {
 		eff = modSpeciesMove(digimon->entity.type, entityGetTechFromAnim(&digimon->entity, digimon->stats.base.moves[index - 8]))->special;
-		setUVWH(prim, BTL_SPECIAL_ICON_UVS[eff][0], BTL_SPECIAL_ICON_UVS[eff][1], 0x10, 0xf);
+		TECH_ROW_SET_ICON(prim, BTL_SPECIAL_ICON_UVS, eff);
 	} else {
 		setUVWH(prim, BTL_COMMAND_ICON_UVS[index - 1][0], BTL_COMMAND_ICON_UVS[index - 1][1], 0x10, 0xf);
 	}

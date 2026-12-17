@@ -17,6 +17,7 @@
 #include <dw/lang.h>
 #include <dw/version.h>
 #include <dw/vs.h>
+#include <dw/tech_row_icons.h>
 
 #include "common.h"
 
@@ -1614,10 +1615,7 @@ void VS_renderCommandMenu(uint8_t id)
 			setXY4(prim, x, ((i % 2) == 1) ? VS_COMMAND_MENU_TOP[id] + 3 : VS_COMMAND_MENU_TOP[id] + 0xd, x + 0x10, ((i % 2) == 1) ? VS_COMMAND_MENU_TOP[id] + 3 : VS_COMMAND_MENU_TOP[id] + 0xd, x, ((i % 2) == 1) ? VS_COMMAND_MENU_BOTTOM[id] - 0xd : VS_COMMAND_MENU_BOTTOM[id] - 3, x + 0x10, ((i % 2) == 1) ? VS_COMMAND_MENU_BOTTOM[id] - 0xd : VS_COMMAND_MENU_BOTTOM[id] - 3);
 		}
 		if ((i == COMBAT_DATA_PTR->player.hoveredCommand[id]) && (VS_COMMAND_MENU_BLINK[id] == 1)) {
-			prim->u0 += 0x10;
-			prim->u1 += 0x10;
-			prim->u2 += 0x10;
-			prim->u3 += 0x10;
+			TECH_ROW_BLINK_ICON(prim);
 		}
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}
