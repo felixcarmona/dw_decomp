@@ -4229,6 +4229,12 @@ int32_t MOD_FPS_TICKS;
 int32_t MOD_FPS_RENDERS;
 int32_t MOD_RENDER_PASS;
 int32_t MOD_RENDER_ALPHA = 4096; /* MOD (status-bubbles): the fraction of the tick this render pass shows (4096 = the tick's own state) */
+
+int32_t modTickLerp(int32_t prev, int32_t cur)
+{
+	return prev + (((cur - prev) * MOD_RENDER_ALPHA) >> 12);
+}
+
 /* effect render scripts not rolled back on an extra pass for lack of room
  * (BTL_renderEFEEngine): expected to stay 0 */
 int32_t MOD_FPS_EFE_NO_ROOM;

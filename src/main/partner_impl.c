@@ -479,7 +479,7 @@ void skipHours(int32_t hours);
 #endif
 void handlePostBattleTiredness(void);
 void tickConditions(void);
-void renderStatusBars(int32_t state);
+void renderStatusBars(int32_t x);
 void setImmortalHour(void);
 
 static void *partner_impl_functions[] = {
@@ -2373,7 +2373,7 @@ void tickStatusBarsSlide(int32_t state)
    frame, its icon on the frame's left cap and the native blue fill. Up to 15 FT4 packets, 600 bytes of the
    existing frame buffer. Every fill is the same blue: no colour change, blink or tint; the condition bubbles
    carry the warnings. */
-static void renderCareHUD(void)
+static void renderCareHUD(int32_t x0)
 {
 	int32_t i, value, max, icon, x, y, pixels, clut;
 	for (i = 0; i < 5; i++) {
@@ -2407,8 +2407,8 @@ static void renderCareHUD(void)
 			/* Energy remaining; condition thresholds still use raw fatigue. */
 			value = max - PARTNER_PARA.tiredness;
 		}
-		/* 56 pixels wide (a 30-pixel slot), right edge where the original bars end */
-		x = STATUS_UI_OFFSET_X + 20;
+		/* 56 pixels wide (a 30-pixel slot), right edge where the original bars end (x0: the slide offset + 20) */
+		x = x0;
 		y = 49 + i * 12;
 		if (value < 0)
 			value = 0;
@@ -2430,11 +2430,11 @@ static void renderCareHUD(void)
 }
 
 // clang-format off
-void renderStatusBars(state)
-	int8_t state;
+void renderStatusBars(x)
+	int32_t x;
 // clang-format on
 {
-	renderCareHUD();
+	renderCareHUD(x); /* MOD (smooth motion): the bars' x this render pass shows */
 }
 
 void setImmortalHour(void)

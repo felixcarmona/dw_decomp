@@ -14,6 +14,7 @@ extern uint16_t PLAYTIME_MINUTES;
 extern uint16_t PLAYTIME_HOURS;
 extern uint16_t SUBFRAME_COUNT;
 extern int16_t CLOCK_OFFSET_X;
+int32_t modClockX(void); /* MOD (smooth motion): the x a render pass draws the clock at */
 
 void initializeClockData(void);
 void addClock(void);
