@@ -6,3 +6,30 @@ CALENDAR:
     DGET_STR_TOURNAMENT:
       ja: NULL
       en_us: Tournament
+    DGET_STR_PRIZE:
+      ja: NULL
+      en_us: Prize
+    DGET_STR_BITS:
+      ja: NULL
+      en_us: bits
+    DGET_STR_WON:
+      ja: NULL
+      en_us: Won
+    DGET_STR_NOT_WON:
+      ja: NULL
+      en_us: Not won yet
+    DGET_STR_TODAY:
+      ja: NULL
+      en_us: Today
+    DGET_STR_TOMORROW:
+      ja: NULL
+      en_us: Tomorrow
+    DGET_STR_ALL_CUPS:
+      ja: NULL
+      en_us: All cups
+    DGET_STR_NOT_WON_CUPS:
+      ja: NULL
+      en_us: Not won yet
+    DGET_STR_DAY:
+      ja: NULL
+      en_us: "Day #"
