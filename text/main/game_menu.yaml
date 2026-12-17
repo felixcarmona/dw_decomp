@@ -445,6 +445,15 @@ CHART_TEXT:
     STR_MEDAL_DESCRIPTION_HARD_CLEAR_2:
       en_us: "on HARD"
       ja: "on HARD"
+    STR_MEDAL_NAME_CHAOS_BREAKER:
+      en_us: "Chaos Breaker"
+      ja: "Chaos Breaker"
+    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1:
+      en_us: "Defeat the"
+      ja: "Defeat the"
+    STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2:
+      en_us: "Chaos Lord"
+      ja: "Chaos Lord"
     STR_MEDAL_EARNED:
       en_us: "Earned"
       ja: "Earned"
