@@ -264,11 +264,57 @@ static __attribute__((noinline)) void modCritNumber(int32_t color, int16_t n, in
 	MOD_ETEXT_DY = 0;
 }
 
-/* MOD (type advantage): a technique's damage number the type advantage favours (ENTITY_TEXT_ADV) is blue, one it
- * resists (ENTITY_TEXT_DIS) red, through the same tint as the critical number (0xBBGGRR, the digits' black outline
- * stays black); a critical number keeps its yellow and red, whatever the type. */
-#define MOD_TYPE_TINT_ADV 0xff5820 /* blue (0x20, 0x58, 0xff) */
-#define MOD_TYPE_TINT_DIS 0x2420ff /* red (0xff, 0x20, 0x24) */
+/* MOD (type advantage): the arrow beside a technique's damage number, up and green for a hit the type advantage
+ * favours (ENTITY_TEXT_ADV), down and red for one it resists (ENTITY_TEXT_DIS), 7 by 4 pixels in a black outline. A big
+ * one (ENTITY_TEXT_BIG) has a second, darker arrow 3 rows behind it. Flat tiles: runs of {x, y, width} of the arrow
+ * pointing up, drawn mirrored to point down. */
+static const int8_t ARROW_FILL[6][3] = {{3, 0, 1}, {2, 1, 3}, {1, 2, 2}, {4, 2, 2}, {0, 3, 2}, {5, 3, 2}};
+static const int8_t ARROW_OUT[7][3] = {{2, -1, 3}, {1, 0, 5}, {0, 1, 7}, {-1, 2, 9}, {-1, 3, 9}, {-1, 4, 4}, {4, 4, 4}};
+
+static __attribute__((noinline)) void modArrowRuns(const int8_t (*run)[3], int32_t runs, uint32_t rgb, int32_t x, int32_t y,
+		int32_t down, int32_t layer)
+{
+	TILE *tile;
+	int32_t i;
+
+	tile = (TILE *)GsGetWorkBase();
+	if (!modPacketFits(runs * (int32_t)sizeof(TILE))) {
+		return;
+	}
+	for (i = 0; i < runs; i++) {
+		setTile(tile);
+		setRGB0(tile, rgb & 0xff, (rgb >> 8) & 0xff, (rgb >> 16) & 0xff);
+		setXY0(tile, x + run[i][0], y + (down ? 3 - run[i][1] : run[i][1]));
+		setWH(tile, run[i][2], 1);
+		AddPrim(ACTIVE_ORDERING_TABLE->org + layer, tile++);
+	}
+	GsSetWorkBase((PACKET *)tile);
+}
+
+/* x, y: where the number is drawn. A primitive added earlier is drawn over the later ones of its layer, so the front
+ * arrow goes first, each arrow's colour before its outline. */
+static __attribute__((noinline)) void modTypeArrows(EntityTextDataEntry *entry, int32_t x, int32_t y, int32_t layer)
+{
+	int32_t down;
+	int32_t big;
+	int32_t k;
+	int32_t top;
+	uint32_t rgb; /* 0xBBGGRR */
+
+	if (!MOD_OPT_DAMAGE_COLORS || !(entry->icon & (ENTITY_TEXT_ADV | ENTITY_TEXT_DIS))) {
+		return;
+	}
+	down = (entry->icon & ENTITY_TEXT_DIS) != 0;
+	big = (entry->icon & ENTITY_TEXT_BIG) != 0;
+	rgb = down ? 0x2c28ff : 0x48e030;
+	/* past the number's right edge, and the outline of a critical one */
+	x += entry->numDigits * 7 + (entry->icon & ENTITY_TEXT_CRIT ? 3 : 2);
+	for (k = 0; k <= big; k++) {
+		top = y + (!big ? 2 : k == down ? 1 : 4);
+		modArrowRuns(ARROW_FILL, 6, k ? (rgb >> 1) & 0x7f7f7f : rgb, x, top, down, layer);
+		modArrowRuns(ARROW_OUT, 7, 0x080810, x, top, down, layer);
+	}
+}
 
 void renderEntityText(instanceId)
 	int16_t instanceId;
@@ -283,28 +329,24 @@ void renderEntityText(instanceId)
 		/* MOD (smooth motion): the number moves between its last two ticks' places */
 		y = modTickLerp(entry->y - entry->step, entry->y);
 
-		/* MOD (type advantage): blue or red, unless OPTIONS' DAMAGE COLORS is OFF */
-		MOD_ETEXT_TINT = !MOD_OPT_DAMAGE_COLORS ? -1
-				: entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
-				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1;
 		/* In battle, the number follows its fighter. */
 		if (GAME_STATE == 4) {
 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
 					   0, &screenPos);
+			modTypeArrows(entry, screenPos.vx + entry->x, screenPos.vy - 8 + y, 14 - i); /* MOD (type advantage) */
 			if (entry->icon & ENTITY_TEXT_CRIT) {
 				modCritNumber(entry->color, entry->numDigits, screenPos.vx + entry->x, screenPos.vy - 8 + y, entry->value, 14 - i);
 			} else {
 				drawEntityText(entry->color, entry->numDigits, screenPos.vx + entry->x, screenPos.vy - 8 + y, entry->value, 14 - i);
 			}
 		} else {
+			modTypeArrows(entry, entry->x, y, 14 - i); /* MOD (type advantage) */
 			if (entry->icon & ENTITY_TEXT_CRIT) {
 				modCritNumber(entry->color, entry->numDigits, entry->x, y, entry->value, 14 - i);
 			} else {
 				drawEntityText(entry->color, entry->numDigits, entry->x, y, entry->value, 14 - i);
 			}
 		}
-
-		MOD_ETEXT_TINT = -1; /* MOD (type advantage) */
 
 		if (ENTITY_TEXT_ICON(entry->icon) != 0) {
 			if (GAME_STATE != 4) {

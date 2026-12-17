@@ -5,7 +5,8 @@
 
 /* MOD (type advantage): the icon bit of a technique's damage number, by the sum of TYPE_FACTORS of the technique's
  * element against the defender's three specialties, as the damage itself takes it (an empty specialty counts
- * NEUTRAL_MULT; neutral is 30): ENTITY_TEXT_ADV at 40 or more, ENTITY_TEXT_DIS at 24 or less, else 0. Only reads; no
+ * NEUTRAL_MULT; neutral is 30): ENTITY_TEXT_ADV at 40 or more, ENTITY_TEXT_DIS at 24 or less, else 0; ENTITY_TEXT_BIG
+ * too at 50 or more and under 15. Only reads; no
  * roll, so a fight's random sequence stays the same. */
 static __attribute__((noinline)) int32_t modTypeIcon(int32_t attackerType, int32_t defenderType, int32_t tech)
 {
@@ -20,7 +21,13 @@ static __attribute__((noinline)) int32_t modTypeIcon(int32_t attackerType, int32
 		with = DIGI_PARA(defenderType).special[k];
 		sum += with != 0xff ? TYPE_FACTORS[element][with] : BM(NEUTRAL_MULT);
 	}
-	return sum >= 40 ? ENTITY_TEXT_ADV : sum <= 24 ? ENTITY_TEXT_DIS : 0;
+	if (sum >= 40) {
+		return sum >= 50 ? ENTITY_TEXT_ADV | ENTITY_TEXT_BIG : ENTITY_TEXT_ADV;
+	}
+	if (sum <= 24) {
+		return sum < 15 ? ENTITY_TEXT_DIS | ENTITY_TEXT_BIG : ENTITY_TEXT_DIS;
+	}
+	return 0;
 }
 
 #endif
