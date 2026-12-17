@@ -1397,6 +1397,12 @@ uint8_t routine;
 		writePStat(PSTAT_254, i);
 		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
 		break;
+	case 19:
+		/* MOD (new digimon check): p254 = 1 with the NEW DIGIMON option on, 0 with it off (a scene of imported
+		   Digimon asks before it starts). */
+		writePStat(PSTAT_254, MOD_OPT_NEW_DIGIMON != 0);
+		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+		break;
 	default:
 		break;
 	}
