@@ -93,7 +93,7 @@ static void *dget_sbss_order[] = {
 };
 
 /* MOD (cup rules): Rookie, Champion, Ultimate, Mega; Vaccine, Data, Virus; the eight Fields; Dark, Holy, Aqua; Blade, Gaia */
-#define NEW_CUP_COUNT	20
+#define NEW_CUP_COUNT	(NUM_CUPS - NUM_ORIGINAL_CUPS)
 /*
  * one character each, as the calendar's cells hold (the original's are single letters too): 1..4 the level cups by their
  * order, V E U Vaccine, Data, Virus, and in small letters the Fields: n d s g e b r j (Nature Spirits, Deep Savers,
