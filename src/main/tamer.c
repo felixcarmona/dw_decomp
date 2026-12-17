@@ -41,6 +41,7 @@
 #include <dw/version.h>
 #include <dw/screen.h>
 #include <text/main/tamer.h>
+#include <dw/mod_wide.h>
 
 RECT ITEM_PICKUP_TEXT_AREA = {0, 12, 256, 200};
 
@@ -1396,7 +1397,7 @@ void worldPosToScreenPos2(int16_t *x, int16_t *y, int16_t *z)
 	gte_ldv0(&v);
 	gte_rtps();
 	gte_stsxy((long *)&sxy);
-	*x = (int16_t)sxy.vx - (0xA0 - DRAWING_OFFSET_X);
+	*x = (int16_t)sxy.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	*y = sxy.vy - (0x78 - DRAWING_OFFSET_Y);
 }
 

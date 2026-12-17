@@ -30,6 +30,7 @@
 #include <text/btl/battle_effect.h>
 
 #include "common.h"
+#include <dw/mod_wide.h>
 
 typedef struct {
 	int32_t opcode;
@@ -3221,7 +3222,7 @@ void BTL_renderScreenFade(void)
 	SetSemiTrans(p, 1);
 	p->tpage = getTPage(1, 2, 832, 256);
 	p->clut = getClut(0, 487);
-	setXY4(p, -ofx, -ofy, 0x140 - ofx, -ofy, -ofx, 0xf0 - ofy, 0x140 - ofx, 0xf0 - ofy);
+	setXY4(p, -ofx, -ofy, MOD_SCREEN_W - ofx, -ofy, -ofx, 0xf0 - ofy, MOD_SCREEN_W - ofx, 0xf0 - ofy);
 	setUVWH(p, 0, 0x80, 3, 3);
 	setRGB0(p, c, c, c);
 	/* MOD (packet budget) */
@@ -3429,7 +3430,7 @@ void BTL_renderScreenOverlay(void)
 		return;
 	}
 	p = (POLY_F4 *)GsGetWorkBase();
-	setXYWH(p, -0xa0, -0x78, 320, 240);
+	setXYWH(p, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 240);
 	setRGB0(p, col->red, col->green, col->blue);
 	setPolyF4(p);
 	setSemiTrans(p, mode >> 2);
@@ -3724,7 +3725,7 @@ void BTL_drawTMDScreenSpace(void)
 	EFE_SCRATCH->m0.t[0] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vx;
 	EFE_SCRATCH->m0.t[1] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vy;
 	EFE_SCRATCH->m0.t[2] = ((EfeTransform *)((int32_t)EFE_CURRENT_DATA_SEGMENT + 4))->position.vz;
-	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + 0xa0;
+	EFE_SCRATCH->m0.t[0] += -DRAWING_OFFSET_X + MOD_SCREEN_HALF;
 	EFE_SCRATCH->m0.t[1] += -DRAWING_OFFSET_Y + 0x78;
 	TransposeMatrix(&GsWSMATRIX, &EFE_SCRATCH->m2);
 	MulMatrix0(&EFE_SCRATCH->m2, &EFE_SCRATCH->m0, &EFE_SCRATCH->m1);
@@ -4921,7 +4922,7 @@ void BTL_renderParallaxSprites(void)
 		if (y < 0) {
 			y += 280;
 		}
-		x -= 0xc8;
+		x = (x - 0xc8) * MOD_SCREEN_W / 320; /* MOD (wide view): spread over the picture */
 		y -= 0xa0;
 		sz = (p->size * p->depth) >> 8;
 		setXYWH(prim, x, y, sz, sz);
@@ -4972,16 +4973,16 @@ void BTL_renderScrollingBackground(void)
 	}
 
 	/* MOD (packet budget): 9 x 11 tiles */
-	if (!modPacketFits(99 * sizeof(POLY_FT4))) {
+	if (!modPacketFits(9 * (11 + (MOD_EDGE + 15) / 16) * sizeof(POLY_FT4))) { /* MOD (wide view): more columns */
 		return;
 	}
 	model = EFE_DATA_ITERATOR->model;
 	prim = (POLY_FT4 *)GsGetWorkBase();
 	y0 = (sy & 0x1f) - 0x98;
 	for (row = 0; row < 9; row++) {
-		x0 = (sx & 0x1f) - 0xc0;
+		x0 = (sx & 0x1f) - 0xc0 - MOD_EDGE;
 		uy = ((ty + row) % 9) * 11;
-		for (col = 0; col < 11; col++) {
+		for (col = 0; col < 11 + (MOD_EDGE + 15) / 16; col++) {
 			ux = (tx + col) % 11;
 			SetPolyFT4(prim);
 			SetSemiTrans(prim, 1);

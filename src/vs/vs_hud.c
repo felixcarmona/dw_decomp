@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <inline_n.h>
 #include <libetc.h>
 #include <libgpu.h>
@@ -1555,7 +1556,7 @@ void VS_renderCommandMenu(uint8_t id)
 	int16_t x;
 	int16_t count;
 
-	base = (id * 0xa6) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
+	base = (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
 	if (GAME_STATE == 4) {
 		VS_renderMoveName(id);
 	}
@@ -1637,7 +1638,7 @@ void VS_renderCommandMenu(uint8_t id)
 		} else {
 			width = 0xe;
 		}
-		setXY4(prim, (rowY - 0x8f) + id * 0xa6, VS_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + id * 0xa6, VS_COMMAND_MENU_TOP[id], (rowY - 0x8f) + id * 0xa6, VS_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + id * 0xa6, VS_COMMAND_MENU_BOTTOM[id]);
+		setXY4(prim, (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_TOP[id], (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), VS_COMMAND_MENU_BOTTOM[id]);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}
 
@@ -1663,7 +1664,7 @@ void VS_addTargetCursor(id, tech)
 		COMBAT_DATA_PTR->player.hoveredCommand[id] = COMBAT_DATA_PTR->player.numCommands[id] - 1;
 	}
 	COMBAT_DATA_PTR->player.bufferedCommand[id] = COMBAT_DATA_PTR->player.currentCommand[id] = 3;
-	VS_FINISHER_BAR_X[id] = id * 0xea - 0x8c;
+	VS_FINISHER_BAR_X[id] = id * (0xea + 2 * MOD_EDGE) - 0x8c - MOD_EDGE;
 	VS_FINISHER_BAR_Y[id] = -0x4a;
 	addObject(0x19a, id, VS_tickTargetCursor, VS_renderTargetCursor);
 }
@@ -2239,7 +2240,7 @@ void VS_renderHPBarFill(int16_t id)
 	}
 
 	setUVWH(prim, 0x80, 0x88, VS_FINISHER_LABEL[2], 9);
-	setXYWH(prim, (id == 0 ? VS_FINISHER_LABEL[0] : VS_FINISHER_LABEL[1]), -0x4b, VS_FINISHER_LABEL[2], 9);
+	setXYWH(prim, (id == 0 ? VS_FINISHER_LABEL[0] - MOD_EDGE : VS_FINISHER_LABEL[1] + MOD_EDGE), -0x4b, VS_FINISHER_LABEL[2], 9);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
 	GsSetWorkBase((PACKET *)prim);
 
@@ -2251,7 +2252,7 @@ void VS_renderHPBarFill(int16_t id)
 	}
 
 	setWH(&box, VS_FINISHER_LABEL[5], 0xb);
-	box.x = (id == 0 ? VS_FINISHER_LABEL[3] : VS_FINISHER_LABEL[4]);
+	box.x = (id == 0 ? VS_FINISHER_LABEL[3] - MOD_EDGE : VS_FINISHER_LABEL[4] + MOD_EDGE);
 	box.y = -0x4c;
 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 8);
 }
@@ -2272,7 +2273,7 @@ void VS_renderHPBarDigits(int16_t i, int16_t id)
 	}
 
 	setUVWH(prim, VS_FINISHER_SEGMENT_U[i], 0x9d, VS_FINISHER_SEGMENT_W[i], 15);
-	setXYWH(prim, (id == 0 ? VS_FINISHER_SEGMENT_X[i] - 0x8d : VS_FINISHER_SEGMENT_X[i] + 0x37), -0x4f, VS_FINISHER_SEGMENT_W[i], 15);
+	setXYWH(prim, (id == 0 ? VS_FINISHER_SEGMENT_X[i] - 0x8d - MOD_EDGE : VS_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE), -0x4f, VS_FINISHER_SEGMENT_W[i], 15);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
 	GsSetWorkBase((PACKET *)prim);
 }
@@ -2333,18 +2334,18 @@ void VS_renderFighterStatusBars(id)
 		p = &VS_STATUS_BAR_SPRITES[bar * 3 + 2];
 		if (bar == 0) {
 			if (id == 0) {
-				x0 = -0x8c;
+				x0 = -0x8c - MOD_EDGE;
 			} else {
-				x0 = 0x24;
+				x0 = 0x24 + MOD_EDGE;
 			}
 			y0 = -0x64;
 			cur = *hpPtr;
 			fill = *hpPtr * 50 / maxHp;
 		} else {
 			if (id == 0) {
-				x0 = -0x8c;
+				x0 = -0x8c - MOD_EDGE;
 			} else {
-				x0 = 0x24;
+				x0 = 0x24 + MOD_EDGE;
 			}
 			y0 = -0x58;
 			cur = *mpPtr;

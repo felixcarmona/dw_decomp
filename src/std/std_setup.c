@@ -6,6 +6,7 @@
 #include <libgs.h>
 #include <libgte.h>
 
+#include <dw/mod_wide.h>
 #include <dw/aabb.h>
 #include <dw/clock.h>
 #include <dw/combat.h>
@@ -921,6 +922,23 @@ void STD_addArenaRenderer(int16_t which)
 	}
 }
 
+/*
+ * MOD (wide view): the library cuts the divided floor to the width it was started with, counted from the console's
+ * picture, and the pieces in the right band went missing (black). The floor is sorted with a width that takes in
+ * both bands; without the wide picture nothing changes.
+ */
+
+static void STD_sortArenaFloor(void)
+{
+	int width = HWD0;
+
+	if (MOD_EDGE != 0) {
+		HWD0 = MOD_SCREEN_W + 4 * MOD_EDGE;
+	}
+	GsSortObject4(&STD_ARENA_OBJECTS[0], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+	HWD0 = width;
+}
+
 void STD_renderArena0(void)
 {
 	MATRIX m;
@@ -951,7 +969,7 @@ void STD_renderArena0(void)
 		GsSetLsMatrix(&m);
 		switch (i) {
 		case 0:
-			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+			STD_sortArenaFloor(); /* MOD (wide view) */
 			break;
 		case 2:
 			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B684[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
@@ -991,7 +1009,7 @@ void STD_renderArena1(void)
 		GsSetLsMatrix(&m);
 		switch (i) {
 		case 0:
-			GsSortObject4(&STD_ARENA_OBJECTS[i], &STD_D_8007B6AC[ACTIVE_FRAMEBUFFER], 0xc, getScratchAddr(0));
+			STD_sortArenaFloor(); /* MOD (wide view) */
 			break;
 		case 1:
 		case 2:

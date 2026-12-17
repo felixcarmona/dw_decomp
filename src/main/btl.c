@@ -29,6 +29,7 @@
 #include <dw/world_object.h>
 #include <dw/mod_battle.h>
 #include <dw/screen.h>
+#include <dw/mod_wide.h>
 
 #define BTL_FINISHER_TIM	((char *)BATTLE_FINISHER_TIM_ADDR)
 #define BTL_FINISHER_MODEL	((char *)BATTLE_FINISHER_MODEL_ADDR)
@@ -921,9 +922,9 @@ void modStrengthMarks(void)
 		world.vy = -DIGI_PARA(d->entity.type).height;
 		world.vz = d->entity.posData->location.vz;
 		if (worldPosToScreenPos(&world, &head) <= 0) continue;
-		x = head.vx - (160 - DRAWING_OFFSET_X) - 5;
+		x = head.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X) - 5;
 		y = head.vy - (120 - DRAWING_OFFSET_Y) - 14;
-		if (x < -160 || x > 148 || y < -120 || y > 108) continue; /* the head is off the screen */
+		if (x < -MOD_SCREEN_HALF || x > MOD_SCREEN_HALF - 12 || y < -120 || y > 108) continue; /* the head is off the screen */
 		strengthSkull(x, y);
 	}
 }
@@ -964,7 +965,7 @@ void renderFleeBubble(int32_t instanceId)
 		sc = sc * FLEE_BUBBLE_SCALE[(FLEE_BUBBLE_DATA[instanceId - 2].frame - 5) % 10] / 100;
 	}
 
-	sx = (int16_t)screen.vx - (0xa0 - DRAWING_OFFSET_X);
+	sx = (int16_t)screen.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	sy = screen.vy - (0x78 - DRAWING_OFFSET_Y);
 	if (sx < -0x8c) {
 		sx = -0x8c;
@@ -999,7 +1000,7 @@ void renderFleeBubble(int32_t instanceId)
 	gte_ldv0(&pos);
 	gte_rtps();
 	gte_stsxy(&screen);
-	screen.vx = (int16_t)screen.vx - (0xa0 - DRAWING_OFFSET_X);
+	screen.vx = (int16_t)screen.vx - (MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	screen.vy = screen.vy - (0x78 - DRAWING_OFFSET_Y);
 	dx = screen.vx - sprite.x;
 	dy = screen.vy - sprite.y;

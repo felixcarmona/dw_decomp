@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <stdlib.h>
 
 #include <libgpu.h>
@@ -197,7 +198,7 @@ void TRN_tickSlotMachine(arg)
 		break;
 	case 6:
 		if (TRN_getTrainingSpotScreenPos(CURRENT_SCREEN, p->stat, (SVECTOR *)&rect) == 0) {
-			rect.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
+			rect.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
 			rect.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
 		}
 		removeAnimatedUIBox(arg, &rect);
@@ -402,7 +403,7 @@ void TRN_createSlotMachineBox(int32_t arg)
 	}
 
 	if (TRN_getTrainingSpotScreenPos(CURRENT_SCREEN, st->stat, (SVECTOR *)&startPos) == 0) {
-		startPos.x -= (int16_t)(0xa8 - DRAWING_OFFSET_X);
+		startPos.x -= (int16_t)(MOD_SCREEN_HALF + 8 - DRAWING_OFFSET_X);
 		startPos.y -= (int16_t)(0x7e - DRAWING_OFFSET_Y);
 	}
 

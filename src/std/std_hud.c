@@ -1,3 +1,4 @@
+#include <dw/mod_wide.h>
 #include <stdlib.h>
 
 #include <inline_n.h>
@@ -1511,7 +1512,7 @@ void STD_initializeFinisherChargeup(int16_t tech)
 	}
 
 	COMBAT_DATA_PTR->player.bufferedCommand[0] = COMBAT_DATA_PTR->player.currentCommand[0] = 3;
-	STD_FINISHER_CHARGEUP_POS[0] = -0x8c;
+	STD_FINISHER_CHARGEUP_POS[0] = -0x8c - MOD_EDGE;
 	STD_FINISHER_CHARGEUP_POS[1] = -0x4a;
 	addObject(0x19a, 0, (TickFunction)STD_tickFinisherChargeup, (RenderFunction)STD_renderFinisherChargeup);
 }
@@ -2077,7 +2078,7 @@ void STD_renderFinisherReadyIcon(int16_t id)
 	}
 
 	setUVWH(prim, 0x80, 0x88, STD_FINISHER_LABEL[2], 9);
-	setXYWH(prim, (id == 0 ? STD_FINISHER_LABEL[0] : STD_FINISHER_LABEL[1]), -0x4b, STD_FINISHER_LABEL[2], 9);
+	setXYWH(prim, (id == 0 ? STD_FINISHER_LABEL[0] - MOD_EDGE : STD_FINISHER_LABEL[1] + MOD_EDGE), -0x4b, STD_FINISHER_LABEL[2], 9);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
 	GsSetWorkBase((PACKET *)prim);
 
@@ -2089,7 +2090,7 @@ void STD_renderFinisherReadyIcon(int16_t id)
 	}
 
 	setWH(&box, STD_FINISHER_LABEL[4], 0xb);
-	box.x = STD_FINISHER_LABEL[3];
+	box.x = STD_FINISHER_LABEL[3] - MOD_EDGE;
 	box.y = -0x4c;
 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 8);
 }
@@ -2110,7 +2111,7 @@ void STD_renderHPBarDigits(int16_t i, int16_t id)
 	}
 
 	setUVWH(prim, STD_FINISHER_SEGMENT_U[i], 0x9d, STD_FINISHER_SEGMENT_W[i], 15);
-	setXYWH(prim, (id == 0 ? STD_FINISHER_SEGMENT_X[i] - 0x8d : STD_FINISHER_SEGMENT_X[i] + 0x37), -0x4f, STD_FINISHER_SEGMENT_W[i], 15);
+	setXYWH(prim, (id == 0 ? STD_FINISHER_SEGMENT_X[i] - 0x8d - MOD_EDGE : STD_FINISHER_SEGMENT_X[i] + 0x37 + MOD_EDGE), -0x4f, STD_FINISHER_SEGMENT_W[i], 15);
 	AddPrim(ACTIVE_ORDERING_TABLE->org + 8, prim++);
 	GsSetWorkBase((PACKET *)prim);
 }
@@ -2170,18 +2171,18 @@ void STD_renderFighterStatusBars(id)
 		p = &STD_STATUS_BAR_SPRITES[bar * 3 + 2];
 		if (bar == 0) {
 			if (id == 0) {
-				x0 = -0x8c;
+				x0 = -0x8c - MOD_EDGE;
 			} else {
-				x0 = 0x24;
+				x0 = 0x24 + MOD_EDGE;
 			}
 			y0 = -0x64;
 			cur = *hpPtr;
 			fill = *hpPtr * 50 / maxHp;
 		} else {
 			if (id == 0) {
-				x0 = -0x8c;
+				x0 = -0x8c - MOD_EDGE;
 			} else {
-				x0 = 0x24;
+				x0 = 0x24 + MOD_EDGE;
 			}
 			y0 = -0x58;
 			cur = *mpPtr;

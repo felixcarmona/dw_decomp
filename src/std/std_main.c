@@ -51,6 +51,7 @@ static int32_t STD_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
 #include <text/std/std_main.h>
 
 #include "common.h"
+#include <dw/mod_wide.h>
 
 /* MOD (fps): see STD_battleTickFrame */
 static void STD_modTickPrimBegin(void *workBase, int32_t layer);
@@ -1592,7 +1593,7 @@ void STD_renderCommandMenu(uint8_t id)
 	int16_t x;
 	int16_t count;
 
-	base = (id * 0xa6) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
+	base = (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE) - 0x8c + ((COMBAT_DATA_PTR->player.numCommands[id] - 1) * 0xe);
 	if (GAME_STATE == 4) {
 		STD_renderMoveName(id);
 	}
@@ -1674,7 +1675,7 @@ void STD_renderCommandMenu(uint8_t id)
 		} else {
 			width = 0xe;
 		}
-		setXY4(prim, (rowY - 0x8f) + id * 0xa6, STD_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + id * 0xa6, STD_COMMAND_MENU_TOP[id], (rowY - 0x8f) + id * 0xa6, STD_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + id * 0xa6, STD_COMMAND_MENU_BOTTOM[id]);
+		setXY4(prim, (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_TOP[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_TOP[id], (rowY - 0x8f) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_BOTTOM[id], ((rowY - 0x8f) + width) + (id * (0xa6 + 2 * MOD_EDGE) - MOD_EDGE), STD_COMMAND_MENU_BOTTOM[id]);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 7, prim++);
 	}
 
@@ -3090,10 +3091,10 @@ void STD_drawBracket(void)
 	GsSetWorkBase((PACKET *)prim);
 
 	box.attribute = 0x40000000;
-	box.x = -0xa0;
+	box.x = -MOD_SCREEN_HALF; /* MOD (wide view) */
 	box.y = -0x78;
 	box.r = box.g = box.b = 0x20;
-	setWH(&box, 0x140, 0xf0);
+	setWH(&box, MOD_SCREEN_W, 0xf0);
 	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, 5);
 }
 
@@ -3592,7 +3593,7 @@ void STD_renderBracketIntro(void)
 	prim->clut = GetClut(0x100, 0x1f6);
 	setRGB0(prim, MAIN_D_80135165, MAIN_D_80135165, MAIN_D_80135165);
 	setUVDataPolyFT4(prim, 0xfa, 0xfd, 2, 2);
-	setPosDataPolyFT4(prim, -0xa0, -0x78, 0x140, 0xf0);
+	setPosDataPolyFT4(prim, -MOD_SCREEN_HALF, -0x78, MOD_SCREEN_W, 0xf0); /* MOD (wide view) */
 	AddPrim(&ACTIVE_ORDERING_TABLE->org[3], prim++);
 	SetPolyFT4(prim);
 	if (STD_BRACKET_FADE != 0x80) {
@@ -5576,7 +5577,7 @@ void STD_renderPlayerMarker(int16_t id)
 	gte_rtps();
 	gte_stsxy(&sxy);
 	gte_stszotz(&otz);
-	sxy.vx -= (int16_t)(160 - DRAWING_OFFSET_X);
+	sxy.vx -= (int16_t)(MOD_SCREEN_HALF - DRAWING_OFFSET_X);
 	sxy.vy -= (int16_t)(120 - DRAWING_OFFSET_Y);
 	offset = VIEWPORT_DISTANCE * (DIGI_PARA(entity->type).radius / 2) / (otz * 4);
 	sxy.vx += (int16_t)offset;
@@ -7554,7 +7555,7 @@ void STD_renderMoveName(uint8_t i)
 		drawString(STD_COMMAND_NAMES[cmd - 1], 0, (i * 12) + 0xd8);
 	}
 
-	renderString(0, (i * 160) - 0x8c, STD_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
+	renderString(0, (i * (160 + 2 * MOD_EDGE)) - 0x8c - MOD_EDGE, STD_COMMAND_MENU_TOP[i] - 0xe, 0x90, 0xc, 0, (i * 12) + 0xd8, 7, 1);
 }
 
 void STD_setCommandIconUV(DigimonEntity *digimon, POLY_FT4 *prim, uint8_t index)
