@@ -38,6 +38,8 @@ void learnMove(int32_t moveId);
 void BTL_battleTickFrame(void);
 void BTL_initializeBattleEndText(int32_t a, int32_t b, RECT *r);
 void BTL_appendItemDroppedText(Entity *e);
+void BTL_appendWildEvolveText(void); /* MOD (wild evolution), battle_hud.c */
+int32_t BTL_wildEvolveBits(int32_t i, int32_t bits); /* MOD (wild evolution), battle_main.c */
 void BTL_appendInjuredText(char *name);
 void BTL_appendCommandLearnedText(void);
 void BTL_appendMPBonusText(void);
@@ -353,7 +355,7 @@ void handleBattleEndBox(void)
 
 	bits = 0; /* MOD (economy): summed wide, scaled by economy.battle.bitsPercent, then into the u16 counter */
 	for (i = 1; i <= ENEMY_COUNT; i++) {
-		bits += NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits;
+		bits += BTL_wildEvolveBits(i, NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits); /* MOD (wild evolution) */
 	}
 	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
 	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
@@ -383,6 +385,7 @@ void handleBattleEndBox(void)
 	BTL_appendCommandLearnedText();
 	BTL_appendMPBonusText();
 	battleMoveLearning();
+	BTL_appendWildEvolveText(); /* MOD (wild evolution): last, so it never pushes a reward's line out of the box */
 	GAME_STATE = 2;
 	createPostBattleStatsBox();
 	createBitsBox();

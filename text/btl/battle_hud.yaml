@@ -24,3 +24,12 @@ MESSAGES:
     BTL_STR_MP_BONUS_PERCENT:
       ja: NULL
       en_us: "%!#W"
+    BTL_STR_WILD_EVOLVED_START:
+      ja: "#C1The wild #C7"
+      en_us: "#C1The wild #C7"
+    BTL_STR_WILD_EVOLVED:
+      ja: "#C1#R evolved into#R#C7"
+      en_us: "#C1#R evolved into#R#C7"
+    BTL_STR_WILD_EVOLVED_END:
+      ja: "#C1!#W"
+      en_us: "#C1!#W"

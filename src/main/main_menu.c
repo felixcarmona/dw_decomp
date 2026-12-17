@@ -285,14 +285,15 @@ static int32_t MOD_CARDS_READ; /* MOD (options): the card slots whose saves modC
 #define MOD_OPT_ROW_QUICK	6 /* MOD (quick battle start): QUICK BATTLE START, under DIFFICULTY */
 #define MOD_OPT_ROW_STRENGTH	7 /* MOD (danger mark): DANGER ALERT, under QUICK BATTLE START */
 #define MOD_OPT_ROW_WALK	8 /* MOD (walk form): WALK AS ROOKIE, under DANGER ALERT */
-#define MOD_OPT_ROW_FPS 9
+#define MOD_OPT_ROW_WILD	9 /* MOD (wild evolution): WILD EVOLVE, under WALK AS ROOKIE */
+#define MOD_OPT_ROW_FPS 10
 #if FONT_SWITCH
-#define MOD_OPT_ROWS	14 /* MOD (options): and FONT, in a build with both fonts */
-#define MOD_OPT_ROW_FONT	10
-#define MOD_OPT_ROW_LANG	11
+#define MOD_OPT_ROWS	15 /* MOD (options): and FONT, in a build with both fonts */
+#define MOD_OPT_ROW_FONT	11
+#define MOD_OPT_ROW_LANG	12
 #else
-#define MOD_OPT_ROWS	13
-#define MOD_OPT_ROW_LANG	10
+#define MOD_OPT_ROWS	14
+#define MOD_OPT_ROW_LANG	11
 #endif
 #define MOD_OPT_ROW_SIGNS	(MOD_OPT_ROW_LANG + 1) /* MOD (language): LANGUAGE and MAP SIGNS, the last two rows */
 static void renderOptionsMenu(void);
@@ -1051,7 +1052,7 @@ MenuHighlight MENU_HIGHLIGHTS[23] = { /* MOD: every frame of rows 12 apart 12 hi
 		{ MOD_OPT_ROWS, 0x00, 0x00, 0x00, 0x00 },
 		0x000c,
 		0x0035,
-		0x0037,
+		0x0025, /* MOD_OPT_TOP + 5: the box starts higher for its 15 rows */
 		0x00d6,
 		0x000a, /* the frame 12 high, in the gaps of rows 12 apart (0x0c put its bottom on the next row's letters) */
 	},
@@ -4855,7 +4856,8 @@ static void modOptionBytes(uint8_t *d)
 	d[5] = MOD_OPT_EVO_GUIDE;
 	/* Inverted: old saves enable new cards and the danger marks. */
 	d[6] = MOD_OPT_NEW_DIGIMON | (MOD_OPT_NEW_CARDS ? 0 : 0x80) | (MOD_OPT_STRENGTH ? 0 : 0x40) |
-	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0); /* WALK AS ROOKIE: not inverted, old saves read OFF */
+	       (MOD_OPT_WALK_ROOKIE ? 0x20 : 0) | /* WALK AS ROOKIE: not inverted, old saves read OFF */
+	       (MOD_OPT_WILD_EVO ? 0 : 0x10); /* WILD EVOLVE: inverted, old saves read ON */
 	d[7] = MOD_LANG; /* MOD (language) */
 	d[8] = MOD_OPT_SIGNS;
 	d[9] = MOD_OPT_STORY; /* MOD (story) */
@@ -4893,6 +4895,7 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
 	MOD_OPT_NEW_CARDS = len < 7 || !(d[6] & 0x80);
 	MOD_OPT_STRENGTH = len < 7 || !(d[6] & 0x40);
 	MOD_OPT_WALK_ROOKIE = len >= 7 && (d[6] & 0x20) != 0; /* MOD (walk form): old saves OFF */
+	MOD_OPT_WILD_EVO = len < 7 || !(d[6] & 0x10); /* MOD (wild evolution): old saves ON */
 	if (len >= 7) {
 		MOD_OPT_NEW_DIGIMON = (d[6] & 1) != 0;
 		modApplySpeciesLevels(); /* MOD (canon levels) */
@@ -6252,8 +6255,8 @@ void renderInitialMenu(void)
  * 342 pixels), each row's value ends at the box's right edge instead, so only a row's own label and values count.
  */
 #define MOD_OPT_VALUES	MOD_LANGS	/* the most values a row has */
-#define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, two values a row */
-#define MOD_OPT_VALUE_U	0x80	/* the second value of a row (the area's 256 rows hold 12 labels and 12 values no other way) */
+#define MOD_OPT_VALUE_Y	(MOD_OPT_ROWS * 0xC)	/* the values' rows in the text area: under the labels, packed by width */
+#define MOD_OPT_TOP	0x20	/* the box's top on the screen: 15 rows end at 0xDE */
 #define MOD_OPT_GAP	8	/* pixels between the labels' column and the values', and between two values */
 #define MOD_OPT_MARGIN	8	/* the box's frame to its text */
 
@@ -6267,6 +6270,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
 	{ MOD_OPT_STR_QUICK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (quick battle start) */
 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
 	{ MOD_OPT_STR_WALK, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (walk form) */
+	{ MOD_OPT_STR_WILD, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (wild evolution) */
     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
 #if FONT_SWITCH
 	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
@@ -6275,8 +6279,8 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
 	{ MOD_OPT_STR_SIGNS, MOD_OPT_STR_ORIGINAL, MOD_OPT_STR_TRANSLATED },
 	{ MOD_OPT_STR_CHEATS, MOD_OPT_STR_OFF, MOD_OPT_STR_ON },
 };
-/* the text area place of each value, its row + 0x100 in the right half: a value two rows share (OFF, ON, ORIGINAL) is
- * drawn once (drawOptionsText) */
+/* the text area place of each value, its row + its column / 4 x 0x100 (the font draws on 4 pixels): a value two rows
+ * share (OFF, ON, ORIGINAL) is drawn once (drawOptionsText) */
 /* HARD uses language slot 1 (FONT, with two values, needs none).
  * Language values have separate shared storage, so neither adds resident arrays. */
 typedef char mod_options_hard_slot[(MOD_OPT_ROW_LANG > MOD_OPT_ROW_DIFF) ? 1 : -1];
@@ -6363,6 +6367,8 @@ static int32_t modOptionValue(int32_t row)
 		return MOD_OPT_STRENGTH != 0;
 	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
 		return MOD_OPT_WALK_ROOKIE != 0;
+	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
+		return MOD_OPT_WILD_EVO != 0;
 #if FONT_SWITCH
 	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
 		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
@@ -6423,6 +6429,9 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
 	case MOD_OPT_ROW_WALK: /* MOD (walk form) */
 		MOD_OPT_WALK_ROOKIE = value;
 		break;
+	case MOD_OPT_ROW_WILD: /* MOD (wild evolution) */
+		MOD_OPT_WILD_EVO = value;
+		break;
 #if FONT_SWITCH
 	case MOD_OPT_ROW_FONT:
 		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
@@ -6451,48 +6460,65 @@ static void __attribute__((noinline)) drawOptionsText(void)
 	int32_t k;
 	int32_t w;
 
+	int32_t x;
 	int32_t y;
 	int32_t r2;
 	int32_t k2;
 
-    MOD_OPT_LABEL_W = 0;
+	MOD_OPT_LABEL_W = 0;
 	MOD_OPT_VALUE_W = 0;
-	y = MOD_OPT_VALUE_Y << 1; /* the value's place times two, its half in the low bit */
+	x = 0;
+	y = MOD_OPT_VALUE_Y;
 	for (r = 0; r < MOD_OPT_ROWS; r++) {
 		for (k = 0; k <= modOptionCount(r); k++) {
-			if (r == MOD_OPT_ROW_LANG && k > 0) {
-				(*modOptionV(r, k - 1)) = (y >> 1) + ((y & 1) << 8);
-				if (k - 1 == modOptionValue(r)) modDrawLanguageName(modLanguageAt(k - 1), (y & 1) * MOD_OPT_VALUE_U, y >> 1);
-				if (k == modOptionCount(r)) y += (y & 1) ? 0xC * 2 - 1 : 1;
-				goto drawn;
-			}
-			if (k > 0) { /* MOD (language): a value an earlier row has is drawn once */
-				for (r2 = 0; r2 <= r; r2++) {
-					for (k2 = 1; k2 <= modOptionCount(r2) && (r2 < r || k2 < k); k2++) {
-						if (!strcmp(modOptionText(r2, k2), modOptionText(r, k))) {
-							goto shared;
-						}
-					}
-				}
-				(*modOptionV(r, k - 1)) = (y >> 1) + ((y & 1) << 8);
-				drawString(modOptionText(r, k), (y & 1) * MOD_OPT_VALUE_U, y >> 1);
-				y += (y & 1) ? 0xC * 2 - 1 : 1;
-				goto drawn;
-			shared:
-				(*modOptionV(r, k - 1)) = (*modOptionV(r2, k2 - 1));
-				(*modOptionW(r, k)) = (*modOptionW(r2, k2));
+			if (k == 0) {
+				drawString(modOptionText(r, 0), 0, r * 0xC);
+				DrawSync(0);
+				w = measureStringMode(modOptionText(r, 0), FIT_VANILLA) + 1; /* and the shadow */
+				(*modOptionW(r, 0)) = w < 0xFF ? w : 0xFF;
+				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
 				continue;
 			}
-			drawString(modOptionText(r, k), 0, r * 0xC);
-		drawn:
-			DrawSync(0);
-			w = r == MOD_OPT_ROW_LANG && k > 0 && modLanguageAt(k - 1) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
-			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
-			if (k == 0) {
-				MOD_OPT_LABEL_W = w > MOD_OPT_LABEL_W ? w : MOD_OPT_LABEL_W;
-			} else {
-				MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
+			if (r == MOD_OPT_ROW_LANG) { /* MOD (language): one place, as wide as the widest name, the chosen one in it */
+				if (k > 1) continue;
+				w = 0;
+				for (k2 = 0; k2 < modOptionCount(r); k2++) {
+					r2 = modLanguageAt(k2) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
+					MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
+					w = r2 > w ? r2 : w;
+				}
+				if (x + w >= 0x100) { /* the quad's right edge u is 8 bits: 256 would wrap to 0 */
+					x = 0;
+					y += 0xC;
+				}
+				MOD_OPT_LANG_V = y + ((x >> 2) << 8);
+				modDrawLanguageName(modLanguageAt(modOptionValue(r)), x, y);
+				DrawSync(0);
+				goto placed;
 			}
+			/* MOD (language): a value an earlier row has is drawn once */
+			for (r2 = 0; r2 <= r; r2++) {
+				for (k2 = 1; k2 <= modOptionCount(r2) && (r2 < r || k2 < k); k2++) {
+					if (r2 != MOD_OPT_ROW_LANG && !strcmp(modOptionText(r2, k2), modOptionText(r, k))) {
+						(*modOptionV(r, k - 1)) = (*modOptionV(r2, k2 - 1));
+						(*modOptionW(r, k)) = (*modOptionW(r2, k2));
+						goto next;
+					}
+				}
+			}
+			w = measureStringMode(modOptionText(r, k), FIT_VANILLA) + 1; /* and the shadow */
+			if (x + w >= 0x100) {
+				x = 0;
+				y += 0xC;
+			}
+			(*modOptionV(r, k - 1)) = y + ((x >> 2) << 8);
+			(*modOptionW(r, k)) = w < 0xFF ? w : 0xFF;
+			drawString(modOptionText(r, k), x, y);
+			DrawSync(0);
+		placed:
+			x += (w + 2 + 3) & ~3;
+			MOD_OPT_VALUE_W = w > MOD_OPT_VALUE_W ? w : MOD_OPT_VALUE_W;
+		next:;
 		}
 	}
 	MOD_OPT_SHOWN = MOD_OPT_VALUES;
@@ -6531,30 +6557,30 @@ static void __attribute__((noinline)) renderOptionsMenu(void)
 
 	cur = (POLY_FT4 *)GsGetWorkBase();
 	for (r = 0; r < MOD_OPT_ROWS; r++) {
-		y = 0x37 + r * 0xC;
+		y = MOD_OPT_TOP + 5 + r * 0xC;
 		value = modOptionValue(r);
 		renderText(cur++, MOD_OPT_TEXT_X, y, 0, r * 0xC, MOD_OPT_SHOWN ? MOD_OPT_LABEL_W : (*modOptionW(r, 0)), 0xC, 0);
 		x = MOD_OPT_TEXT_X + MOD_OPT_LABEL_W + MOD_OPT_GAP;
 		if (MOD_OPT_SHOWN == 0) { /* the chosen value at the right edge */
 			value = value > 0 ? value : 0;
 			k = (*modOptionV(r, value));
-			renderText(cur++, MOD_OPT_TEXT_X + MOD_OPT_TEXT_W - (*modOptionW(r, 1 + value)), y, (k >> 8) * MOD_OPT_VALUE_U,
+			renderText(cur++, MOD_OPT_TEXT_X + MOD_OPT_TEXT_W - (*modOptionW(r, 1 + value)), y, (k >> 8) * 4,
 				   k & 0xFF, (*modOptionW(r, 1 + value)), 0xC, modOptionValue(r) >= 0 ? 2 : 1);
 			continue;
 		}
 		if (MOD_OPT_SHOWN == 1) { /* the chosen value (the first one, grey, when none is) */
 			k = (*modOptionV(r, value > 0 ? value : 0));
-			renderText(cur++, x, y, (k >> 8) * MOD_OPT_VALUE_U, k & 0xFF, MOD_OPT_VALUE_W, 0xC, value >= 0 ? 2 : 1);
+			renderText(cur++, x, y, (k >> 8) * 4, k & 0xFF, (*modOptionW(r, 1 + (value > 0 ? value : 0))), 0xC, value >= 0 ? 2 : 1);
 			continue;
 		}
 		for (k = 0; k < modOptionCount(r); k++) {
-			renderText(cur++, x, y, ((*modOptionV(r, k)) >> 8) * MOD_OPT_VALUE_U, (*modOptionV(r, k)) & 0xFF, MOD_OPT_VALUE_W,
+			renderText(cur++, x, y, ((*modOptionV(r, k)) >> 8) * 4, (*modOptionV(r, k)) & 0xFF, (*modOptionW(r, k + 1)),
 				   0xC, value == k ? 2 : 1);
 			x += MOD_OPT_VALUE_W + MOD_OPT_GAP;
 		}
 	}
 	GsSetWorkBase((PACKET *)cur);
-	renderMenuBox(MOD_OPT_TEXT_X - MOD_OPT_MARGIN, 0x32,
+	renderMenuBox(MOD_OPT_TEXT_X - MOD_OPT_MARGIN, MOD_OPT_TOP,
 		      MOD_OPT_TEXT_W + 2 * MOD_OPT_MARGIN,
 		      0x16 + (MOD_OPT_ROWS - 1) * 0xC);
 }
