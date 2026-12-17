@@ -253,8 +253,10 @@ void renderNumber(int32_t color, int16_t x, int16_t y, int32_t n,
 
 	for (i = count - 1; i >= 0; i--) {
 		initStringFT4(prim);
+		/* MOD (boosted techniques): the original takes blue from the green column, so row 7 would draw
+		 * cyan; its blue is its red's, which draws green digits */
 		setRGB0(prim, TEXT_COLORS[color].r, TEXT_COLORS[color].g,
-			TEXT_COLORS[color].g);
+			color == 7 ? TEXT_COLORS[color].r : TEXT_COLORS[color].g);
 		setUVDataPolyFT4(prim, buf[i] * DIGIT_WIDTH, 0xf0, DIGIT_WIDTH, 12);
 		setPosDataPolyFT4(prim, x + (((n - 1) - i) * DIGIT_WIDTH), y, DIGIT_WIDTH, 12);
 		AddPrim(ACTIVE_ORDERING_TABLE->org + layer, prim++);
