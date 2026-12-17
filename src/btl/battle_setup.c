@@ -44,6 +44,70 @@ static void *battle_setup_sbss_order[] = {
 	&BTL_SAVED_CHARGE_MODE,
 };
 
+/* the tamer's commands from the partner's brains and techniques. MOD (online battles): its own function, so the
+ * referee can set a fight up again (battle_main.c, BTL_onlineRefSetup) */
+void BTL_initializeCommands(void)
+{
+	int32_t i;
+	int16_t brains;
+
+	brains = PARTNER_ENTITY.digimonEntity.stats.base.brain;
+	COMBAT_DATA_PTR->player.numCommands[0] = modBtCommands(brains, MOD_BT_CMD_BTL0, MOD_BT_CMD_BTL_TOP); /* MOD (battle as data) */
+
+	COMBAT_DATA_PTR->player.availableCommands[0][0] = 0xb;
+	COMBAT_DATA_PTR->player.availableCommands[0][1] = 1;
+
+	switch (COMBAT_DATA_PTR->player.numCommands[0]) {
+	case 3:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 3;
+		break;
+	case 4:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 2;
+		COMBAT_DATA_PTR->player.availableCommands[0][3] = 3;
+		break;
+	case 5:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 4;
+		COMBAT_DATA_PTR->player.availableCommands[0][3] = 2;
+		COMBAT_DATA_PTR->player.availableCommands[0][4] = 3;
+		break;
+	case 7:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
+		COMBAT_DATA_PTR->player.availableCommands[0][3] = 5;
+		COMBAT_DATA_PTR->player.availableCommands[0][4] = 4;
+		COMBAT_DATA_PTR->player.availableCommands[0][5] = 2;
+		COMBAT_DATA_PTR->player.availableCommands[0][6] = 3;
+		break;
+	case 8:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
+		COMBAT_DATA_PTR->player.availableCommands[0][3] = 6;
+		COMBAT_DATA_PTR->player.availableCommands[0][4] = 5;
+		COMBAT_DATA_PTR->player.availableCommands[0][5] = 4;
+		COMBAT_DATA_PTR->player.availableCommands[0][6] = 2;
+		COMBAT_DATA_PTR->player.availableCommands[0][7] = 3;
+		break;
+	case 9:
+		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
+		COMBAT_DATA_PTR->player.availableCommands[0][3] = 6;
+		COMBAT_DATA_PTR->player.availableCommands[0][4] = 5;
+		i = 5;
+		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[2] != 0xff) {
+			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 0xa;
+		}
+		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[1] != 0xff) {
+			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 9;
+		}
+		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[0] != 0xff) {
+			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 8;
+		}
+		COMBAT_DATA_PTR->player.availableCommands[0][i++] = 3;
+		COMBAT_DATA_PTR->player.numCommands[0] = i;
+		break;
+	}
+
+	COMBAT_DATA_PTR->player.hoveredCommand[0] = COMBAT_DATA_PTR->player.numCommands[0] - 1;
+	COMBAT_DATA_PTR->player.currentCommand[0] = COMBAT_DATA_PTR->player.bufferedCommand[0] = 3;
+}
+
 void BTL_initializeCombat(void)
 {
 	int32_t i;
@@ -52,7 +116,6 @@ void BTL_initializeCombat(void)
 	int32_t j;
 	int16_t *dst;
 	DigimonEntity *digimon;
-	int16_t brains;
 
 	BTL_initializeDeathCountdown();
 	resetFlattenGlobal();
@@ -144,61 +207,7 @@ void BTL_initializeCombat(void)
 		f++;
 	}
 
-	brains = PARTNER_ENTITY.digimonEntity.stats.base.brain;
-	COMBAT_DATA_PTR->player.numCommands[0] = modBtCommands(brains, MOD_BT_CMD_BTL0, MOD_BT_CMD_BTL_TOP); /* MOD (battle as data) */
-
-	COMBAT_DATA_PTR->player.availableCommands[0][0] = 0xb;
-	COMBAT_DATA_PTR->player.availableCommands[0][1] = 1;
-
-	switch (COMBAT_DATA_PTR->player.numCommands[0]) {
-	case 3:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 3;
-		break;
-	case 4:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 2;
-		COMBAT_DATA_PTR->player.availableCommands[0][3] = 3;
-		break;
-	case 5:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 4;
-		COMBAT_DATA_PTR->player.availableCommands[0][3] = 2;
-		COMBAT_DATA_PTR->player.availableCommands[0][4] = 3;
-		break;
-	case 7:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
-		COMBAT_DATA_PTR->player.availableCommands[0][3] = 5;
-		COMBAT_DATA_PTR->player.availableCommands[0][4] = 4;
-		COMBAT_DATA_PTR->player.availableCommands[0][5] = 2;
-		COMBAT_DATA_PTR->player.availableCommands[0][6] = 3;
-		break;
-	case 8:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
-		COMBAT_DATA_PTR->player.availableCommands[0][3] = 6;
-		COMBAT_DATA_PTR->player.availableCommands[0][4] = 5;
-		COMBAT_DATA_PTR->player.availableCommands[0][5] = 4;
-		COMBAT_DATA_PTR->player.availableCommands[0][6] = 2;
-		COMBAT_DATA_PTR->player.availableCommands[0][7] = 3;
-		break;
-	case 9:
-		COMBAT_DATA_PTR->player.availableCommands[0][2] = 7;
-		COMBAT_DATA_PTR->player.availableCommands[0][3] = 6;
-		COMBAT_DATA_PTR->player.availableCommands[0][4] = 5;
-		i = 5;
-		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[2] != 0xff) {
-			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 0xa;
-		}
-		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[1] != 0xff) {
-			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 9;
-		}
-		if (PARTNER_ENTITY.digimonEntity.stats.base.moves[0] != 0xff) {
-			COMBAT_DATA_PTR->player.availableCommands[0][i++] = 8;
-		}
-		COMBAT_DATA_PTR->player.availableCommands[0][i++] = 3;
-		COMBAT_DATA_PTR->player.numCommands[0] = i;
-		break;
-	}
-
-	COMBAT_DATA_PTR->player.hoveredCommand[0] = COMBAT_DATA_PTR->player.numCommands[0] - 1;
-	COMBAT_DATA_PTR->player.currentCommand[0] = COMBAT_DATA_PTR->player.bufferedCommand[0] = 3;
+	BTL_initializeCommands();
 
 
 	if ((PARTNER_PARA.condition & 0x60) != 0) {
