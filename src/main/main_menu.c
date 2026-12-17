@@ -262,6 +262,7 @@ int32_t MAIN_MENU_TICKS;
 static int32_t MOD_BOOT_LANGUAGE;
 static int32_t MOD_BOOT_LANGUAGE_CURSOR;
 static int32_t MOD_LANGUAGE_ERROR;
+static int32_t MOD_LANGUAGE_SKIP; /* a refused Chinese row: the next press moves past it */
 static void __attribute__((noinline)) modShowLanguageError(void);
 static void __attribute__((noinline)) modRenderLanguageError(void);
 static void __attribute__((noinline)) modDrawLanguageName(int32_t lang, int32_t x, int32_t y);
@@ -2763,12 +2764,18 @@ void tickMainMenu(void)
 		value = -1;
 		values = modOptionCount(cursor->pos);
 		current = modOptionValue(cursor->pos);
+		if (cursor->pos == MOD_OPT_ROW_LANG && MOD_LANGUAGE_SKIP > 0) {
+			current = MOD_LANGUAGE_SKIP;
+		}
 		if (input == 0 && CHANGED_INPUT == 0x8000) { /* left: the value before */
 			value = current > 0 ? current - 1 : 0;
 		} else if (input == 0 && CHANGED_INPUT == 0x2000) { /* right: the one after */
 			value = current < 0 ? values - 1 : current < values - 1 ? current + 1 : current;
 		} else if (input == 1) { /* confirm: the next one, round */
 			value = (current + 1) % values;
+		}
+		if (value >= 0 || input == 2) {
+			MOD_LANGUAGE_SKIP = 0;
 		}
 		if (value >= 0 && value != modOptionValue(cursor->pos)) {
 			if (input == 0) {
@@ -6372,6 +6379,7 @@ static int32_t modOptionValue(int32_t row)
 static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
 {
     if (row == MOD_OPT_ROW_LANG && modLanguageAt(value) == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
+        MOD_LANGUAGE_SKIP = value;
         modShowLanguageError();
         return;
     }
