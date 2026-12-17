@@ -542,6 +542,9 @@ static void BTL_onlineHash(uint32_t tick)
 	for (i = 0; i < 4; i++) { /* the HP bars' place on the screen */
 		*(uint32_t *)(img + ((uint8_t *)&COMBAT_DATA_PTR->player.unk1[i].pos - (uint8_t *)COMBAT_DATA_PTR)) = 0;
 	}
+	/* the fighters' entity slots: where each game's screen put them (a game with another Digimon loaded has the wild
+	 * one in slot 3, the kit in 2); the fight reaches them through the slots, never by number */
+	*(uint32_t *)(img + ((uint8_t *)COMBAT_DATA_PTR->player.entityIds - (uint8_t *)COMBAT_DATA_PTR)) = 0;
 	for (i = 0; i < 2; i++) {
 		d = BTL_olFighter(i);
 		p = BTL_olCopy(p, &d->stats, sizeof(Stats));
