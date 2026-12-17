@@ -77,6 +77,7 @@ int32_t MOD_OPT_SIGNS = 1;
 int32_t MOD_OPT_STORY = 1;
 int32_t MOD_OPT_DIFFICULTY = MOD_DIFF_NORMAL;
 int32_t MOD_OPT_QUICK_BATTLE = 1;
+int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
 int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
 int32_t MOD_STORY_ARRIVE = 0;
 
