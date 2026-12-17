@@ -196,7 +196,7 @@ typedef struct {
  */
 #define SCRIPT_NUM_WREGS		64
 #define SCRIPT_WREG_CHOSEN_ITEM		62
-#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12 and 15 evolve the partner into */
+#define SCRIPT_WREG_EVOLUTION_TARGET	61 /* MOD: the species CALL_DIGIMON_ROUTINE 12, 15 and 18 evolve the partner into */
 
 typedef struct {
 	uint8_t smth[212];
