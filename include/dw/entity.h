@@ -143,6 +143,8 @@ extern NPCEntity NPC_ENTITIES[8];
  */
 extern int16_t MOD_PARTNER_SHOWN;
 int32_t modShownType(Entity *e);
+/* renderDigimon: the partner while its change of form plays (model.c) */
+int32_t modWalkFxModel(VECTOR *scale);
 void modWalkReal(int32_t hold);	/* the partner's own model back (hold: until the next screen) */
 void modWalkTick(void);		/* the world, the tamer free to walk: the Rookie, when it is due */
 void modWalkScreen(int32_t apply);
