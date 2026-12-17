@@ -3062,6 +3062,7 @@ void BTL_tickAttackHits(void)
 	long j;
 	long i;
 	int32_t dmg, blockPercent;
+	uint8_t critIcon; /* MOD (critical hits) */
 	int32_t hit;
 	int32_t tech;
 	uint8_t *moves;
@@ -3131,6 +3132,7 @@ void BTL_tickAttackHits(void)
 		if (randomLimit(100) < hit) {
 			BTL_retargetAfterHit((DigimonEntity *)entity, fighter, attack);
 			dmg = BTL_calculateDamage((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
+			critIcon = modRollCrit(tech, &dmg); /* MOD (critical hits) */
 			HAS_TAKEN_DAMAGE = 1;
 			if (i == 0) {
 				if ((dmg * 100 / PARTNER_ENTITY.digimonEntity.stats.base.hp) >= BM(BIGHIT_PCT)) {
@@ -3141,7 +3143,7 @@ void BTL_tickAttackHits(void)
 			fighter->hpDamageBuffer = CAPS_ADD_DAMAGE(fighter->hpDamageBuffer, dmg);
 			fighter->flags |= FIGHTER_FLAG_KNOCKED_BACK;
 			BTL_handleHitReaction(entity, fighter, &attack, i);
-			addEntityText(entity, i, 0, dmg, 0);
+			addEntityText(entity, i, 0, dmg, critIcon);
 			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
 			entity->anim.animFlag &= 0xfe;
 			BTL_STATUS_CASTER = attacker->type; /* MOD (unique finishers): whose numbers the status uses */

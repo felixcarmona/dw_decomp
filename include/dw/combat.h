@@ -117,6 +117,27 @@ typedef struct {
 /* MOD (healing techniques): with this bit in the icon of addEntityText the number rises instead of bouncing */
 #define ENTITY_TEXT_RISE 0x80
 
+/* MOD (critical hits): with this bit in the icon of addEntityText the number is drawn on a red and yellow burst. A
+ * technique hit (not a finisher, not a block's chip) is critical one time in MOD_CRIT_PERCENT and deals 1.5 times as
+ * much, for the partner and the enemies alike. Called after the damage is known; returns the icon bit to show. */
+#define ENTITY_TEXT_CRIT 0x40
+#define MOD_CRIT_PERCENT 10
+extern int32_t randomLimit(int32_t limit);
+static inline uint8_t modRollCrit(int32_t move, int32_t *dmg)
+{
+	if (move >= 0x3a && move < 0x71) {
+		return 0;
+	}
+	if (randomLimit(100) >= MOD_CRIT_PERCENT) {
+		return 0;
+	}
+	*dmg = *dmg * 3 / 2;
+	if (*dmg > 30000) { /* DAMAGE_CAP (dw/caps.h) */
+		*dmg = 30000;
+	}
+	return ENTITY_TEXT_CRIT;
+}
+
 extern CombatData COMBAT_DATA;
 extern CombatData *COMBAT_DATA_PTR;
 
