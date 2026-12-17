@@ -412,7 +412,8 @@ void EAB_tickSpawn(int32_t instanceId)
 		/* fall through */
 	case 1:
 		EAB_addSpawnRing(entity);
-		if (state->frame == 0xd2) {
+		/* MOD (Chaos summoning): NeoCrimson has no such clip */
+		if (state->frame == 0xd2 && entity->type != 402) {
 			startAnimation(entity, 0x33);
 		}
 		if (EAB_D_8006179C[state->frame % 18] != 0) {
