@@ -44,14 +44,16 @@ typedef struct {
 	uint32_t magic;
 	uint8_t linked, phase, members, owner; /* phase OQ_PH_*, owner: this player made the room */
 	uint8_t me, winner, reason, results;   /* me: this player's fighter; winner 0/1 (255 a draw); results: TResults */
-	uint8_t error, errors, cmd_done, pad0; /* the last TError's code, TErrors so far; the last command carried out */
+	uint8_t error, errors, cmd_done, map;  /* the last TError's code, TErrors so far; the last command carried out;
+						  map: the room's map, its screen + 1 (0 none) */
 	char code[8];			       /* the room's code ("" none) */
 	uint8_t cmd_seq, cmd;		       /* the game's */
 	uint16_t partner;		       /* the game's: its partner's species, with each command (the host picks the arena by it) */
-	char cmd_code[8];
+	char cmd_code[8];		       /* JOIN: the code; CREATE: 'M' and the map's screen (u16) */
 	uint8_t g_cursor, g_errors, pad2[2];
 	uint16_t g_timer, g_from;
 	uint8_t g_code[8];
+	uint16_t view; /* the game's: the map menu's cursor, its screen + 1 (0: the menu is shut); the host shows its preview */
 } OnlineLobby;
 #define ONLINE_LOBBY ((volatile OnlineLobby *)OQ_LOBBY_ADDR)
 
