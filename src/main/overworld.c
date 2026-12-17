@@ -604,7 +604,7 @@ static const uint8_t MOD_AREA_CLIMATE[35] = {
 	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
 };
 
-/* what each climate draws: of sixteen equal chances, the weather of the first eight (a nibble each); the rest are clear */
+/* what each climate draws: of thirty-two equal chances, the weather of the first eight (a nibble each); the rest are clear */
 static const uint32_t MOD_CLIMATE_DRAWS[8] = {
 	0x00002411, /* temperate: rain 2, mist, storm */
 	0x00422111, /* jungle: rain 3, storm 2, mist */
@@ -658,7 +658,7 @@ int32_t modWeatherOf(void)
 		return 0;
 	}
 	draw = (((YEAR * 30 + DAY) * 6 + HOUR / 4) * 16 + climate) * 0x9E3779B1u;
-	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 28;
+	draw = ((draw ^ (draw >> 15)) * 0x85EBCA6Bu) >> 27;
 	if (draw >= 8) {
 		return 0;
 	}
