@@ -369,7 +369,7 @@ int32_t evoRequirementPoints(int32_t met);
 int32_t evoPartnerTopStat(void);
 
 /* items past the original evolution items (0x47-0x72) that force an evolution: {item, target, level the partner must have}, -1 = unused */
-#define MOD_EVO_ITEM_MAX	4
+#define MOD_EVO_ITEM_MAX	5
 typedef struct {
 	int16_t item;
 	int16_t target;

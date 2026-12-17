@@ -93,6 +93,8 @@ uint8_t getItemCount(ItemId type);
 /* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
  * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
 #define NUM_KEEPER_NEW (NUM_ITEMS - NUM_ORIGINAL_ITEMS)
+/* the v1 payload has room for three of those counts; the Item Keeper does not take an item past them (the claw) */
+#define NUM_KEEPER_SAVED 3
 extern uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
 uint8_t *keeperCount(int32_t item);
 void sortItemsById(ItemId *data, long count);

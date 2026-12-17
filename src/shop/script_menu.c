@@ -2171,7 +2171,7 @@ next:;
 			i = INVENTORY.types.array[j];
 			c = INVENTORY.amounts.array[j];
 			*out++ = i;
-			if (*keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too */
+			if (i < NUM_ORIGINAL_ITEMS + NUM_KEEPER_SAVED && *keeperCount(i) != econCap(MOD_ECON_STACK_CAP, 255)) { /* MOD: keeperCount, items past 128 too; no room to save a fourth */
 				*out++ = c | 0x80;
 			} else {
 				*out++ = c;

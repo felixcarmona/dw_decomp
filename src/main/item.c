@@ -1932,6 +1932,15 @@ Item ITEM_PARA[NUM_ITEMS] = {
 		0x00,
 		ITEM_FLAG_KEPT,
 	},
+	{
+		ITEM_PARA_NAME(CHAOTIC_CLAW)
+		0x00000000,
+		0x0000,
+		0x0004,
+		0x00,
+		0x00,
+		ITEM_FLAG_KEPT,
+	},
 };
 
 ITEM_NAMES_TEXT
@@ -1957,6 +1966,7 @@ uint8_t ITEM_CLUT_DATA[NUM_ITEMS] = {
 	0x04, 0x17, 0x15, 0x04, 0x0e, 0x04, 0x04, 0x04,
 	/* MOD: the new items (128..) */
 	0x0b, 0x0b, 0x0b,
+	0x0a,
 };
 
 /* MOD: the Item Keeper's counts of the items past the disc's 128 (item.h keeperCount) */
@@ -2112,6 +2122,8 @@ ItemFunction ITEM_FUNCTIONS[NUM_ITEMS] = {
 	NULL,
 	NULL,
 	NULL,
+	/* MOD: Chaotic Claw, an evolution item (MOD_EVO_ITEMS) */
+	(ItemFunction)handleEvoItems,
 };
 // clang-format on
 

@@ -174,7 +174,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
 SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
 SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
 SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
-SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
+SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_SAVED <= 3);
 
 /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
  * saves scatter tagged records through unused VS-registration bytes in each
@@ -4592,7 +4592,7 @@ void loadSavegame(SavegamePayload *savegame)
 	TOURNAMENT_WINS = savegame->tournamentWins;
 	TOURNAMENTS_LOST = savegame->tournamentsLost;
 	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
-	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
+	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_SAVED); /* MOD: older saves and new games hold 0 there */
 	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
 	for (i = 0; i < 6; i++) {
 		MOD_CARD_STOCK[i] = SCRIPT_STATE_PTR->smth[i] == 255 ? CARD_NONE : SCRIPT_STATE_PTR->smth[i];
@@ -4665,7 +4665,7 @@ void writeSavegame(SavegamePayload *savegame)
 	savegame->tournamentWins = TOURNAMENT_WINS;
 	savegame->tournamentsLost = TOURNAMENTS_LOST;
 	memcpy(savegame->scriptState, SCRIPT_STATE_PTR, 0x17C);
-	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_NEW); /* MOD (Item Keeper, items past 128) */
+	memcpy(savegame->keeperNew, MOD_KEEPER_NEW, NUM_KEEPER_SAVED); /* MOD (Item Keeper, items past 128) */
 	memcpy(savegame->tamerWaypointX, TAMER_WAYPOINT_X, 0x1E);
 	memcpy(savegame->tamerWaypointY, TAMER_WAYPOINT_Y, 0x1E);
 	savegame->tamerPreviousTileX = TAMER_PREVIOUS_TILE_X;

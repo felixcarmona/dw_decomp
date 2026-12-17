@@ -1654,7 +1654,7 @@ int32_t partnerWillRefuseItem(void)
 		return 1;
 
 	if (((item >= 0x47) && (item < 0x73)) ||
-	    ((item >= 0x7C) && (item < 0x80))) {
+	    ((item >= 0x7C) && (item < 0x80)) || (item == 0x83)) {
 		if (item >= 0x7C) {
 			/* MOD (evolution rules as data): the level the partner must have is MOD_EVO_ITEMS'; an item without a row does nothing */
 			ModEvoItem *modItem = getModEvoItem(item);
