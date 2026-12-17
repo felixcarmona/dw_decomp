@@ -272,5 +272,6 @@
    where the death and rebirth scenes play), 0 after any other load; checkShopMap writes it on every map load (not saved).
    A story's enter code on those screens tests it, so that it waits for a real homecoming */
 #define PSTAT_DEATH_MAP_ENTRY		PSTAT_124
+#define PSTAT_WEATHER			PSTAT_127 /* MOD (weather): the screen's weather when it was loaded (MOD_WEATHER_*, 0 clear); not saved */
 
 #endif

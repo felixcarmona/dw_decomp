@@ -641,15 +641,20 @@ static int16_t modWeatherScreen = -1;
 /* the weather the calendar gives the current screen */
 int32_t modWeatherOf(void)
 {
-	MapEntry *entry = getScreenEntry(CURRENT_SCREEN);
+	return modWeatherAt(CURRENT_SCREEN);
+}
+
+int32_t modWeatherAt(int32_t screen)
+{
+	MapEntry *entry = getScreenEntry(screen);
 	uint32_t climate;
 	uint32_t draw;
 
 	if (!MOD_OPT_WEATHER || (entry->flags & 0x40)) { /* switched off in OPTIONS; no day and night: indoors */
 		return 0;
 	}
-	if (isNewScreen(CURRENT_SCREEN)) {
-		climate = (getScreenFlags(CURRENT_SCREEN) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
+	if (isNewScreen(screen)) {
+		climate = (getScreenFlags(screen) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
 	} else {
 		climate = (uint8_t)entry->loadingName;
 		climate = climate < 70 ? (MOD_AREA_CLIMATE[climate >> 1] >> ((climate & 1) * 4)) & 15 : 0;
