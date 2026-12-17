@@ -519,6 +519,11 @@ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
 	}
 }
 
+/* MOD (smooth motion): each flake kind's drift range and fall per tick, as tables (they pay for the fall's
+ * interpolation in renderMapOverlays) */
+static const uint8_t MOD_SNOW_RANGE[8] = { 6, 2, 4, 6, 6, 2, 2, 2 };
+static const uint8_t MOD_SNOW_FALL[8] = { 3, 1, 10, 3, 3, 1, 1, 0 };
+
 void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
                        int16_t screenY)
 {
@@ -528,6 +533,7 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
 	ModOverlayDraw *draw;
 	GsOT_TAG *org;
 	int32_t i;
+	int32_t fall;
 
 	if (!MAP_LAYER_ENABLED) {
 		return;
@@ -555,6 +561,9 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
 		pos.x = draw->x;
 		pos.y = draw->y;
 		if (draw->kind == 3) {
+			/* MOD (smooth motion): the flake falls at every frame (back at the top it slides in from above) */
+			fall = MOD_SNOW_FALL[instances->animSprites[0] & 7];
+			pos.y = modTickLerp(pos.y - fall, pos.y);
 			buildSnowflakePrim(prim, &pos, obj);
 		} else {
 			buildMapOverlayPrim(prim, &pos, obj, screenX, screenY,
@@ -705,32 +714,15 @@ void renderMist(void)
  * jitter, which is added to x where the flake is drawn. */
 int8_t tickSnowflake(LocalMapObjectInstance *inst)
 {
-	uint8_t randomRange;
-	uint8_t fallSpeed;
+	int32_t randomRange = MOD_SNOW_RANGE[inst->animSprites[0] & 7];
 	int8_t horizontalMovement;
 	int8_t chance;
-
-	if ((inst->animSprites[0] == 0) || (inst->animSprites[0] == 3) ||
-	    (inst->animSprites[0] == 4)) {
-		randomRange = 6;
-		fallSpeed = 3;
-	}
-	if ((inst->animSprites[0] == 1) || (inst->animSprites[0] == 5) ||
-	    (inst->animSprites[0] == 6)) {
-		randomRange = 2;
-		fallSpeed = 1;
-	}
-	if (inst->animSprites[0] == 2) {
-		randomRange = 4;
-		fallSpeed = 10;
-	}
 
 	if ((horizontalMovement = randomLimit(randomRange)) > (randomRange / 2)) {
 		horizontalMovement = -(horizontalMovement % (randomRange / 2));
 	}
 
-	if ((inst->animSprites[0] == 0) || (inst->animSprites[0] == 3) ||
-	    (inst->animSprites[0] == 4)) {
+	if (randomRange == 6) { /* kinds 0, 3 and 4 drift */
 		if ((CURRENT_FRAME % 3) == 0) {
 			inst->x += horizontalMovement;
 		}
@@ -742,7 +734,7 @@ int8_t tickSnowflake(LocalMapObjectInstance *inst)
 		}
 	}
 
-	inst->y += fallSpeed;
+	inst->y += MOD_SNOW_FALL[inst->animSprites[0] & 7];
 	if ((inst->y >= 0x83) && (inst->animSprites[0] != 2)) {
 		chance = randomLimit(10);
 		if ((chance < 2) && (inst->currentFrame == 0)) {
