@@ -2906,6 +2906,10 @@ void initializeDigimonObject(int32_t type, int32_t instanceId,
 		pos->location.vz = *anim++;
 		initializePosData(pos);
 	}
+	/* MOD (imported field animation transitions): a new entity has no motion to blend from. Its animId is the last
+	 * model's, so the first start read as a transition out of it, and the model grew out of scattered bones for
+	 * four ticks (every imported species on the new game's partner page). 0xFF is no slot, so no blend starts. */
+	entity->anim.animId = 0xFF;
 	startAnimation(entity, 0);
 	if (!walkSwapping) { /* MOD (walk form): a swap keeps the partner's object */
 		addObject((int16_t)type, (int16_t)instanceId, tick, renderDigimon);
