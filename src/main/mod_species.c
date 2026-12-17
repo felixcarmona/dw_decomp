@@ -709,7 +709,7 @@ DigimonPara *getSpeciesPara(int32_t type)
 	if (rec == NULL) {
 		return &NO_PARA;
 	}
-	return MOD_LANG == MOD_LANG_ZH ? zhSpeciesPara(&rec->para, type) : &rec->para;
+	return MOD_LANG_IS_ZH(MOD_LANG) ? zhSpeciesPara(&rec->para, type) : &rec->para;
 }
 
 int32_t isValidDigimonType(int32_t type)

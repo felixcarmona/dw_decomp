@@ -850,10 +850,10 @@ void VS__renderSelectDigimonPlayer(id)
 		AddPrim(ACTIVE_ORDERING_TABLE->org + 10, prim++);
 
 		text = (uint16_t *)fighters[st->slotIds[baseIdx + i]].name;
-        if (MOD_LANG == MOD_LANG_ZH)
+        if (MOD_LANG_IS_ZH(MOD_LANG))
             prim = zhVsText(prim, zhVsName(&fighters[st->slotIds[baseIdx + i]]),
                 baseX + VS__NAME_POS_X[i], y + VS__NAME_POS_Y[i], 20, 0, 8, 10);
-		halfLen = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)text) / 2;
+		halfLen = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)text) / 2;
 		for (j = 0; j < halfLen; j++) {
 			VS__setPolyFT4White(prim);
 			prim->tpage = 7;
@@ -878,15 +878,15 @@ void VS__renderSelectDigimonPlayer(id)
 		for (j = 0; j < 3; j++) {
 			if (fighter->moves[j] == 0xff) {
 				strcpy(buf, STR_NOT_EQUIPPED);
-				text = MOD_LANG == MOD_LANG_ZH ? NULL : (uint16_t *)buf;
+				text = MOD_LANG_IS_ZH(MOD_LANG) ? NULL : (uint16_t *)buf;
 			} else {
 				moveId = DIGI_PARA(registeredSpecies(fighter)).moves[fighter->moves[j] - 0x2e];
 				text = (uint16_t *)MOVE_NAMES[moveId];
 			}
-            if (MOD_LANG == MOD_LANG_ZH)
+            if (MOD_LANG_IS_ZH(MOD_LANG))
                 prim = zhVsText(prim, (char *)text, baseX + panel->x + 1, y + panel->y,
                     5, st->unk2 - STAT_OFFSETS[j * 2 + 6], 22, 10);
-			halfLen = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)text) / 2;
+			halfLen = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)text) / 2;
 			for (k = 0; k < halfLen; k++) {
 				ch = *text++;
 				if (k < 5) {

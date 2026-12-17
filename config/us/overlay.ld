@@ -413,9 +413,6 @@ SECTIONS
                 .rodata.modOptionValue* .rodata.modOptionText* .rodata.modOptionCount*
                 .rodata.modDrawLanguagePicker* .rodata.modTickLanguagePicker*
                 .rodata.modRenderLanguagePicker*
-                .rodata.MOD_FLAG_PALETTE .rodata.MOD_FLAG_OFFSET .rodata.MOD_FLAG_RUNS
-                .rodata.MOD_CHINESE_NAME .rodata.MOD_LANGUAGE_TITLES
-                .rodata.MOD_LANGUAGE_TITLE_GLYPHS
             );
             . = ALIGN(., 4);
             /* Only the title reaches these (its first menu, the new game's card and its no-card question, the VS slot): out of
@@ -1039,6 +1036,11 @@ SECTIONS
 			/* their switch tables and literals, which only they read */
 			BUILD_DIR/src/main/main_menu.c.o(.rodata.tickMainMenu .rodata.renderMainMenu .rodata.drawMainMenuStrings
 				.rodata.drawMainMenuStrings.str1.4 .rodata.loadSaveCopy .rodata.old.*);
+			/* The title picker's and OPTIONS' flags, headings and Chinese names (language_flags.h): read by their code in
+			 * EVL's title tail, which is full; MENU is loaded wherever that code runs (the title) and every language's
+			 * copy has the same bytes. */
+			BUILD_DIR/src/main/main_menu.c.o(.rodata.MOD_FLAG_PALETTE .rodata.MOD_FLAG_OFFSET .rodata.MOD_FLAG_RUNS
+				.rodata.MOD_CHINESE_NAME .rodata.MOD_LANGUAGE_TITLES .rodata.MOD_LANGUAGE_TITLE_GLYPHS);
 			. = ALIGN(., 4);
 			/* MOD (heap): read-only data of the card menus that only this overlay reaches (tools/xref.py classes): their
 			 * messages, labels and the save icon. Nothing that is ever written goes here: a reload would undo it */

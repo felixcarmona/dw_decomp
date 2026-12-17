@@ -1234,7 +1234,7 @@ uint8_t SAVE_TITLE_RESERVED[28] = { 0 };
 void renderText(POLY_FT4 *prim, int32_t x, int32_t y, int32_t u, int32_t v,
 		int32_t w, int32_t h, int32_t textColor)
 {
-    if (MOD_LANG == MOD_LANG_ZH && h == 11) h = 12;
+    if (MOD_LANG_IS_ZH(MOD_LANG) && h == 11) h = 12;
 	x -= 0xA0;
 	y -= 0x78;
 	SetPolyFT4(prim);
@@ -2436,7 +2436,7 @@ static void modDrawSlot2(char *str, int32_t x, int32_t y, int32_t slot2)
 
 static void modDrawSlotName(char *name, int32_t y)
 {
-    if (MOD_LANG == MOD_LANG_ZH) name = zhCardName(name);
+    if (MOD_LANG_IS_ZH(MOD_LANG)) name = zhCardName(name);
 	if (MOD_SAVE_SLOTS_LONG) {
 		drawStringMode(name, SLOT_NAME_X, y, fitStringMode(name, SLOT_LONG_NAME_W));
 	} else {
@@ -2530,7 +2530,7 @@ static void modTitleNameTail(void)
 {
 	char *name;
 
-	name = MOD_LANG == MOD_LANG_ZH ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType);
+	name = MOD_LANG_IS_ZH(MOD_LANG) ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType);
 	if (strlen(name) > 0x11) {
 		SAVE_FILE.reserved[0] = 'L';
 		SAVE_FILE.reserved[1] = 'N';
@@ -2591,7 +2591,7 @@ static void modTitleNames(void)
 	SAVE_FILE.saves[0].playerName, 0xD);
 	memset(SAVE_FILE.title + 0x1c, 0, 0x12);
 	_strncpy(SAVE_FILE.title + 0x1c,
-	MOD_LANG == MOD_LANG_ZH ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType),
+	MOD_LANG_IS_ZH(MOD_LANG) ? zhLatinName(SAVE_FILE.saves[0].partnerType) : DIGIMON_NAME(SAVE_FILE.saves[0].partnerType),
 	0x11);
 	memcpy(SAVE_FILE.reserved, SAVE_TITLE_RESERVED, 0x1C);
 	modTitleNameTail(); /* MOD (long names) */
@@ -6000,7 +6000,7 @@ static void setRegisteredSpecies(RegisteredDigimon *rec, int32_t type)
 	rec->wideCheck = rec->digimonId;
 	rec->wideTag = REGISTERED_WIDE_TAG;
     memcpy(rec->name, PARTNER_ENTITY.name, 0xe);
-    if (MOD_LANG == MOD_LANG_ZH) zhRegisterName(rec->name, type);
+    if (MOD_LANG_IS_ZH(MOD_LANG)) zhRegisterName(rec->name, type);
     rec->name[0xd] = '\0';
     /* The fixed 13-byte nickname field must end on a whole character. */
     {
@@ -6295,7 +6295,7 @@ static uint8_t MOD_OPT_W[MOD_OPT_ROWS * 3];
 static uint8_t MOD_OPT_LANG_W[1 + MOD_LANGS];
 extern int32_t MOD_COLD_CACHE_TYPE;
 extern uint32_t MOD_LANGUAGE_AVAILABLE;
-static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "", MOD_OPT_STR_INDONESIAN };
+static char *MOD_LANGUAGE_NAMES[MOD_LANGS] = { MOD_OPT_STR_ENGLISH, MOD_OPT_STR_SPANISH, MOD_OPT_STR_PORTUGUESE, MOD_OPT_STR_FRENCH, MOD_OPT_STR_GERMAN, MOD_OPT_STR_ITALIAN, MOD_OPT_STR_JAPANESE, MOD_OPT_STR_CATALAN, "", MOD_OPT_STR_INDONESIAN, "" };
 
 /* Keep the MENU text lookup a leaf. Language names and their selector are resident. */
 static __attribute__((noinline)) char *modOptionLanguageName(int32_t value)
@@ -6338,7 +6338,7 @@ static int32_t modOptionCount(int32_t row)
     if (row == MOD_OPT_ROW_DIFF || row == MOD_OPT_ROW_FPS) return 3;
     if (row == MOD_OPT_ROW_LANG) return modLanguageCount();
 #if FONT_SWITCH
-    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 2;
+    if (row == MOD_OPT_ROW_FONT) return MOD_LANG_IS_ZH(MOD_LANG) ? 1 : 2;
 #endif
     return 2;
 }
@@ -6391,7 +6391,7 @@ static int32_t modOptionValue(int32_t row)
 
 static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
 {
-    if (row == MOD_OPT_ROW_LANG && modLanguageAt(value) == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
+    if (row == MOD_OPT_ROW_LANG && MOD_LANG_IS_ZH(modLanguageAt(value)) && MOD_COLD_CACHE_TYPE < 0) {
         MOD_LANGUAGE_SKIP = value;
         modShowLanguageError();
         return;
@@ -6483,7 +6483,7 @@ static void __attribute__((noinline)) drawOptionsText(void)
 				if (k > 1) continue;
 				w = 0;
 				for (k2 = 0; k2 < modOptionCount(r); k2++) {
-					r2 = modLanguageAt(k2) == MOD_LANG_ZH ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
+					r2 = MOD_LANG_IS_ZH(modLanguageAt(k2)) ? 25 : measureStringMode(modOptionLanguageName(k2), FIT_VANILLA) + 1;
 					MOD_OPT_LANG_W[k2 + 1] = r2 < 0xFF ? r2 : 0xFF;
 					w = r2 > w ? r2 : w;
 				}
@@ -6593,9 +6593,9 @@ static __attribute__((noinline)) void modDrawLanguagePicker(void)
     clearTextArea();
     for (i = 0; i < modLanguageCount(); i++) {
         lang = modLanguageAt(i);
-        modDrawLanguageName(lang, (i & 1) * 128, 16 + (i / 2) * 20);
+        modDrawLanguageName(lang, (i & 1) * 128, 16 + (i / 2) * 14);
         DrawSync(0);
-        modDrawLanguageName(lang + MOD_LANGS, (lang & 1) * 128, 120 + (lang / 2) * 12);
+        modDrawLanguageName(lang + MOD_LANGS, (lang & 1) * 128, 100 + (lang / 2) * 12);
         DrawSync(0);
     }
     drawString("START", 0, 188);
@@ -6618,7 +6618,7 @@ static __attribute__((noinline)) void modTickLanguagePicker(void)
         if ((cursor ^ 1) < count) cursor ^= 1;
     } else if (CHANGED_INPUT & (CONFIRM_BUTTON | 0x800)) {
         chosen = modLanguageAt(cursor);
-        if (chosen == MOD_LANG_ZH && MOD_COLD_CACHE_TYPE < 0) {
+        if (MOD_LANG_IS_ZH(chosen) && MOD_COLD_CACHE_TYPE < 0) {
             modShowLanguageError();
             return;
         }
@@ -6654,22 +6654,28 @@ static void __attribute__((noinline)) modDrawLanguageName(int32_t lang, int32_t 
     uint32_t pixels[36];
     RECT rect;
     int32_t row, col;
-    const uint16_t *glyphs = MOD_CHINESE_NAME;
+    const uint16_t *glyphs[2];
     if (lang >= MOD_LANGS) {
         lang -= MOD_LANGS;
-        glyphs = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_ZH ? 24 : 0);
-        if (lang != MOD_LANG_JA && lang != MOD_LANG_ZH) {
+        if (lang != MOD_LANG_JA && !MOD_LANG_IS_ZH(lang)) {
             drawString(MOD_LANGUAGE_TITLES[lang], x, y);
             return;
         }
-    } else if (lang != MOD_LANG_ZH) {
+        /* 言語 (Japanese), 语言 (Simplified), 語言 (Traditional): MOD_LANGUAGE_TITLE_GLYPHS is 言語语 */
+        glyphs[0] = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_ZH_HANS ? 24 : lang == MOD_LANG_ZH_HANT ? 12 : 0);
+        glyphs[1] = MOD_LANGUAGE_TITLE_GLYPHS + (lang == MOD_LANG_JA ? 12 : 0);
+    } else if (!MOD_LANG_IS_ZH(lang)) {
         drawString(MOD_LANGUAGE_NAMES[lang], x, y);
         return;
+    } else {
+        /* 简中 and 繁中: MOD_CHINESE_NAME is 简繁中 */
+        glyphs[0] = MOD_CHINESE_NAME + (lang == MOD_LANG_ZH_HANT ? 12 : 0);
+        glyphs[1] = MOD_CHINESE_NAME + 24;
     }
     memset(pixels, 0, sizeof(pixels));
     for (row = 0; row < 12; row++) {
         for (col = 0; col < 24; col++) {
-            if (!(glyphs[(col / 12) * 12 + row] & (0x8000 >> (col % 12))))
+            if (!(glyphs[col / 12][row] & (0x8000 >> (col % 12))))
                 pixels[row * 3 + col / 8] |= 1u << ((col % 8) * 4);
         }
     }
@@ -6727,24 +6733,25 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
     POLY_FT4 *text;
     MenuHighlight selected = {0};
     int32_t i, x, y, end, lang, sx, sy;
+    int32_t pitch = modLanguageCount() > 10 ? 22 : 26, top = modLanguageCount() > 10 ? 62 : 68;
     const uint8_t *run;
     const uint32_t *palette;
     uint32_t colour;
     text = (POLY_FT4 *)GsGetWorkBase();
     lang = modLanguageAt(MOD_BOOT_LANGUAGE_CURSOR);
-    renderText(text++, (320 - (lang == MOD_LANG_JA || lang == MOD_LANG_ZH ? 24 :
+    renderText(text++, (320 - (lang == MOD_LANG_JA || MOD_LANG_IS_ZH(lang) ? 24 :
                measureStringMode(MOD_LANGUAGE_TITLES[lang], FIT_VANILLA))) / 2,
-               30, (lang & 1) * 128, 120 + (lang / 2) * 12, 112, 12, 0);
+               30, (lang & 1) * 128, 100 + (lang / 2) * 12, 112, 12, 0);
     for (i = 0; i < modLanguageCount(); i++) {
-        renderText(text++, 48 + (i & 1) * 152, 68 + (i / 2) * 26,
-                   (i & 1) * 128, 16 + (i / 2) * 20, 112, 12, i == MOD_BOOT_LANGUAGE_CURSOR ? 2 : 0);
+        renderText(text++, 48 + (i & 1) * 152, top + (i / 2) * pitch,
+                   (i & 1) * 128, 16 + (i / 2) * 14, 112, 12, i == MOD_BOOT_LANGUAGE_CURSOR ? 2 : 0);
     }
     renderText(text++, (320 - measureStringMode("START", FIT_VANILLA)) / 2, 204, 0, 188, 80, 12, 0);
     GsSetWorkBase((PACKET *)text);
     for (i = 0; i < modLanguageCount(); i++) {
         lang = modLanguageAt(i);
         sx = 16 + (i & 1) * 152;
-        sy = 66 + (i / 2) * 26;
+        sy = top - 2 + (i / 2) * pitch;
         run = MOD_FLAG_RUNS + (MOD_FLAG_OFFSET[lang] & 1023);
         palette = MOD_FLAG_PALETTE + (MOD_FLAG_OFFSET[lang] >> 10);
         for (y = 0; y < 16; y++) {
@@ -6758,7 +6765,7 @@ static __attribute__((noinline)) void modRenderLanguagePicker(void)
         modFlagRect(sx-1, sy-1, 26, 18, 0x080808);
     }
     selected.x = 10 + (MOD_BOOT_LANGUAGE_CURSOR & 1) * 152;
-    selected.y = 64 + (MOD_BOOT_LANGUAGE_CURSOR / 2) * 26;
+    selected.y = top - 4 + (MOD_BOOT_LANGUAGE_CURSOR / 2) * pitch;
     selected.w = 148; selected.h = 20;
     renderMenuSelector(&selected);
     renderMenuBox(8, 18, 304, 210);

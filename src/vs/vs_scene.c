@@ -1363,10 +1363,10 @@ void VS_renderFighterNamePlate(int16_t side)
 		} else {
 			name = (uint16_t *)fighter2->name;
 		}
-        if (MOD_LANG == MOD_LANG_ZH)
+        if (MOD_LANG_IS_ZH(MOD_LANG))
             prim = zhVsText(prim, zhVsName(side == 0 ? fighter1 : fighter2),
                 (i == VS_STATE_ROUND ? offset : 0) + side * 154 - 95, i * 20 - 53, 20, 0, 8, 30);
-		length = MOD_LANG == MOD_LANG_ZH ? 0 : strlen((char *)name) / 2;
+		length = MOD_LANG_IS_ZH(MOD_LANG) ? 0 : strlen((char *)name) / 2;
 		for (n = 0; n < length; n++) {
 			SetPolyFT4(prim);
 			setRGB0(prim, 0x80, 0x80, 0x80);
