@@ -499,3 +499,129 @@ CHART_TEXT:
     CHART_STR_SPECIAL:
       ja: "Special route"
       en_us: "Special route"
+
+# MOD (traits; language): the Traits tab of the Digimon page, ours, keyed (keys main.TRAIT_STR_*); `storage: define`.
+# N01..N19 are the names in id order (include/dw/traits.h), D01..D19 what each does in one row (248 pixels).
+TRAIT_TEXT:
+  storage: define
+  strings:
+    TRAIT_STR_TAB:
+      ja: "Traits"
+      en_us: "Traits"
+    TRAIT_STR_NONE:
+      ja: "No traits yet."
+      en_us: "No traits yet."
+    TRAIT_STR_N01:
+      ja: "Light Eater"
+      en_us: "Light Eater"
+    TRAIT_STR_D01:
+      ja: "Meals fill it 30% more."
+      en_us: "Meals fill it 30% more."
+    TRAIT_STR_N02:
+      ja: "Tireless"
+      en_us: "Tireless"
+    TRAIT_STR_D02:
+      ja: "Training tires it 25% less."
+      en_us: "Training tires it 25% less."
+    TRAIT_STR_N03:
+      ja: "Hardy"
+      en_us: "Hardy"
+    TRAIT_STR_D03:
+      ja: "Half as likely to get sick or hurt."
+      en_us: "Half as likely to get sick or hurt."
+    TRAIT_STR_N04:
+      ja: "Night Owl"
+      en_us: "Night Owl"
+    TRAIT_STR_D04:
+      ja: "Goes to sleep 1 hour later."
+      en_us: "Goes to sleep 1 hour later."
+    TRAIT_STR_N05:
+      ja: "Quick Learner"
+      en_us: "Quick Learner"
+    TRAIT_STR_D05:
+      ja: "Learns techniques in battle more easily."
+      en_us: "Learns techniques in battle more easily."
+    TRAIT_STR_N06:
+      ja: "Tidy"
+      en_us: "Tidy"
+    TRAIT_STR_D06:
+      ja: "Needs the toilet less often."
+      en_us: "Needs the toilet less often."
+    TRAIT_STR_N07:
+      ja: "Cheerful"
+      en_us: "Cheerful"
+    TRAIT_STR_D07:
+      ja: "Happiness drops half as fast."
+      en_us: "Happiness drops half as fast."
+    TRAIT_STR_N08:
+      ja: "Guts"
+      en_us: "Guts"
+    TRAIT_STR_D08:
+      ja: "+30% damage below a quarter of its HP."
+      en_us: "+30% damage below a quarter of its HP."
+    TRAIT_STR_N09:
+      ja: "First Strike"
+      en_us: "First Strike"
+    TRAIT_STR_D09:
+      ja: "Its first hit of a battle does +75%."
+      en_us: "Its first hit of a battle does +75%."
+    TRAIT_STR_N10:
+      ja: "Sharp Eye"
+      en_us: "Sharp Eye"
+    TRAIT_STR_D10:
+      ja: "Critical hits twice as often."
+      en_us: "Critical hits twice as often."
+    TRAIT_STR_N11:
+      ja: "Afflicter"
+      en_us: "Afflicter"
+    TRAIT_STR_D11:
+      ja: "Stun, confuse and flatten land more often."
+      en_us: "Stun, confuse and flatten land more often."
+    TRAIT_STR_N12:
+      ja: "Brawler"
+      en_us: "Brawler"
+    TRAIT_STR_D12:
+      ja: "Melee techniques do +20%."
+      en_us: "Melee techniques do +20%."
+    TRAIT_STR_N13:
+      ja: "Marksman"
+      en_us: "Marksman"
+    TRAIT_STR_D13:
+      ja: "Ranged techniques do +12%."
+      en_us: "Ranged techniques do +12%."
+    TRAIT_STR_N14:
+      ja: "Sweeper"
+      en_us: "Sweeper"
+    TRAIT_STR_D14:
+      ja: "Area techniques do +12%."
+      en_us: "Area techniques do +12%."
+    TRAIT_STR_N15:
+      ja: "Thick Hide"
+      en_us: "Thick Hide"
+    TRAIT_STR_D15:
+      ja: "Takes 10% less damage."
+      en_us: "Takes 10% less damage."
+    TRAIT_STR_N16:
+      ja: "Steady"
+      en_us: "Steady"
+    TRAIT_STR_D16:
+      ja: "Stun and flatten last half as long."
+      en_us: "Stun and flatten last half as long."
+    TRAIT_STR_N17:
+      ja: "Pure"
+      en_us: "Pure"
+    TRAIT_STR_D17:
+      ja: "Cannot be poisoned or confused."
+      en_us: "Cannot be poisoned or confused."
+    TRAIT_STR_N18:
+      ja: "Frugal"
+      en_us: "Frugal"
+    TRAIT_STR_D18:
+      ja: "Techniques cost 20% less MP."
+      en_us: "Techniques cost 20% less MP."
+    TRAIT_STR_N19:
+      ja: "Nimble"
+      en_us: "Nimble"
+    TRAIT_STR_D19:
+      ja: "Enemies hit it less often."
+      en_us: "Enemies hit it less often."

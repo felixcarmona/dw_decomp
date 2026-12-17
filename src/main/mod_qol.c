@@ -9,6 +9,7 @@
  * stops: the partner is hungry, needs the toilet, is sleepy, tired, hurt or sick, is due to digivolve or at the end of
  * its life (the gym's own box, a technique or new orders, is the block's own check).
  */
+#include <dw/traits.h>
 #include <dw/mod_wide.h>
 #include <stdio.h>
 #include <string.h>
@@ -385,10 +386,9 @@ int32_t modTrainStopReason(int32_t t0, int32_t tiredAt)
  * MOD (partner rewind): the line of the partner. Each form of this egg writes the state it arrived with (species,
  * base stats, lifetime, age, weight) on top of MOD_PARTNER_LINE; the save machine of Jijimon's houses, in a New Game
  * Plus run, can rewind the partner: the top entry goes and the one under it is the partner again, exactly as it was
- * when it arrived, with its techniques kept. The line keeps two forms (the save has room for no more), so a rewind goes
- * one form back. An egg may rewind as many times as the save has started New Game Plus runs (pstat 20). Sukamon and the
- * King of Sukamon's way back are not written: the top entry is then not the current form, and the machine says it does
- * not remember. Only what must be resident is here; the evolution side is in the EVL overlay (evl.c).
+ * when it arrived, with its techniques kept. The line keeps MOD_LINE_MAX forms. An egg may rewind as many times as the
+ * save has started New Game Plus runs (pstat 20). Sukamon and the King of Sukamon's way back are not written: the top
+ * entry is then not the current form, and the machine says it does not remember. Only what must be resident is here; the evolution side is in the EVL overlay (evl.c).
  */
 extern int16_t EVOLUTION_TARGET;
 ModPartnerLine MOD_PARTNER_LINE;
@@ -411,15 +411,17 @@ static void modPartnerLineFill(ModLineEntry *e)
 
 /* oldType -1: a new egg (a new game or a rebirth), whose line starts with the form it hatched as. Otherwise the end of
  * EVL_applyEvolution (not a rewind): the form the partner arrived at is written on top of the forms before it; a full
- * line drops its oldest. Turning into Sukamon is not written, and neither is his way back */
+ * line drops its oldest. Turning into Sukamon is not written, and neither is his way back (the form on
+ * top of the line); a Sukamon that evolves into something else is written */
 void modPartnerLinePush(int32_t oldType)
 {
 	ModPartnerLine *l = &MOD_PARTNER_LINE;
 
 	if (oldType < 0) {
 		l->count = l->used = l->rewound = l->pending = 0;
-	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON || oldType == DIGIMON_SUKAMON) {
-		return;
+	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON
+	           || (oldType == DIGIMON_SUKAMON && l->count != 0 && l->entry[0].species == PARTNER_ENTITY.digimonEntity.entity.type)) {
+		goto traits;
 	}
 	if (l->count >= MOD_LINE_MAX) {
 		l->count = MOD_LINE_MAX - 1;
@@ -427,6 +429,29 @@ void modPartnerLinePush(int32_t oldType)
 	memmove(&l->entry[1], &l->entry[0], (MOD_LINE_MAX - 1) * sizeof(ModLineEntry));
 	modPartnerLineFill(&l->entry[0]);
 	l->count++;
+traits:
+	modTraitsRefresh();
+}
+
+/* MOD (traits, traits.h): the traits the partner has now: its own form's and those of the forms of its line (a form
+ * the line does not hold, Sukamon, counts while the partner is it). The raising ones stop at Ultimate */
+uint32_t MOD_TRAITS;
+
+void modTraitsRefresh(void)
+{
+	ModPartnerLine *l = &MOD_PARTNER_LINE;
+	DigimonPara *para = &DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type);
+	int32_t level = para->level;
+	uint32_t m = 1 << para->trait;
+	int32_t i;
+
+	for (i = 0; i < l->count; i++) {
+		m |= 1 << DIGI_PARA(l->entry[i].species).trait;
+	}
+	if (level > LEVEL_CHAMPION) {
+		m &= ~TRAIT_RAISING_MASK;
+	}
+	MOD_TRAITS = m & ~1;
 }
 
 /* digimon routines 13 (start 0) and 14 (start 1). 13: p254 = 0 the machine does not remember an earlier form, 1 none

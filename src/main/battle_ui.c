@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <libgs.h>
 
 #include <dw/mod_font.h>
@@ -236,6 +237,7 @@ void handleBattleInjury(void)
 
 	hpRatio = (100 * PARTNER_ENTITY.digimonEntity.stats.current.currentHP) / PARTNER_ENTITY.digimonEntity.stats.base.hp;
 	chance = PARTNER_PARA.tiredness - hpRatio;
+	if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
 	roll = randomLimit(100);
 	if (roll < chance && PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
 		PARTNER_PARA.condition |= 0x20;
@@ -284,8 +286,9 @@ void battleMoveLearning(void)
 		}
 
 		/* MOD (tamer perks): the perk's points on top of a chance the technique has (none stays none) */
+		/* MOD (traits): a Quick Learner has 10 points more, on the same terms */
 		j = MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx];
-		if (j != 0 && j + modTamerPerk(MOD_TL_PERK_LEARN) > randomLimit(100)) {
+		if (j != 0 && j + modTamerPerk(MOD_TL_PERK_LEARN) + (MOD_TRAIT(TRAIT_QUICK_LEARNER) ? 10 : 0) > randomLimit(100)) {
 			learnableMoves[count++] = moveId;
 		}
 	}

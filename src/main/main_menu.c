@@ -1,5 +1,6 @@
 extern int MOD_CHEATS_CARD_MODE, MOD_CHEATS_CARD_DONE;
 
+#include <dw/traits.h>
 #include <stdio.h>
 #include <string.h>
 

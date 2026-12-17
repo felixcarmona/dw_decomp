@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <dw/mod_wide.h>
 #include <stdlib.h>
 
@@ -1473,6 +1474,7 @@ static __attribute__((noinline)) void lineArrived(Stats *s, PartnerPara *para, i
 		para->careMistakes = 0;
 		para->battles = 0;
 		para->evoTimer = 0;
+		modTraitsRefresh(); /* MOD (traits): the form it left takes its trait with it */
 		return;
 	}
 	modPartnerLinePush(oldType);

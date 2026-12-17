@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <string.h>
 
 #include <libgpu.h>
@@ -624,6 +625,7 @@ void initializePartner(int32_t type, int32_t posX, int32_t posY,
 	addObject(0xfa8, 0, NULL, renderPoop);
 	HAS_IMMORTAL_HOUR = 0;
 	IMMORTAL_HOUR = -1;
+	modTraitsRefresh(); /* MOD (traits): a loaded partner exists from here on; its line was read before */
 }
 
 /* Starter techniques belong to new games. Continue has already restored the
@@ -771,6 +773,17 @@ void resetPartnerPara(PartnerPara *para, int32_t type)
 	PARTNER_PARA.battles = 0;
 }
 
+/* MOD (traits): the hour the species gets sleepy; a Night Owl two hours later */
+static int32_t sleepyHourOf(int32_t type)
+{
+	int32_t h = SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHour;
+
+	if (MOD_TRAIT(TRAIT_NIGHT_OWL) && (h += 2) >= 24) {
+		h -= 24;
+	}
+	return h;
+}
+
 void setSleepTimes(PartnerPara *para, int32_t type)
 {
 	int16_t level;
@@ -799,7 +812,7 @@ void setSleepTimes(PartnerPara *para, int32_t type)
 			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHours;
 	} else {
 		para->sleepyHour =
-			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHour;
+			sleepyHourOf(type);
 		para->sleepyMinute =
 			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyMinute;
 		para->wakeupHour =
@@ -1070,11 +1083,29 @@ int32_t careHas(int32_t slot)
 	return careGet(slot) >= 0;
 }
 
+/* MOD (traits): Cheerful halves the happiness a care rule takes (these slots; training's own penalty is not one) */
+static const uint8_t CHEERFUL_SLOTS[] = {
+	MOD_CARE_SLEEP_FRESH_HAPPY, MOD_CARE_SLEEP_TRAIN_HAPPY, MOD_CARE_SLEEP_LATER_HAPPY, MOD_CARE_AREA_BAD_HAPPY,
+	MOD_CARE_TIRED_EXHAUSTED_HAPPY, MOD_CARE_SICK_ONSET_HAPPY, MOD_CARE_SICK_TICK_HAPPY, MOD_CARE_SLEEP_SICK_HAPPY,
+	MOD_CARE_SLEEP_INJ_HAPPY, MOD_CARE_FEED_FULL_HAPPY, MOD_CARE_WILD_HAPPY, MOD_CARE_LOST_HAPPY, MOD_CARE_FLED_HAPPY,
+};
+
 int32_t careAmt(int32_t slot)
 {
 	int32_t v = careGet(slot);
+	uint32_t i;
 
-	return v > 0 ? v : 0;
+	if (v <= 0) {
+		return 0;
+	}
+	if (MOD_TRAIT(TRAIT_CHEERFUL)) {
+		for (i = 0; i < sizeof(CHEERFUL_SLOTS); i++) {
+			if (CHEERFUL_SLOTS[i] == slot) {
+				return (v + 1) >> 1;
+			}
+		}
+	}
+	return v;
 }
 
 /* a percent factor: a rule that is left out changes nothing (100) */
@@ -1207,7 +1238,7 @@ void tickSleepMechanics(void)
 			PARTNER_PARA.wakeupMinute = 0;
 		} else {
 			PARTNER_PARA.sleepyHour =
-				SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHour;
+				sleepyHourOf(type);
 			PARTNER_PARA.sleepyMinute =
 				SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyMinute;
 			PARTNER_PARA.wakeupHour =
@@ -1398,7 +1429,7 @@ void handleSleeping(void)
 		PARTNER_PARA.wakeupMinute = 0;
 	} else {
 		PARTNER_PARA.sleepyHour =
-			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHour;
+			sleepyHourOf(type);
 		PARTNER_PARA.sleepyMinute =
 			SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyMinute;
 		PARTNER_PARA.wakeupHour =
@@ -1869,7 +1900,8 @@ void tickPoopingMechanic(void)
 
 	isPoopy = PARTNER_PARA.condition & 8;
 
-	if (!isPoopy && careEvery(MOD_CARE_POOP_PERIOD)) {
+	/* MOD (traits): Tidy skips 3 ticks of every 13, a timer 30 % longer */
+	if (!isPoopy && careEvery(MOD_CARE_POOP_PERIOD) && !(MOD_TRAIT(TRAIT_TIDY) && (uint32_t)CURRENT_FRAME % 13 < 3)) {
 		PARTNER_PARA.poopLevel -= 1;
 	}
 
@@ -2041,6 +2073,7 @@ void tickSicknessMechanics(void)
 		PARTNER_PARA.sicknessTries++;
 		chance = (PARTNER_PARA.sicknessTries - careAmt(MOD_CARE_SICK_FREE_TRIES)) * careAmt(MOD_CARE_SICK_PER_TRY) +
 			 (PARTNER_PARA.tiredness - careAmt(MOD_CARE_SICK_REST_TIRED));
+		if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
 		roll = randomLimit(100);
 		if (roll < chance) {
 			PARTNER_PARA.condition |= 0x40;

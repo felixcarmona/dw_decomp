@@ -1,3 +1,4 @@
+#include <dw/traits.h>
 #include <dw/ids.h>
 #include <string.h>
 
@@ -722,6 +723,7 @@ void TRN_advanceTrainingTime(int16_t tiredGain, int16_t energyLoss, int16_t happ
 {
 	int16_t clockHour;
 
+	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 8; /* MOD (traits) */
 	PARTNER_PARA.tiredness += tiredGain;
 	PARTNER_PARA.energyLevel -= energyLoss;
 	PARTNER_PARA.happiness -= happyLoss;
