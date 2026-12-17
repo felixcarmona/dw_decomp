@@ -17,6 +17,7 @@
 #include <dw/params.h>
 #include <dw/partner.h>
 #include <dw/script.h>
+#include <dw/species.h>
 #include <dw/types.h>
 #include <dw/ui.h>
 #include <dw/utils.h>
@@ -147,6 +148,10 @@ static int32_t needRank(ItemId type)
 	}
 	fn = ITEM_FUNCTIONS[type];
 	fx = itemFx(type);
+	/* never what may make it sick, nor the Rain Plant (item 121) that Vegiemon's recruit asks for and regrows weeks later */
+	if (MOD_FX(fx, MOD_FX_SICK_CHANCE) > 0 || (type == 121 && !isDigimonRecruited(DIGIMON_VEGIEMON))) {
+		return 0;
+	}
 	if (fn == (ItemFunction)handleFood) {
 		/* eating when not hungry costs happiness and discipline */
 		return (condition & CONDITION_HUNGRY) ? RANK_FOOD * 0x100 + !isFavourite(type) : 0;
