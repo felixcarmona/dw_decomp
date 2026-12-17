@@ -565,8 +565,8 @@ static void BTL_onlineHash(uint32_t tick)
 }
 
 /* before BTL_initializeCombat (whose fighter data, commands and HARD scaling come from the stats and options set
- * here): a version 2 TMatchStart in the in ring makes this fight online when its screen and
- * species are the loaded ones (older frames are dropped); the fighters take the match's stats */
+ * here): a version 2 TMatchStart in the in ring makes this fight online when its screen is the loaded one (older
+ * frames are dropped); the fight is dressed in the match's two Digimon, which take the match's stats */
 static void BTL_onlineStart(void)
 {
 	volatile OnlineMailbox *mb = ONLINE_MAILBOX;
@@ -584,9 +584,9 @@ static void BTL_onlineStart(void)
 			break;
 	}
 	if (BTL_olGet16(f + 15) != CURRENT_SCREEN) return;
-	for (i = 0; i < 2; i++) {
-		if (BTL_olFighter(i)->entity.type != BTL_olGet16(f + 21 + i * OL_FIGHTER_REC)) return;
-	}
+	/* both fighters as they were before the fight, then the fight dressed in the match's two (online_dress.c) */
+	for (i = 0; i < 2; i++) OL_KEEP[i] = BTL_olFighter(i)->stats;
+	if (!OL_DRESS(f, 0)) return;
 	BTL_OL.me = f[4] & 1;
 	BTL_OL.rng = BTL_olGet32(f + 7);
 	BTL_OL.deco = BTL_OL.rng ^ 0x9E3779B9;
@@ -598,7 +598,6 @@ static void BTL_onlineStart(void)
 		r = f + 21 + i * OL_FIGHTER_REC;
 		d = BTL_olFighter(i);
 		s = &d->stats;
-		OL_KEEP[i] = *s;
 		BTL_OL.pos[i][0] = BTL_olGet32(r + 2);
 		BTL_OL.pos[i][1] = BTL_olGet32(r + 6);
 		BTL_OL.pos[i][2] = BTL_olGet32(r + 10);
@@ -958,6 +957,7 @@ static void BTL_onlineRestore(void)
 	if (!BTL_OL.restore) return;
 	BTL_OL.restore = 0;
 	for (i = 0; i < 2; i++) BTL_olFighter(i)->stats = OL_KEEP[i];
+	OL_DRESS(NULL, 1);
 }
 
 /* fighter i's pad in place of the AI's choice, once the fighter is free to act */
@@ -1025,10 +1025,10 @@ void BTL_onlineRefSeed(uint32_t seed, uint32_t limit)
 	BTL_onlineHash(0);
 }
 
-/* a fight set up on the start state of another with the same screen, species and techniques (the referee's kit, so
- * its models, sounds and effect scripts are the ones loaded): the TMatchStart in the in ring is taken as the game takes
- * it, then what the set-up takes from the stats, and the fight starts again from its places. 1: set up, tick 0
- * hashed; 0: not this screen or these species */
+/* a fight set up on the start state of another on the same screen (the referee's kit): the TMatchStart in the in ring
+ * is taken as the game takes it (the fight dressed in its two Digimon, their models and effects read from the disc),
+ * then what the set-up takes from the stats, and the fight starts again from its places. 1: set up, tick 0 hashed;
+ * 0: not this screen, or Digimon the game cannot dress */
 void BTL_initializeCommands(void); /* battle_setup.c */
 int32_t BTL_onlineRefSetup(void)
 {

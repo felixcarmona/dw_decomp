@@ -125,6 +125,12 @@ SECTIONS
 			BUILD_DIR/src/dget/dget.c.o(.text.*);
 			. = ALIGN(., 4);
 
+			/* MOD (online battles): copied above 2 MB by dget.c (olDressInstall); code only */
+			ol_dress_START = .;
+			BUILD_DIR/src/dget/online_dress.c.o(.text.*);
+			ol_dress_END = .;
+			. = ALIGN(., 4);
+
 			BUILD_DIR/src/dget/dget.c.o(.rodata .rodata.*);
 			. = ALIGN(., 4);
 
