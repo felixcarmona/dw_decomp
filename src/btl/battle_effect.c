@@ -7127,6 +7127,26 @@ void BTL_tickFinisherAura(int32_t i)
 	}
 }
 
+/* MOD (wild evolution): the aura in green, so it does not read as a finisher's; 0 puts the original grey back. The
+ * texture is yellow: the model's and the sparks' colours take most of its red out. */
+static int8_t modAuraGreen __attribute__((section(".data.modAuraGreen")));
+
+void BTL_tintFinisherAura(int32_t green)
+{
+	VECTOR ca = BTL_D_8007380C;
+	VECTOR cb = BTL_D_8007381C;
+	int32_t i;
+
+	modAuraGreen = green;
+	if (green) {
+		ca.vx = 10, ca.vy = 80, ca.vz = 30;
+		cb.vx = 15, cb.vy = 120, cb.vz = 45;
+	}
+	for (i = 0; i < 5; i++) {
+		BTL_setTMDObjectColor(i, i == 3 ? &cb : &ca, BTL_FINISHER_AURA_MODEL);
+	}
+}
+
 void BTL_renderFinisherAura(int32_t id)
 {
 	int32_t sx;
@@ -7177,6 +7197,7 @@ void BTL_renderFinisherAura(int32_t id)
 		int32_t s;
 
 		col = BTL_FINISHER_AURA_COLOR;
+		if (modAuraGreen) col.r >>= 3, col.b >>= 1; /* MOD (wild evolution) */
 		s = fa->frame * 0x1000 / 7;
 		s = s * DIGI_PARA(e->type).radius / 150;
 		col.r = (uint32_t)col.r * (7 - fa->frame) / 7;
@@ -7250,6 +7271,7 @@ void BTL_initializeFinisherAuraModel(char *tim, char *base)
 	BTL_setTMDObjectColor(2, &ca, BTL_FINISHER_AURA_MODEL);
 	BTL_setTMDObjectColor(3, &cb, BTL_FINISHER_AURA_MODEL);
 	BTL_setTMDObjectColor(4, &ca, BTL_FINISHER_AURA_MODEL);
+	modAuraGreen = 0; /* MOD (wild evolution) */
 
 	for (j = 0; j < 2; j++) {
 		BTL_FINISHER_AURAS[j].frame = -1;
@@ -7839,6 +7861,40 @@ void BTL_removeAllBuffDiskEffects(void)
 	}
 }
 
+/* MOD (wild evolution): the running rings in green until they end; the model's own colours come back then */
+static uint8_t modRingsGreen __attribute__((section(".data.modRingsGreen")));
+static uint8_t modRingColor[5][3] __attribute__((section(".data.modRingColor")));
+
+static void modColourRings(int32_t green)
+{
+	struct TMD_STRUCT *obj = (struct TMD_STRUCT *)((uint32_t)BUFF_MODEL[0] + 0xc);
+	VECTOR col;
+	TMD_P_TNF4 *prim;
+	int32_t i;
+
+	for (i = 0; i < 5; i++) {
+		prim = (TMD_P_TNF4 *)obj[i].primtop;
+		if (green) {
+			modRingColor[i][0] = prim->r0;
+			modRingColor[i][1] = prim->g0;
+			modRingColor[i][2] = prim->b0;
+			col.vx = 10, col.vy = 128, col.vz = 45;
+		} else {
+			col.vx = modRingColor[i][0], col.vy = modRingColor[i][1], col.vz = modRingColor[i][2];
+		}
+		BTL_setTMDObjectColor(i, &col, (int32_t)BUFF_MODEL[0]);
+	}
+	modRingsGreen = green;
+}
+
+void BTL_greenBuffRings(void)
+{
+	if (!modRingsGreen) modColourRings(1);
+	BTL_BUFF_RINGS[0].color.r = 20;
+	BTL_BUFF_RINGS[0].color.g = 180;
+	BTL_BUFF_RINGS[0].color.b = 60;
+}
+
 void BTL_tickBuffRings(int32_t idx)
 {
 	EfeBuffRings *b;
@@ -7848,6 +7904,7 @@ void BTL_tickBuffRings(int32_t idx)
 	if (b->frame >= 0x41) {
 		b->frame = -1;
 		removeObject(0x814, idx);
+		if (modRingsGreen) modColourRings(0);
 		return;
 	}
 
