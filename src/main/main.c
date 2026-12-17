@@ -107,6 +107,8 @@ uint32_t playSound(int32_t vabId, int32_t val);
 void tickMainMenu(void);
 void renderMainMenu(void);
 void handlePause(void);
+extern uint32_t MOD_QS[4];
+void modLabMenu(uint32_t *input, uint32_t *previous);
 int32_t tickScript(void);
 void updateTournamentRegistration(void);
 void initializeNamingBuffer(uint8_t flags);
@@ -6006,6 +6008,7 @@ void gameLoop(void)
 	tickObjects();
 	modPresent(0, NULL);
 	handlePause();
+	if (MOD_QS[1]) modLabMenu(NULL, NULL); /* MOD (quick saves): the player's request, answered when the player is free */
 }
 
 #if VERSION_IS(JP_TRIAL) || VERSION_IS(JP_BOMBOM)
