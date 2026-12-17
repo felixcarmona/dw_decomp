@@ -917,7 +917,8 @@ static int32_t ringAnyBubble(void)
  * twelve layouts (168-179) always talk through NPC slot 6, script 207's section 11; before the city grows, the File
  * City of a new game (204) has Tanemon in the same slot, and its section 11 keeps the same rule. The test here is: a day has passed since the last harvest (p31), or this is the first visit to Tanemon, who gives Meat
  * at once; Palmon and Vegiemon have no such first gift. A full stack keeps the bubble, as the harvest is still
- * there. Nothing is drawn while a script runs: the bubble would hang over the farmer's own dialogue.
+ * there. Nothing is drawn while a script runs: the bubble would hang over the farmer's own dialogue. It bobs as the
+ * partner's bubbles do, between the game's ticks too (MOD_RENDER_ALPHA), so it moves smoothly at 60 frames a second.
  */
 #define FARM_FIRST_SCREEN	168
 #define FARM_LAST_SCREEN	179
@@ -948,7 +949,7 @@ static void renderFarmBubble(void)
 	pos.vx = entity->posData->location.vx;
 	pos.vz = entity->posData->location.vz;
 	pos.vy = -DIGI_PARA(entity->type).height + 20 - 65 + entity->posData->location.vy +
-		 ((_sin((MOD_RING_CLOCK % 20) * 204) * 12) >> 12);
+		 ((_sin((((MOD_RING_CLOCK % 20) * 4096 + MOD_RENDER_ALPHA) * 512) / 81920) * 12) >> 12);
 	depth = worldPosToScreenPos(&pos, &screen);
 	if ((depth <= 0x200) || (depth >= 0x10000)) {
 		return;
