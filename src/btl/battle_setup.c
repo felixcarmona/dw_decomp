@@ -328,21 +328,6 @@ void BTL_restoreBystanders(void)
 	BTL_BYSTANDERS = 0;
 }
 
-/* A model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
- * reading past the end hangs the game */
-int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
-{
-	uint32_t *table = (uint32_t *)entity->animPtr;
-	uint32_t i;
-
-	for (i = 0; i <= id; i++) {
-		if ((table[i] != 0) && !(table[i] & COLD_ANIM_FLAG) && (table[i] < 4 * (id + 1))) {
-			return 0;
-		}
-	}
-	return table[id] != 0;
-}
-
 void BTL_handleBattleIntro(void)
 {
 	int32_t i;
@@ -375,7 +360,7 @@ void BTL_handleBattleIntro(void)
 			}
 			if (j == (ENEMY_COUNT + 1)) {
 				if ((!IS_PREDEFINED_BATTLE && (npc->autotalk == 0)) ||
-				    !BTL_hasAnimation(&npc->digimonEntity.entity, 0x24)) {
+				    !entityHasAnimation(&npc->digimonEntity.entity, 0x24)) {
 					npc->digimonEntity.entity.isOnMap = 0;
 					BTL_BYSTANDERS |= 1 << i;
 					removeFleeBubble(i);

@@ -210,6 +210,23 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats,
 	startAnimation(&entity->entity, (uint8_t)anim);
 }
 
+/* MOD: a model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
+ * reading past the end hangs the game. In the main executable, not BTL_REL: handleBattleStart asks it before the battle
+ * reads BTL_REL, and from there the overlay's address held whatever was read last (the menu's code after a menu was
+ * opened on the screen): running that ended fights at once or froze the game */
+int32_t entityHasAnimation(Entity *entity, uint32_t id)
+{
+	uint32_t *table = (uint32_t *)entity->animPtr;
+	uint32_t i;
+
+	for (i = 0; i <= id; i++) {
+		if ((table[i] != 0) && !(table[i] & COLD_ANIM_FLAG) && (table[i] < 4 * (id + 1))) {
+			return 0;
+		}
+	}
+	return table[id] != 0;
+}
+
 // clang-format off
 int32_t handleBattleStart(id)
 	int16_t id;
@@ -289,7 +306,7 @@ int32_t handleBattleStart(id)
 		}
 		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor).
 		 * A model without the faint clip (Bakemon) can never be knocked out, so the battle would never end: it runs too */
-		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !BTL_hasAnimation(ENTITY_TABLE[i], 0x2b)) {
+		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !entityHasAnimation(ENTITY_TABLE[i], 0x2b)) {
 			setFleeBubble(i, 1);
 			continue;
 		}

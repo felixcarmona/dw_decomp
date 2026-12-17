@@ -107,7 +107,7 @@ extern int32_t FLEE_DISABLED[2];
 extern uint8_t BTL_SAVED_CHARGE_MODE;
 extern long BTL_FINISHER_AURA_ID;
 extern int32_t BTL_FINISHER_TIMER;
-extern int32_t BTL_hasAnimation(Entity *entity, uint32_t id); /* MOD: the model has that animation (battle_setup.c) */
+extern int32_t entityHasAnimation(Entity *entity, uint32_t id); /* MOD: the model has that animation (main btl.c: resident, the battle start asks before BTL_REL is read) */
 extern int8_t BTL_COMMAND_MENU_ACTIVE;
 extern StatsGains INITIAL_COMBAT_STATS[];
 extern int8_t GAME_STATE;
