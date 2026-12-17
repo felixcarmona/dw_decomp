@@ -4731,7 +4731,7 @@ static int32_t needsNewExecutable(int32_t partnerType, int32_t currentScreen, in
 		return 1;
 	}
 	for (i = 0; i < 30; i++) {
-		if (inventory[i] >= NUM_ITEMS) {
+		if (inventory[i] >= NUM_ORIGINAL_ITEMS) { /* MOD: the original has no item past 127 */
 			return 1;
 		}
 	}

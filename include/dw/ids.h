@@ -161,7 +161,9 @@ typedef uint16_t CardId;
 #define SCREEN_LEGACY_NONE	0xCC
 
 /* Items */
-#define NUM_ITEMS		128	/* ITEM_PARA, ITEM_FUNCTIONS, icons (16x8 grid) */
+#define NUM_ORIGINAL_ITEMS	128	/* the disc's items: the icon sheet (16x8 grid), shop stock flags 0x180 + id, Item Keeper counts */
+#define NUM_ITEMS		131	/* MOD: ITEM_PARA, ITEM_FUNCTIONS, ITEM_CLUT_DATA rows (ids.md "Items") */
+#define ITEM_ID_LIMIT		255	/* MOD: ids 0..254 fit the u8 carriers (menus, scripts, pstats, the v1 save), 0xFF = none */
 
 /* Techniques */
 #define NUM_MOVES		162	/* MOVE_DATA rows; row 121 is the flattened Digimon's projectile, 122.. the new rows */

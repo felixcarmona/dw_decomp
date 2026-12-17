@@ -1777,7 +1777,9 @@ next:;
 			i = INVENTORY.types.array[j];
 			c = INVENTORY.amounts.array[j];
 			*out++ = i;
-			if ((SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
+			/* MOD: an item past the disc's 128 has no count to keep, and a kept quest item stays in the bag */
+			if (i < NUM_ORIGINAL_ITEMS && !ITEM_IS_KEPT(i) &&
+			    (SCRIPT_STATE_PTR->smth + i)[0x54] != econCap(MOD_ECON_STACK_CAP, 255)) {
 				*out++ = c | 0x80;
 			} else {
 				*out++ = c;

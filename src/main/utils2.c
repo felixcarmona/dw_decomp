@@ -323,15 +323,30 @@ void renderItemSprite(ItemId type, int16_t x, int16_t y, int32_t layer) /* MOD: 
 	GsSetWorkBase((PACKET *)prim);
 }
 
-void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8; the icon grid still has 128 cells */
+/* MOD: the 128-cell sheet (320,0) has no free cell, so items past the disc's 128 have a page of their own: one more
+ * 4 bpp TIM at the end of ETCTIM.BIN (tools/item_icon_art.py) puts their icons in the free corner of the CLUT strip,
+ * VRAM 240..255 x 488..503, four 16x16 cells in a row; loadStackedTIMFile uploads it with the sheet. Same palette
+ * rows (ITEM_CLUT_DATA). Callers set the sheet's tpage first; it is replaced here for those items (fishing's bait
+ * sprites draw the sheet on their own, but bait is never a new item). */
+#define MOD_ITEM_ICONS_X	240
+#define MOD_ITEM_ICONS_Y	488
+_Static_assert(NUM_ITEMS - NUM_ORIGINAL_ITEMS <= 4, "the page of new item icons holds four cells");
+
+void setItemTexture(POLY_FT4 *prim, ItemId type) /* MOD: was u8 */
 {
 	uint8_t u;
 	uint8_t v;
 	uint8_t w;
 	uint8_t h;
 
-	u = (type % 16) * 16;
-	v = (type / 16) * 16;
+	if (type >= NUM_ORIGINAL_ITEMS) {
+		prim->tpage = getTPage(0, 0, MOD_ITEM_ICONS_X & ~63, MOD_ITEM_ICONS_Y & ~255);
+		u = (MOD_ITEM_ICONS_X & 63) * 4 + (type - NUM_ORIGINAL_ITEMS) * 16;
+		v = MOD_ITEM_ICONS_Y & 255;
+	} else {
+		u = (type % 16) * 16;
+		v = (type / 16) * 16;
+	}
 	if (u == 0xf0) {
 		w = 15;
 	} else {

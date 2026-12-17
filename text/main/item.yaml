@@ -926,6 +926,15 @@ ITEM_NAMES:
       ja: メタルバナナ
       en_us: Metalbanana
       en_eu: Metal Banana
+    - name: BOARD_FRAGMENT_1
+      ja: きばんのかけら１
+      en_us: Board Fragment1
+    - name: BOARD_FRAGMENT_2
+      ja: きばんのかけら２
+      en_us: Board Fragment2
+    - name: BOARD_FRAGMENT_3
+      ja: きばんのかけら３
+      en_us: Board Fragment3
 
 ITEM_DESCS:
   storage: {eu: literal}
@@ -1404,4 +1413,22 @@ ITEM_DESCS:
       en_us: Digivolve to MetalEtemon!
       en_eu:
         - Digivolve to MetalEtemon!
+        - NULL
+    - name: STR_ITEM_DESC_BOARD_FRAGMENT_1
+      ja: なぞのきばんのかけら。
+      en_us: Piece of a mysterious board.
+      en_eu:
+        - Piece of a mysterious board.
+        - NULL
+    - name: STR_ITEM_DESC_BOARD_FRAGMENT_2
+      ja: なぞのきばんのかけら。
+      en_us: Piece of a mysterious board.
+      en_eu:
+        - Piece of a mysterious board.
+        - NULL
+    - name: STR_ITEM_DESC_BOARD_FRAGMENT_3
+      ja: なぞのきばんのかけら。
+      en_us: Piece of a mysterious board.
+      en_eu:
+        - Piece of a mysterious board.
         - NULL
