@@ -356,6 +356,7 @@ int32_t modTrainStopReason(int32_t t0, int32_t tiredAt)
 	   later field checks still run every hour. No random special-evolution rules are previewed. */
 	if (level >= 1 && level <= LEVEL_ULTIMATE && MOD_EVO_TIMING[level] >= 0 &&
 	    PARTNER_PARA.evoTimer >= MOD_EVO_TIMING[level] && (level < 4 || PARTNER_PARA.evoTimer == MOD_EVO_TIMING[level]) &&
+	    !(MOD_EVO_CANCEL & MOD_EVO_CANCEL_HELD) && /* MOD (evolution cancel): held until the partner has slept */
 	    getNaturalEvolutionTarget(PARTNER_ENTITY.digimonEntity.entity.type) != -1) {
 		return MOD_TB_EVOLVE;
 	}
