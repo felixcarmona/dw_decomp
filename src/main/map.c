@@ -3546,6 +3546,35 @@ void entityLookAtLocation(Entity *entity, VECTOR *target)
 	}
 }
 
+/* MOD (stuck inside a Digimon): the tamer's box blocks him on any overlap, so once he stands inside a Digimon's box
+ * (something moved him there without this check) no step was ever allowed again. A step that takes him farther from a
+ * Digimon he already overlaps is let through; walking into a Digimon is blocked as before. */
+static int32_t modTamerStepsOut(Entity *entity, Entity *other, VECTOR *saved)
+{
+	VECTOR *at;
+	VECTOR *to;
+	int32_t reach;
+	int32_t x0;
+	int32_t z0;
+	int32_t x1;
+	int32_t z1;
+
+	if ((GAME_STATE != 0) || (entity != ENTITY_TABLE[0])) {
+		return 0;
+	}
+	at = &other->posData->location;
+	to = &entity->posData->location;
+	reach = DIGI_PARA(entity->type).radius + DIGI_PARA(other->type).radius;
+	x0 = saved->vx - at->vx;
+	z0 = saved->vz - at->vz;
+	if ((abs(x0) > reach) || (abs(z0) > reach)) {
+		return 0;
+	}
+	x1 = to->vx - at->vx;
+	z1 = to->vz - at->vz;
+	return x1 * x1 + z1 * z1 > x0 * x0 + z0 * z0;
+}
+
 int16_t entityCheckCollision(Entity *source, Entity *entity, int32_t arg2,
 			     int32_t arg3)
 {
@@ -3600,7 +3629,8 @@ int16_t entityCheckCollision(Entity *source, Entity *entity, int32_t arg2,
 				continue;
 			}
 
-			if (entityCheckEntityCollision(entity, other, dx, dz) != 0) {
+			if ((entityCheckEntityCollision(entity, other, dx, dz) != 0) &&
+			    !modTamerStepsOut(entity, other, &saved)) {
 				*loc = saved;
 				return (int16_t)i;
 			}
