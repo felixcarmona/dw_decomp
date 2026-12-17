@@ -4449,7 +4449,7 @@ void modNewGamePlusReset(void)
 	loadSavegame(savegame);
 	memcpy(MOD_TAMER_STATE, tamer, sizeof(tamer));
 	memcpy(MOD_CARD_EXTRA, cards, sizeof(cards));
-	for (i = 0; i < SCRIPT_NUM_WREGS; i++) {
+	for (i = CARD_RIVAL_WREGS; i < SCRIPT_NUM_WREGS; i++) { /* the card rivals beaten (0-1) stay */
 		SCRIPT_STATE_PTR->wregs[i] = 0;
 	}
 	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them; the duels' deck and rivals stay */

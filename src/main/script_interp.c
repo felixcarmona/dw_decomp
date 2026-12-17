@@ -2780,6 +2780,8 @@ void getTriggerOffset(trigger, outPtr, outMask)
 	if ((uint16_t)(trigger - (TRIGGER_SPECIES_RECRUITED_BASE + NUM_RECRUITABLE_DIGIMON)) <
 	    NUM_DIGIMON - NUM_RECRUITABLE_DIGIMON) {
 		*outPtr = &SPECIES_RECRUITED_BITS[(trigger - TRIGGER_SPECIES_RECRUITED_BASE) / 8];
+	} else if ((uint16_t)(trigger - TRIGGER_CARD_RIVAL_BASE) < CARD_RIVAL_WREGS * 16) {
+		*outPtr = (uint8_t *)SCRIPT_STATE_PTR->wregs + (trigger - TRIGGER_CARD_RIVAL_BASE) / 8; /* MOD (card rivals) */
 	} else {
 		*outPtr = &SCRIPT_STATE_PTR->triggers[trigger / 8];
 	}
