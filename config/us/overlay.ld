@@ -210,6 +210,7 @@ SECTIONS
 				.text.updateNamingPreview
 				.text.setupNameDisplayBox
 				.text.newGameStateMachine
+				.text.starterPage*
 				.text.namingDeleteLast
 				.text.terminateNamingBuffer
 				.text.namingSelectionLeft
@@ -228,12 +229,15 @@ SECTIONS
 			. = ALIGN(., 4);
 			BUILD_DIR/src/shop/script_menu.c.o(.rodata.openRecycleShop .rodata.openMeritShop
 				.rodata.tickBirdraTransport .rodata.tickItemKeeper .rodata.openMojyamonShop
-				.rodata.newGameStateMachine);
+				.rodata.newGameStateMachine .rodata.starterPage*);
 			. = ALIGN(., 4);
 			/* the seal: the rotating sum of every word above (tools/overlay_seal.py, mk/platform/psx.mk) */
 			shop_SEAL = .;
 			LONG(0);
 			shop_END = .;
+			/* MOD (partner in mind): the page's state, past the seal (it changes while the overlay runs) */
+			BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
+			. = ALIGN(., 4);
 		}
 	}
 
