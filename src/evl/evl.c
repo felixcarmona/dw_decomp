@@ -1567,7 +1567,7 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
 	candidates[count] = 0xff;
 	best = candidates[0];
 	for (count = 0; candidates[count] != 0xff; count++) {
-		if (MOVE_DATA[best].power > MOVE_DATA[candidates[count]].power && MOVE_DATA[candidates[count]].power != 0) {
+		if ((uint16_t)(MOVE_DATA[best].power - 1) > (uint16_t)(MOVE_DATA[candidates[count]].power - 1)) { /* MOD (damaging gift): a power of 0 counts as the strongest, so Rain Dance never wins */
 			best = candidates[count];
 		}
 	}
