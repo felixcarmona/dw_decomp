@@ -1532,6 +1532,8 @@ void BTL_tickPartnerWaypointTrail(void)
 	PARTNER_PREVIOUS_TILE_Y = partnerTileY;
 }
 
+void BTL_restoreBystanders(void); /* MOD: battle_setup.c */
+
 void BTL_deinitializeCombat(void)
 {
 	int16_t *src;
@@ -1611,6 +1613,7 @@ void BTL_deinitializeCombat(void)
 
 	stopBGM();
 	stopSound();
+	BTL_restoreBystanders(); /* MOD: battle_setup.c */
 }
 
 void BTL_removeCombatObjects(void)
