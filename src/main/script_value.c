@@ -8,6 +8,7 @@
 #include <dw/script.h>
 #include <dw/ui.h>
 #include <dw/version.h>
+#include <dw/vs.h> /* MOD (departed partner) */
 #include <text/main/script_value.h>
 
 typedef struct {
@@ -78,6 +79,15 @@ int32_t getSpeakerName(speakerId, buf)
 	}
 
 	if (speakerId == 0xfc) {
+		if (departedShown() != NULL) { /* MOD (departed partner): {partner} is the registration the routine shows */
+			if (!departedNamed(departedShown())) {
+				type = registeredSpecies(departedShown());
+				goto digimon;
+			}
+			memcpy(buf, departedShown()->name, 12);
+			buf[12] = buf[13] = 0;
+			return strlen((char *)buf);
+		}
 		strcpy((char *)buf, PARTNER_ENTITY.name);
 
 		return strlen(PARTNER_ENTITY.name);

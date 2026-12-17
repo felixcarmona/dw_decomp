@@ -41,6 +41,7 @@ extern int32_t MEDAL_AWARD_PENDING; /* tamer.c */
 #include <dw/level.h> /* MOD (wild evolution) */
 #include <dw/fade.h> /* MOD (wild evolution) */
 #include <dw/model.h> /* MOD (wild evolution) */
+#include <dw/vs.h> /* MOD (departed partner) */
 
 #include "common.h"
 
@@ -2684,7 +2685,7 @@ WeMoveSet BTL_WILD_EVOLVE_MOVES[BTL_WE_MOVE_ROWS] __attribute__((section(".data.
 
 struct {
 	int8_t on; /* this battle is one where wild Digimon can evolve */
-	int8_t challenge; /* set by modChallengeBattle: a resident challenge */
+	int8_t challenge; /* set by modChallengeBattle: 1 a resident challenge, 2 the departed partner's spirit */
 	int8_t evolved; /* an evolution started in this battle */
 	int8_t active; /* the enemy (1..3) evolving now, 0 none */
 	int8_t timer; /* the freeze's ticks left */
@@ -2712,6 +2713,10 @@ struct {
 	uint8_t weights[4]; /* their weights */
 	int16_t effects[5]; /* and their effect slots, loaded with the model */
 	int8_t voice; /* the sound bank (5..7) that took the target's voices, 0 none */
+	RegisteredDigimon *departed; /* MOD (departed partner): the registration enemy 1 fights as, NULL none */
+	int8_t formed; /* it came to the battle in its form already */
+	int16_t nameW; /* its name's width in the text area, 0 not drawn */
+	uint8_t nameTick;
 } BTL_WE __attribute__((section(".data.BTL_WE"))) = { 0 };
 
 static DigimonEntity *weEnemy(int32_t i)
@@ -2740,6 +2745,9 @@ static int32_t weTarget(int32_t i, int32_t up)
 {
 	int32_t from = weEnemy(i)->entity.type, k, t, level;
 
+	if (BTL_WE.challenge == 2) { /* MOD (departed partner): the species it was, whatever its stage */
+		return i == 1 && BTL_WE.departed != NULL ? registeredSpecies(BTL_WE.departed) : -1;
+	}
 	for (k = 0; k < BTL_WE_ROWS && BTL_WILD_EVOLVE[k][0] >= 0; k++) {
 		if (BTL_WILD_EVOLVE[k][0] != from) continue;
 		t = BTL_WILD_EVOLVE[k][MOD_OPT_NEW_DIGIMON ? 1 : 2];
@@ -3028,6 +3036,21 @@ static int32_t weMoves(int32_t t, uint8_t *moves, uint8_t *weights)
 		moves[k] = 0xff;
 		weights[k] = 0;
 	}
+	if (BTL_WE.challenge == 2 && BTL_WE.departed != NULL) { /* MOD (departed partner): the techniques it had, when one deals damage */
+		for (tech = k = 0; k < 3; k++) {
+			int32_t a = BTL_WE.departed->moves[k], id;
+
+			if (a < 0x2e || a >= 0x3e || (id = entityGetTechFromAnim(&probe, a)) == 0xff) continue;
+			if (modSpeciesMove(t, id)->power > 0) tech = 1;
+			moves[n] = a;
+			weights[n++] = 25;
+		}
+		if (tech) return n;
+		for (n = k = 0; k < 4; k++) {
+			moves[k] = 0xff;
+			weights[k] = 0;
+		}
+	}
 	for (m = BTL_WILD_EVOLVE_MOVES; m < BTL_WILD_EVOLVE_MOVES + BTL_WE_MOVE_ROWS && m->type >= 0; m++) {
 		if (m->type != t) continue;
 		for (k = 0; k < 4; k++) {
@@ -3211,7 +3234,8 @@ static void weEvolve(int32_t i, int32_t t)
 	 * INITIAL_COMBAT_STATS takes the evolved field stats, so the rewards' stat gains follow them. Offense, Defense,
 	 * Speed and Brains stop at the enemy buff ceiling (BTL_buffStats: 1200 with NEW DIGIMON on, 999 off; a stat
 	 * already above it is kept) */
-	pct = BTL_WILD_EVOLUTION[BTL_WE_STAT_CHAMPION + DIGI_PARA(t).level - LEVEL_CHAMPION];
+	/* MOD (departed partner): its stats are the registration's already (modChallengeBattle), and it comes whole */
+	pct = BTL_WE.challenge == 2 ? 100 : BTL_WILD_EVOLUTION[BTL_WE_STAT_CHAMPION + DIGI_PARA(t).level - LEVEL_CHAMPION];
 	field = &init->hp;
 	for (k = 0; k < 6; k++) { /* hp, mp, offense, defense, speed, brains */
 		lim = k < 2 ? HPMP_CAP : MOD_OPT_NEW_DIGIMON ? MEGA_STAT_CAP : OLD_STAT_CAP;
@@ -3237,7 +3261,7 @@ static void weEvolve(int32_t i, int32_t t)
 	}
 	d->stats.base.hp = s.base.hp;
 	d->stats.base.mp = d->stats.current.currentMP = init->mp;
-	v = s.base.hp * BTL_WILD_EVOLUTION[BTL_WE_NEW_HP] / 100;
+	v = BTL_WE.challenge == 2 ? s.base.hp : s.base.hp * BTL_WILD_EVOLUTION[BTL_WE_NEW_HP] / 100;
 	d->stats.current.currentHP = v < 1 ? 1 : v;
 	if (f->flags & FIGHTER_FLAG_POISONED) BTL_clearPoison(d, f);
 	if (f->flags & FIGHTER_FLAG_CONFUSED) BTL_clearConfusion(d, f);
@@ -3355,6 +3379,12 @@ static void weInit(int32_t timeLimit)
 	BTL_WE.target = -1;
 	BTL_WE.mark = BTL_WE.lowRolled = BTL_WE.wait = 0;
 	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = BTL_WE.held[i] = 0;
+	if (BTL_WE.challenge == 2) { /* MOD (departed partner): the spirit takes its form at the first calm tick, no roll */
+		BTL_WE.on = BTL_WE.departed != NULL && !BTL_WE.formed;
+		BTL_WE.lowRolled = 1;
+		if (BTL_WE.on) BTL_WE.enemy[1] = WE_ROLLED | WE_PENDING;
+		return;
+	}
 	/* the WILD EVOLVE option (save byte 6, mod_options.c) switches both off */
 	BTL_WE.on = MOD_OPT_WILD_EVO &&
 		    (((BTL_WILD_EVOLUTION[BTL_WE_CHANCE] > 0 || BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR] > 0) && BTL_WILD_EVOLUTION[BTL_WE_HP] > 0) ||
@@ -3448,8 +3478,82 @@ int32_t BTL_wildEvolved(int32_t i, int32_t *from)
 	if (!(BTL_WE.enemy[i] & WE_EVOLVED) || BTL_WE.who != i) return -1;
 	*from = BTL_WE.from;
 	weEnemy(i)->entity.type = BTL_WE.to;
+	if (BTL_WE.challenge == 2) return -1; /* MOD (departed partner): no line */
 	return BTL_WE.to;
 }
+
+extern uint8_t SAVE_FILE[];
+
+/* MOD (departed partner, vs.h): a battle the script armed with DEPARTED_ARMED. Enemy 1 takes the stats of the
+ * registration that waits, as they were (with no bag, as in a challenge; NORMAL's late-game step is off as in a challenge), and wild
+ * evolution's machinery turns it into that species with its techniques at the first calm tick (weInit); the battle's
+ * end puts the spirit back (BTL_wildRevert). With no such registration it is a plain fight. */
+static int32_t modDepartedBattle(void)
+{
+	RegisteredDigimon *r;
+	DigimonEntity *e = (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]];
+	int32_t late, k;
+	uint8_t moves[4], weights[4];
+
+	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
+	BTL_WE.challenge = 2;
+	r = departedWaiting();
+	if (r == NULL) return 0x10000;
+	BTL_WE.departed = r;
+	MOD_CHALLENGE_NO_BAG = 1;
+	late = MOD_BATTLE[MOD_BT_NORMAL_FROM_HP];
+	MOD_BATTLE[MOD_BT_NORMAL_FROM_HP] = 0;
+	e->stats.base.hp = e->stats.current.currentHP = r->hp;
+	e->stats.base.mp = e->stats.current.currentMP = r->mp;
+	e->stats.base.off = REGISTERED_STAT(r->offense);
+	e->stats.base.def = REGISTERED_STAT(r->defense);
+	e->stats.base.speed = REGISTERED_STAT(r->speed);
+	e->stats.base.brain = REGISTERED_STAT(r->brains);
+	/* the field already shows it as it was (npcSpeciesType): its techniques now, before the battle loads their effects,
+	 * and no change of form later (weInit) */
+	if (e->entity.type == registeredSpecies(r) && weMoves(e->entity.type, moves, weights) > 0) {
+		for (k = 0; k < 4; k++) {
+			e->stats.base.moves[k] = moves[k];
+			e->stats.base.movesPrio[k] = weights[k];
+		}
+		BTL_WE.formed = 1;
+	}
+	return late;
+}
+
+/* MOD (departed partner): its name over its bar (ENEMY_BAR_NAME below). Written to a row of the text area no battle
+ * text uses, in a tick (the render pass cannot write VRAM), and again now and then: other code may clear the area. */
+#define DEPARTED_NAME_ROW 0x30
+static void departedNameTick(void)
+{
+	RECT area;
+	char name[20];
+	int32_t w;
+
+	if (BTL_WE.challenge != 2 || BTL_WE.departed == NULL || (BTL_WE.nameW != 0 && (++BTL_WE.nameTick & 31) != 0)) return;
+	if (departedNamed(BTL_WE.departed)) {
+		memcpy(name, BTL_WE.departed->name, 12);
+		name[12] = name[13] = '\0';
+	} else { /* never named: its species' whole name */
+		strncpy(name, DIGIMON_NAME(registeredSpecies(BTL_WE.departed)), sizeof(name) - 1);
+		name[sizeof(name) - 1] = '\0';
+	}
+	setRECT(&area, 0, DEPARTED_NAME_ROW, 0x90, 12);
+	clearTextSubArea(&area);
+	drawString(name, 0, DEPARTED_NAME_ROW);
+	w = measureStringMode(name, FIT_VANILLA);
+	BTL_WE.nameW = w < 1 ? 1 : w > 0x90 ? 0x90 : w;
+}
+
+static void departedNameRender(DigimonEntity *d, int32_t x, int32_t y)
+{
+	if (BTL_WE.nameW <= 0 || d != weEnemy(1)) return;
+	x += 25 - BTL_WE.nameW / 2;
+	if (x < -156 - MOD_EDGE) x = -156 - MOD_EDGE;
+	if (x + BTL_WE.nameW > 156 + MOD_EDGE) x = 156 + MOD_EDGE - BTL_WE.nameW;
+	renderString(0, x, y < -96 ? y + 9 : y - 22, BTL_WE.nameW, 12, 0, DEPARTED_NAME_ROW, 7, 1);
+}
+#define ENEMY_BAR_NAME(d, x, y) departedNameRender(d, x, y)
 
 /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
  * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
@@ -3464,8 +3568,12 @@ static int32_t modChallengeBattle(void)
 
 	MOD_CHALLENGE_NO_BAG = 0;
 	BTL_WE.challenge = 0;
+	BTL_WE.departed = NULL;
+	BTL_WE.formed = 0;
+	BTL_WE.nameW = 0;
 	if (BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED] < 0) return 0x10000;
 	k = readPStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED]); /* 1 or 2: the first or the second pool's challenger */
+	if (k == DEPARTED_ARMED) return modDepartedBattle();
 	if (k != 1 && k != 2) return 0x10000;
 	BTL_WE.challenge = 1; /* MOD (wild evolution): never in a challenge */
 	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
@@ -3570,6 +3678,7 @@ int32_t BTL_battleMain(void)
 		}
 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
 		weTick(); /* MOD (wild evolution): before the fighters, so a freeze holds them on this tick */
+		departedNameTick(); /* MOD (departed partner) */
 		BTL_tickPartnerAI();
 		BTL_tickEnemyAI();
 		BTL_tickFighterStates();

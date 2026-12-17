@@ -41,6 +41,31 @@ typedef struct {
 
 #define REGISTERED_WIDE_TAG 0xD7
 
+/* MOD (departed partner): a partner that dies is kept as a registration (DOOA_keepDeparted,
+ * dooa.c), marked in the last byte of its name (the name ends at name[12] at the latest; a registration made by the
+ * player writes 0 there). The newest one also waits: the trigger is set, and the story's spirit in Overdell Cemetery
+ * fights as it (battle_main.c, BTL_CHALLENGE_ARMED = DEPARTED_ARMED) until it is beaten. */
+#define REGISTERED_SAVE_OFFSET	0x700 /* SAVE_FILE.saves[0].battleRegistrationData (main_menu.c checks it) */
+#define REGISTERED_COUNT	40
+#define REGISTERED_DEPARTED	0x80 /* name[13]: kept by the game when the partner died */
+#define REGISTERED_WAITING	0x40 /* name[13]: the one whose spirit waits */
+#define DEPARTED_TRIGGER	634 /* story/core/engine.dws departed_waits (0x200 + 122, a species with no raised flag) */
+#define DEPARTED_OUT_TRIGGER	635 /* departed_out: on a map load, set at night while one waits (the cemetery's setup tests it) */
+#define DEPARTED_ARMED		3
+/* Its life, for the memorial: days lived (7 bits), cups won (6) and battles won (10), kept in bits the registration
+ * does not use: the low 6 of name[13], discipline above its 7 bits and the two top bits of Offense, Defense, Speed and
+ * Brains (at most 9999). Every reader of a registration takes these fields through REGISTERED_STAT and
+ * REGISTERED_DISCIPLINE. The living partner's battles and cups count in a saved wide register (departedLifeCount). */
+#define REGISTERED_STAT(v)		((v) & 0x3FFF)
+#define REGISTERED_DISCIPLINE(v)	((v) & 0x7F)
+#define DEPARTED_LIFE_WREG	9  /* saved: battles won (low 10 bits) and cups won (high 6) of the partner's life */
+#define DEPARTED_SHOWN_WREG	60 /* not saved: 1 + the registration the text names ({partner}, {digimon 111}), 0 none */
+#define DEPARTED_HERE_WREG	59 /* not saved: the cemetery's NPC was loaded as the one that waits (npcSpeciesType) */
+#define DEPARTED_PSTAT		111 /* scratch, written by the routines: 1 a registration is shown; 112 its days, 113 its cups, 114 1 it has a name of its own, 115 its level, 116 its highest stat (0 offense, 1 defense, 2 brains, 3 speed, 4 HP, 5 MP) */
+#define DEPARTED_SCREEN		35 /* Overdell Cemetery */
+#define DEPARTED_NPC		37 /* the species of the story's NPC there (arcs/challenges/bakemon.py) */
+#define DEPARTED_NIGHT(h)	((h) >= 20 || (h) < 5)
+
 /* MOD (wide registered species): the species a registered Digimon fights as; 0 for an empty slot */
 static inline int32_t registeredSpecies(const RegisteredDigimon *r)
 {
@@ -50,6 +75,28 @@ static inline int32_t registeredSpecies(const RegisteredDigimon *r)
 	}
 	return r->digimonId;
 }
+
+static inline uint32_t departedLife(const RegisteredDigimon *r)
+{
+	return ((uint8_t)r->name[13] & 0x3F) | (((uint16_t)r->discipline >> 7) << 6) | (((uint16_t)r->offense >> 14) << 15) |
+	       (((uint16_t)r->defense >> 14) << 17) | (((uint16_t)r->speed >> 14) << 19) | (((uint16_t)r->brains >> 14) << 21);
+}
+#define DEPARTED_DAYS(life)	((life) & 0x7F)
+#define DEPARTED_CUPS(life)	(((life) >> 7) & 0x3F)
+#define DEPARTED_WINS(life)	(((life) >> 13) & 0x3FF)
+
+RegisteredDigimon *departedWaiting(void); /* the registration whose spirit waits, NULL none (mod_species.c) */
+RegisteredDigimon *departedShown(void);
+/* A typed name is two bytes a letter and a species' name ASCII: a partner the player did not name was kept with its
+ * species' name, cut to the record's 12 bytes. It is shown with the species' whole name instead. */
+static inline int32_t departedNamed(const RegisteredDigimon *r)
+{
+	return ((uint8_t)r->name[0] & 0x80) != 0;
+}
+void departedShow(int32_t mode);
+int32_t departedGhost(int32_t type); /* this species, on this screen, is the spirit that waits: drawn half-transparent */
+#define DEPARTED_GHOST_ATTR	0x40000000 /* GsDOBJ2.attribute: semi-transparent, half the model and half what is behind */
+void departedLifeCount(int32_t cup);
 
 typedef struct {
 	uint8_t fighters[2][5];

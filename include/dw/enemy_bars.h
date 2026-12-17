@@ -108,5 +108,8 @@ static void renderEnemyHeadHP(DigimonEntity *d, FighterData *fighter)
 	/* Four digits as the original (9999); five only past it, extending left. */
 	digits = (max > 9999 || hp > 9999) ? 5 : 4;
 	drawEntityText(0, digits, x + ENEMY_BAR_W - 22 - (digits - 4) * 9, y - 9, hp, 7);
+#ifdef ENEMY_BAR_NAME
+	ENEMY_BAR_NAME(d, x, y); /* MOD (departed partner) */
+#endif
 }
 #endif

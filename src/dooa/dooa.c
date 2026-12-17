@@ -30,6 +30,12 @@
 #include <dw/vecmath.h>
 #include <dw/world_object.h>
 #include <dw/mod_wide.h>
+#include <dw/vs.h> /* MOD (departed partner) */
+#include <dw/level.h>
+#include <dw/lang.h>
+#include <dw/chinese.h>
+#include <dw/sjis.h>
+#include <dw/mod_rules.h>
 
 #define DOOA_MMD_BUFFER		EVO_MMD_ADDR
 #define DOOA_SHARD_BUFFER	DOOA_SHARD_ADDR
@@ -981,6 +987,57 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
  * "vanilla_as" (Pabumon Punimon's, Pichimon and YukimiBotamon Botamon's, Nyokimon Yuramon's), the inherited share
  * on top as for any egg.
  */
+/* MOD (departed partner, vs.h): the partner that is about to be reborn is kept as a registration, as the VS menu's
+ * REGISTER writes it (registerBattleData), in the first empty slot; with none, over an older departed one; with none of
+ * those either, nothing is kept. Never the slot the VS unlock writes. It is the one that waits from now on, whatever
+ * its level. Here, in the rebirth overlay, so the resident heap pays nothing. */
+extern uint8_t SAVE_FILE[];
+static void DOOA_keepDeparted(void)
+{
+	RegisteredDigimon *recs = (RegisteredDigimon *)(SAVE_FILE + REGISTERED_SAVE_OFFSET), *rec = NULL, *old = NULL, *r;
+	BaseStats *base = &PARTNER_ENTITY.digimonEntity.stats.base;
+	int32_t i, type = PARTNER_ENTITY.digimonEntity.entity.type, end;
+	uint32_t life = SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG], days = PARTNER_PARA.age;
+
+	SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG] = 0; /* the next partner's life starts */
+	if (days > 0x7F) days = 0x7F;
+	life = days | ((life >> 10) << 7) | ((life & 0x3FF) << 13); /* vs.h departedLife: days, cups, battles */
+	if (!isValidDigimonType(type)) return;
+	for (i = 0; i < REGISTERED_COUNT; i++) {
+		r = &recs[i];
+		if (i == MOD_VS_UNLOCK[4]) continue;
+		if (r->digimonId == 0) {
+			if (rec == NULL) rec = r;
+		} else if ((uint8_t)r->name[13] & REGISTERED_DEPARTED) {
+			if (old == NULL || ((uint8_t)old->name[13] & REGISTERED_WAITING)) old = r;
+		}
+	}
+	if (rec == NULL && (rec = old) == NULL) return;
+	for (i = 0; i < REGISTERED_COUNT; i++) {
+		if (recs[i].digimonId != 0 && ((uint8_t)recs[i].name[13] & REGISTERED_DEPARTED)) recs[i].name[13] &= (char)~REGISTERED_WAITING;
+	}
+	rec->hp = base->hp;
+	rec->mp = base->mp;
+	rec->offense = REGISTERED_STAT(base->off) | (((life >> 15) & 3) << 14);
+	rec->defense = REGISTERED_STAT(base->def) | (((life >> 17) & 3) << 14);
+	rec->speed = REGISTERED_STAT(base->speed) | (((life >> 19) & 3) << 14);
+	rec->brains = REGISTERED_STAT(base->brain) | (((life >> 21) & 3) << 14);
+	rec->discipline = REGISTERED_DISCIPLINE(PARTNER_PARA.discipline) | (((life >> 6) & 0x1FF) << 7);
+	rec->digimonId = type < 256 ? type : getOriginalType(type);
+	rec->wideId = type;
+	rec->wideCheck = rec->digimonId;
+	rec->wideTag = REGISTERED_WIDE_TAG;
+	memcpy(rec->name, PARTNER_ENTITY.name, 0xe);
+	if (MOD_LANG_IS_ZH(MOD_LANG)) zhRegisterName(rec->name, type);
+	/* the name ends on a whole character in 12 bytes: the 14th is the mark */
+	for (end = 0; end < 12 && rec->name[end]; ) end += isAsciiEncoded(rec->name + end) ? 1 : 2;
+	rec->name[end > 12 ? 11 : end] = '\0';
+	rec->name[12] = '\0';
+	rec->name[13] = (char)(REGISTERED_DEPARTED | REGISTERED_WAITING | (life & 0x3F));
+	memcpy(rec->moves, base->moves, 3);
+	setTrigger(DEPARTED_TRIGGER);
+}
+
 static void eggHatchStats(int32_t type)
 {
 	ReincarnationStats *row;
@@ -1085,6 +1142,7 @@ void DOOA_tickRebirth(int32_t instanceId)
 			while (seq->isModelLoading != 0) {
 				tickFileReadQueue(0);
 			}
+			DOOA_keepDeparted(); /* MOD (departed partner): while it still is the one that died */
 			reincarnatePartner((int32_t)ENTITY_TABLE[1], &PARTNER_ENTITY.digimonEntity.stats, &PARTNER_PARA, eggBabyType(seq->eggSlot));
 			eggHatchStats(eggBabyType(seq->eggSlot));
 			waitForSoundBufferLoading(3);

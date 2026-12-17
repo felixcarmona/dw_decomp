@@ -35,6 +35,7 @@ int32_t modWalkBattleGate(void); /* MOD (walk form), model.c */
 #include <dw/utils.h>
 #include <dw/version.h>
 #include <dw/screen.h>
+#include <dw/vs.h> /* MOD (departed partner) */
 
 extern int16_t CURRENT_SEQ_FONT;
 extern int16_t CURRENT_SEQ_TRACK;
@@ -1718,9 +1719,10 @@ void scriptInstruction64to7E(op)
 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
 			SCRIPT_TEXTBOX_MODE = 0;
 			longjmp(SCRIPT_JMP_BUF, 2);
-		case 0x04:
+		case 0x04: /* MOD (departed partner): departed_next, departed_spirit, departed_close */
 		case 0x05:
 		case 0x11:
+			departedShow(byteArg1 == 0x11 ? 2 : byteArg1 - 4);
 			break;
 		case 0x0c:
 			byteArg1 = readPStat(0xfe);

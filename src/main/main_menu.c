@@ -253,6 +253,8 @@ SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
                          4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
                          4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
 SAVE_LAYOUT_CHECK(recordsFit, SAVE_RECORDS_MAX <= SAVE_INLINE_BYTES);
+SAVE_LAYOUT_CHECK(registeredOffset, __builtin_offsetof(SaveFile, saves[0].battleRegistrationData) == REGISTERED_SAVE_OFFSET &&
+                  sizeof(((SavegamePayload *)0)->battleRegistrationData) == REGISTERED_COUNT * sizeof(RegisteredDigimon)); /* MOD (departed partner) */
 SAVE_LAYOUT_CHECK(inlinePadding, sizeof(((RegisteredDigimon *)0)->unk24) == 28 &&
                   __builtin_offsetof(RegisteredDigimon, unk24) == 0x24 && sizeof(RegisteredDigimon) == 0x40);
 

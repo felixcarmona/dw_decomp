@@ -30,6 +30,7 @@
 #include <dw/utils.h>
 #include <dw/vecmath.h>
 #include <dw/version.h>
+#include <dw/vs.h>
 
 int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
 #include <text/main/map.h>
@@ -4234,6 +4235,9 @@ void loadMap(int16_t mapId)
 	setupOffset = *offsets++;
 	/* MOD (weather): what the setup tests to place the Digimon that come out with a weather */
 	writePStat(PSTAT_WEATHER, modWeatherAt(mapId));
+	/* MOD (departed partner): what the cemetery's setup tests to place the spirit, set at night while one waits */
+	if (DEPARTED_NIGHT(HOUR) && isTriggerSet(DEPARTED_TRIGGER)) setTrigger(DEPARTED_OUT_TRIGGER);
+	else unsetTrigger(DEPARTED_OUT_TRIGGER);
 	result = loadMapSetup((int32_t *)(GENERAL_BUFFER_PTR + setupOffset));
 	clearMapObjects(MAP_TILE_DATA.objects);
 
