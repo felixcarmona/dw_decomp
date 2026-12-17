@@ -147,6 +147,7 @@ void duelInit(Duel *d, const DuelCard *cards, int32_t cardCount, const uint16_t 
 		s->active = DUEL_CARD_NONE;
 		s->hp = 0;
 		s->points = s->kos = s->weak = 0;
+		s->quirk = 0;
 	}
 	d->turn = (uint8_t)(duelRandom(d) >> 16 & 1);
 	/* both players start with a full hand, so the second one chooses its fighter knowing its cards too */
@@ -596,7 +597,10 @@ static void duelGuess(const Duel *d, int32_t p, int32_t skill, int32_t *weight)
 static int32_t duelAiButton(Duel *d, int32_t p, int32_t skill)
 {
 	int32_t weight[DUEL_BUTTONS], value[DUEL_BUTTONS], i, j, best, second, roll;
+	int32_t quirk = d->side[p].quirk;
 
+	if (DUEL_Q_FAVOURITE(quirk) && duelRoll(d, 100) < DUEL_Q_FONDNESS(quirk))
+		return DUEL_Q_FAVOURITE(quirk) - 1; /* its favourite, whatever the odds say */
 	duelGuess(d, p, 0, weight);
 	if (skill == 0) {
 		roll = duelRoll(d, 100);
@@ -632,12 +636,16 @@ static int32_t duelAiButton(Duel *d, int32_t p, int32_t skill)
 
 static int32_t duelAiSupport(Duel *d, int32_t p, int32_t skill)
 {
+	/* by the habit: how often a careless player plays one, and what a card must win to be spent */
+	static const uint8_t CARELESS[4] = { 30, 60, 15, 5 };
+	static const uint8_t RESERVE[4] = { 40, 5, 90, 160 };
 	int32_t q = p ^ 1, weight[DUEL_BUTTONS], best = DUEL_SUPPORT_NONE, bestValue = 0, slot, j;
-	int32_t base = 0, hand = duelHandCount(d, p);
+	int32_t base = 0, hand = duelHandCount(d, p), habit = DUEL_Q_SUPPORTS(d->side[p].quirk);
 
 	if (skill == 0) {
 		slot = duelRoll(d, DUEL_HAND_SIZE);
-		return duelRoll(d, 100) < 30 && d->side[p].hand[slot] != DUEL_CARD_NONE ? slot : DUEL_SUPPORT_NONE;
+		return duelRoll(d, 100) < CARELESS[habit] && d->side[p].hand[slot] != DUEL_CARD_NONE ? slot :
+		       DUEL_SUPPORT_NONE;
 	}
 	duelGuess(d, p, skill, weight);
 	for (slot = -1; slot < DUEL_HAND_SIZE; slot++) {
@@ -665,7 +673,7 @@ static int32_t duelAiSupport(Duel *d, int32_t p, int32_t skill)
 			continue;
 		}
 		/* a card spent as support is a card that will not evolve or fight */
-		value -= base + 40 + duelKeepValue(d, p, d->side[p].hand[slot]) / 2;
+		value -= base + RESERVE[habit] + duelKeepValue(d, p, d->side[p].hand[slot]) / 2;
 		if (value > bestValue) {
 			bestValue = value;
 			best = slot;
@@ -731,7 +739,7 @@ void duelAiAct(Duel *d, int32_t p, int32_t skill)
 				    c->colour == a->colour && s->points < c->cost)
 					wanted = 1;
 			}
-			if (wanted || full || skill == 0) {
+			if (wanted || full || skill == 0 || (s->quirk & DUEL_Q_FEEDER)) {
 				for (slot = 0; slot < DUEL_HAND_SIZE; slot++) {
 					if (s->hand[slot] == DUEL_CARD_NONE)
 						continue;

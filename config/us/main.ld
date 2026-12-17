@@ -1044,6 +1044,8 @@ ASSERT(OVL_READ_END(.BTL) <= LOAD_AREA_END, "BTL overlay overflows the load area
 ASSERT(OVL_READ_END(.STD) <= LOAD_AREA_END, "STD overlay overflows the load area")
 ASSERT(OVL_READ_END(.VS) <= LOAD_AREA_END, "VS overlay overflows the load area")
 ASSERT(OVL_READ_END(.KAR) <= LOAD_AREA_END, "KAR overlay overflows the load area")
+/* MOD (card duels): its code ends below the work memory of its screen (memmap.h OVL_DUEL_TIM) */
+ASSERT(OVL_READ_END(.DUEL) <= OVL_DUEL_TIM, "DUEL overlay reaches its work memory")
 ASSERT(OVL_READ_END(.EVL) <= LOAD_AREA_END, "EVL overlay overflows the load area")
 /* MOD: readFile loads whole sectors; FISH/DOO2 start at OVL_FISH_BASE (the shard scratch grew the overlay) */
 ASSERT(ADDR(.EVL) + ((SIZEOF(.EVL) + 0x7FF) & ~0x7FF) <= OVL_FISH_BASE, "EVL overlay (in whole sectors) overlaps FISH")

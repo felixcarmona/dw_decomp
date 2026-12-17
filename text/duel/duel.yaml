@@ -1,0 +1,338 @@
+DUEL:
+  strings:
+    DUEL_STR_TURN:
+      ja: "Turn %d"
+      en_us: "Turn %d"
+      en_eu: "Turn %d"
+    DUEL_STR_YOU:
+      ja: "You"
+      en_us: "You"
+      en_eu: "You"
+    DUEL_STR_RIVAL:
+      ja: "Rival"
+      en_us: "Rival"
+      en_eu: "Rival"
+    DUEL_STR_DECK:
+      ja: "Deck %d"
+      en_us: "Deck %d"
+      en_eu: "Deck %d"
+    DUEL_STR_HP:
+      ja: "HP %d"
+      en_us: "HP %d"
+      en_eu: "HP %d"
+    DUEL_STR_EP:
+      ja: "EP %d"
+      en_us: "EP %d"
+      en_eu: "EP %d"
+    DUEL_STR_KOS:
+      ja: "KO %d"
+      en_us: "KO %d"
+      en_eu: "KO %d"
+    DUEL_STR_PH_PLACE:
+      ja: "Place a Digimon"
+      en_us: "Place a Digimon"
+      en_eu: "Place a Digimon"
+    DUEL_STR_PH_EVOLVE:
+      ja: "Evolve or feed a card"
+      en_us: "Evolve or feed a card"
+      en_eu: "Evolve or feed a card"
+    DUEL_STR_PH_ATTACK:
+      ja: "Choose your attack"
+      en_us: "Choose your attack"
+      en_eu: "Choose your attack"
+    DUEL_STR_PH_SUPPORT:
+      ja: "Choose a support card"
+      en_us: "Choose a support card"
+      en_eu: "Choose a support card"
+    DUEL_STR_PH_RIVAL:
+      ja: "Rival's turn"
+      en_us: "Rival's turn"
+      en_eu: "Rival's turn"
+    DUEL_STR_PH_BATTLE:
+      ja: "Battle!"
+      en_us: "Battle!"
+      en_eu: "Battle!"
+    DUEL_STR_OPT_BATTLE:
+      ja: "Battle!"
+      en_us: "Battle!"
+      en_eu: "Battle!"
+    DUEL_STR_OPT_NEWHAND:
+      ja: "New hand"
+      en_us: "New hand"
+      en_eu: "New hand"
+    DUEL_STR_OPT_TOP:
+      ja: "Top of deck"
+      en_us: "Top of deck"
+      en_eu: "Top of deck"
+    DUEL_STR_OPT_NONE:
+      ja: "No support"
+      en_us: "No support"
+      en_eu: "No support"
+    DUEL_STR_BTN_CIRCLE:
+      ja: "○"
+      en_us: "○"
+      en_eu: "○"
+    DUEL_STR_BTN_TRIANGLE:
+      ja: "△"
+      en_us: "△"
+      en_eu: "△"
+    DUEL_STR_BTN_CROSS:
+      ja: "×"
+      en_us: "×"
+      en_eu: "×"
+    DUEL_STR_ATTACK_ROW:
+      ja: "%s %d"
+      en_us: "%s %d"
+      en_eu: "%s %d"
+    DUEL_STR_INFO_STATS:
+      ja: "HP %d  EP %d  +%d"
+      en_us: "HP %d  EP %d  +%d"
+      en_eu: "HP %d  EP %d  +%d"
+    DUEL_STR_INFO_COST:
+      ja: "%s - %s"
+      en_us: "%s - %s"
+      en_eu: "%s - %s"
+    DUEL_STR_INFO_ATK:
+      ja: "%s%d  %s%d  %s%d"
+      en_us: "%s%d  %s%d  %s%d"
+      en_eu: "%s%d  %s%d  %s%d"
+    DUEL_STR_LV_R:
+      ja: "Rookie"
+      en_us: "Rookie"
+      en_eu: "Rookie"
+    DUEL_STR_LV_C:
+      ja: "Champion"
+      en_us: "Champion"
+      en_eu: "Champion"
+    DUEL_STR_LV_U:
+      ja: "Ultimate"
+      en_us: "Ultimate"
+      en_eu: "Ultimate"
+    DUEL_STR_LV_M:
+      ja: "Mega"
+      en_us: "Mega"
+      en_eu: "Mega"
+    DUEL_STR_COL_FIRE:
+      ja: "Fire"
+      en_us: "Fire"
+      en_eu: "Fire"
+    DUEL_STR_COL_ICE:
+      ja: "Ice"
+      en_us: "Ice"
+      en_eu: "Ice"
+    DUEL_STR_COL_NATURE:
+      ja: "Nature"
+      en_us: "Nature"
+      en_eu: "Nature"
+    DUEL_STR_COL_DARK:
+      ja: "Dark"
+      en_us: "Dark"
+      en_eu: "Dark"
+    DUEL_STR_COL_RARE:
+      ja: "Rare"
+      en_us: "Rare"
+      en_eu: "Rare"
+    DUEL_STR_M_PLACED:
+      ja: "%s enters!"
+      en_us: "%s enters!"
+      en_eu: "%s enters!"
+    DUEL_STR_M_EVOLVED:
+      ja: "Evolved into %s!"
+      en_us: "Evolved into %s!"
+      en_eu: "Evolved into %s!"
+    DUEL_STR_M_FED:
+      ja: "Evolution points +%d"
+      en_us: "Evolution points +%d"
+      en_eu: "Evolution points +%d"
+    DUEL_STR_M_NEWHAND:
+      ja: "A new hand"
+      en_us: "A new hand"
+      en_eu: "A new hand"
+    DUEL_STR_M_R_PLACED:
+      ja: "Rival: %s enters!"
+      en_us: "Rival: %s enters!"
+      en_eu: "Rival: %s enters!"
+    DUEL_STR_M_R_EVOLVED:
+      ja: "Rival evolves: %s!"
+      en_us: "Rival evolves: %s!"
+      en_eu: "Rival evolves: %s!"
+    DUEL_STR_M_R_FED:
+      ja: "Rival feeds a card"
+      en_us: "Rival feeds a card"
+      en_eu: "Rival feeds a card"
+    DUEL_STR_M_R_NEWHAND:
+      ja: "Rival takes a new hand"
+      en_us: "Rival takes a new hand"
+      en_eu: "Rival takes a new hand"
+    DUEL_STR_M_R_THINKS:
+      ja: "The rival is choosing..."
+      en_us: "The rival is choosing..."
+      en_eu: "The rival is choosing..."
+    DUEL_STR_M_CHOICES:
+      ja: "You %s   Rival %s"
+      en_us: "You %s   Rival %s"
+      en_eu: "You %s   Rival %s"
+    DUEL_STR_M_SUPPORT:
+      ja: "Support: %s"
+      en_us: "Support: %s"
+      en_eu: "Support: %s"
+    DUEL_STR_M_NO_SUPPORT:
+      ja: "No support cards"
+      en_us: "No support cards"
+      en_eu: "No support cards"
+    DUEL_STR_M_JAMMED:
+      ja: "%s: no effect"
+      en_us: "%s: no effect"
+      en_eu: "%s: no effect"
+    DUEL_STR_M_HIT:
+      ja: "%s: %d damage!"
+      en_us: "%s: %d damage!"
+      en_eu: "%s: %d damage!"
+    DUEL_STR_M_MISS:
+      ja: "%s: no damage"
+      en_us: "%s: no damage"
+      en_eu: "%s: no damage"
+    DUEL_STR_M_KO:
+      ja: "%s is knocked out!"
+      en_us: "%s is knocked out!"
+      en_eu: "%s is knocked out!"
+    DUEL_STR_M_CANT:
+      ja: "Not enough evolution points"
+      en_us: "Not enough evolution points"
+      en_eu: "Not enough evolution points"
+    DUEL_STR_M_WIN:
+      ja: "You win the duel!"
+      en_us: "You win the duel!"
+      en_eu: "You win the duel!"
+    DUEL_STR_M_PRIZE:
+      ja: "You win! Prize: %s"
+      en_us: "You win! Prize: %s"
+      en_eu: "You win! Prize: %s"
+    DUEL_STR_M_LOSE:
+      ja: "You lose the duel"
+      en_us: "You lose the duel"
+      en_eu: "You lose the duel"
+    DUEL_STR_M_DRAW:
+      ja: "The duel is a draw"
+      en_us: "The duel is a draw"
+      en_eu: "The duel is a draw"
+    DUEL_STR_ED_TITLE:
+      ja: "My deck %d/%d"
+      en_us: "My deck %d/%d"
+      en_eu: "My deck %d/%d"
+    DUEL_STR_ED_ROW:
+      ja: "%d/%d %s"
+      en_us: "%d/%d %s"
+      en_eu: "%d/%d %s"
+    DUEL_STR_ED_HELP:
+      ja: "Start: done"
+      en_us: "Start: done"
+      en_eu: "Start: done"
+    DUEL_STR_ED_HELP2:
+      ja: "Select: undo"
+      en_us: "Select: undo"
+      en_eu: "Select: undo"
+    DUEL_STR_ED_NEED:
+      ja: "A deck holds %d cards"
+      en_us: "A deck holds %d cards"
+      en_eu: "A deck holds %d cards"
+    DUEL_STR_ED_ADD:
+      ja: "Add"
+      en_us: "Add"
+      en_eu: "Add"
+    DUEL_STR_ED_REMOVE:
+      ja: "Remove"
+      en_us: "Remove"
+      en_eu: "Remove"
+    DUEL_STR_ED_PAGE:
+      ja: "Page"
+      en_us: "Page"
+      en_eu: "Page"
+    DUEL_STR_X_NONE:
+      ja: "-"
+      en_us: "-"
+      en_eu: "-"
+    DUEL_STR_X_COUNTER:
+      ja: "%s Counter"
+      en_us: "%s Counter"
+      en_eu: "%s Counter"
+    DUEL_STR_X_ZERO:
+      ja: "%s to 0"
+      en_us: "%s to 0"
+      en_eu: "%s to 0"
+    DUEL_STR_X_FIRST:
+      ja: "First strike"
+      en_us: "First strike"
+      en_eu: "First strike"
+    DUEL_STR_X_DRAIN:
+      ja: "Drain"
+      en_us: "Drain"
+      en_eu: "Drain"
+    DUEL_STR_X_CRASH:
+      ja: "Crash"
+      en_us: "Crash"
+      en_eu: "Crash"
+    DUEL_STR_X_JAM:
+      ja: "Jamming"
+      en_us: "Jamming"
+      en_eu: "Jamming"
+    DUEL_STR_X_TRIPLE:
+      ja: "x3 vs %s"
+      en_us: "x3 vs %s"
+      en_eu: "x3 vs %s"
+    DUEL_STR_S_NONE:
+      ja: "No effect"
+      en_us: "No effect"
+      en_eu: "No effect"
+    DUEL_STR_S_POWER:
+      ja: "Attack +%d"
+      en_us: "Attack +%d"
+      en_eu: "Attack +%d"
+    DUEL_STR_S_POWER_BTN:
+      ja: "%s +%d"
+      en_us: "%s +%d"
+      en_eu: "%s +%d"
+    DUEL_STR_S_WEAKEN:
+      ja: "Foe attack -%d"
+      en_us: "Foe attack -%d"
+      en_eu: "Foe attack -%d"
+    DUEL_STR_S_HEAL:
+      ja: "HP +%d"
+      en_us: "HP +%d"
+      en_eu: "HP +%d"
+    DUEL_STR_S_ZERO_BTN:
+      ja: "Foe %s to 0"
+      en_us: "Foe %s to 0"
+      en_eu: "Foe %s to 0"
+    DUEL_STR_S_FIRST:
+      ja: "Strike first"
+      en_us: "Strike first"
+      en_eu: "Strike first"
+    DUEL_STR_S_DOUBLE_LOW:
+      ja: "x2 at half HP"
+      en_us: "x2 at half HP"
+      en_eu: "x2 at half HP"
+    DUEL_STR_S_HAND:
+      ja: "+%d per hand card"
+      en_us: "+%d per hand card"
+      en_eu: "+%d per hand card"
+    DUEL_STR_S_SILENCE:
+      ja: "Cancel %s effect"
+      en_us: "Cancel %s effect"
+      en_eu: "Cancel %s effect"
+    DUEL_STR_S_DOUBLE_VS:
+      ja: "x2 vs %s"
+      en_us: "x2 vs %s"
+      en_eu: "x2 vs %s"
+    DUEL_STR_S_UNDERDOG:
+      ja: "x2 vs higher level"
+      en_us: "x2 vs higher level"
+      en_eu: "x2 vs higher level"
+    DUEL_STR_S_POINTS:
+      ja: "EP +%d"
+      en_us: "EP +%d"
+      en_eu: "EP +%d"
+    DUEL_STR_S_SAME_COLOUR:
+      ja: "+%d if same colour"
+      en_us: "+%d if same colour"
+      en_eu: "+%d if same colour"

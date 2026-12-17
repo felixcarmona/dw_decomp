@@ -85,10 +85,11 @@ typedef struct DuelCard {
 	uint8_t cross;   /* enum DuelCross */
 	uint8_t support; /* enum DuelSupport */
 	uint8_t arg;     /* the support's amount, colour or level */
-	uint8_t flags;   /* bit 0: the row is a card */
+	uint8_t flags;   /* bit 0: the row is a card; bit 1: kept out of the rivals' decks and the prizes */
 } DuelCard;
 
 #define DUEL_CARD_REAL 1
+#define DUEL_CARD_KEPT 2
 
 enum DuelPhase {
 	DUEL_PHASE_PLACE,   /* the turn's player has no fighter: duelPlace or duelMulligan */
@@ -119,6 +120,7 @@ typedef struct DuelSide {
 	uint8_t support;  /* hand slot, DUEL_SUPPORT_DECK or DUEL_SUPPORT_NONE */
 	uint8_t supportSet;
 	uint16_t supportCard; /* the card played as support, once it is known */
+	uint8_t quirk;        /* the computer's habits (DUEL_Q_*): its deck's spare byte; set after duelInit */
 } DuelSide;
 
 typedef struct Duel {
@@ -178,7 +180,13 @@ int32_t duelResolve(Duel *d, DuelExchange *out);
 #define DUEL_COPIES_MAX 4
 int32_t duelDeckLegal(const DuelCard *cards, int32_t cardCount, const uint16_t *deck);
 
-/* The computer's player. `skill` 0 plays at random among sensible moves, 1 plays the odds, 2 also reads the rival. */
+/* The computer's player. `skill` 0 plays at random among sensible moves, 1 plays the odds, 2 also reads the rival.
+ * Its habits are the side's `quirk` byte (a rival's row of tools/card_duel.py RIVALS); 0 plays as reckoned: */
+#define DUEL_Q_FAVOURITE(q) ((q) & 3)                 /* 1..3: a button it likes (circle, triangle, cross); 0 none */
+#define DUEL_Q_FONDNESS(q) (((q) >> 2 & 3) * 20 + 20) /* how often it presses that button at once, percent */
+#define DUEL_Q_SUPPORTS(q) ((q) >> 4 & 3)             /* support cards: 0 as reckoned, 1 freely, 2 saved, 3 hoarded */
+#define DUEL_Q_FEEDER 0x40                            /* feeds a card every turn it does not evolve */
+#define DUEL_Q_LESSON 0x80                            /* the guided duel: the screen gives hints and no prize */
 void duelAiAct(Duel *d, int32_t player, int32_t skill);
 
 #endif

@@ -950,6 +950,27 @@ SECTIONS
 	}
 
 	/*
+	 * MOD (card duels, docs/mods/card-duels.md): the duel's rules and screen, read by callDigimonRoutine's
+	 * routine 20 where the curling overlay goes (the two never run together).
+	 */
+	OVERLAY OVL_DUEL_BASE : NOCROSSREFS
+	{
+		.DUEL {
+			duel_START = .;
+			BUILD_DIR/src/duel/duel.c.o(.text.*);
+			BUILD_DIR/src/duel/duel_rules.c.o(.text.*);
+			BUILD_DIR/src/duel/duel.c.o(.rodata .rodata.*);
+			BUILD_DIR/src/duel/duel_rules.c.o(.rodata .rodata.*);
+			BUILD_DIR/src/duel/duel.c.o(.data .data.*);
+			BUILD_DIR/src/duel/duel_rules.c.o(.data .data.*);
+			. = ALIGN(., 4);
+			BUILD_DIR/src/duel/duel.c.o(.bss .bss.* .sbss .sbss.* COMMON);
+			BUILD_DIR/src/duel/duel_rules.c.o(.bss .bss.* .sbss .sbss.* COMMON);
+			. = ALIGN(., 4);
+		}
+	}
+
+	/*
 	 * MOD (menu overlay, docs/mods/memory.md "The menu overlay"): main_menu.c's code that only runs while a card menu
 	 * is open (the title's menus, new game and continue, the save and load screens of the title, the save machine,
 	 * the sleep save and the game-clear save), read by loadMenuOverlay where each opens. The functions are named
