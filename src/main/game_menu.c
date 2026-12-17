@@ -3792,7 +3792,7 @@ static int32_t moveGridCell(int32_t id)
 	if (id == 0x30) {
 		id = 0x2c;
 	} else if (id == 0x39) {
-		id = 0x37;
+		id = 0x36; /* 0x37's cell: ids past 0x30 sit one back */
 	} else if (id > 0x30) {
 		id--;
 	}
