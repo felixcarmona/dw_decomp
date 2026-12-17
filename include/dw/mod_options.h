@@ -94,6 +94,7 @@ extern int32_t MOD_OPT_QUICK_BATTLE; /* QUICK BATTLE START: a field battle start
 extern int32_t MOD_OPT_WALK_ROOKIE; /* WALK AS ROOKIE: option byte 6 bit 0x20, 1 = on (default 0) */
 extern int32_t MOD_OPT_STRENGTH; /* DANGER ALERT: marks over wild Digimon in the field (clock.c), 1 = shown; saved inverted in option byte 6 bit 0x40 */
 extern int32_t MOD_OPT_WILD_EVO; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c), 1 = on; saved inverted in option byte 6 bit 0x10 */
+extern int32_t MOD_OPT_WEATHER; /* WEATHER: the outdoor screens' weather (overworld.c), 1 = on; saved inverted in option byte 6 bit 0x04 */
 extern int32_t MOD_OPT_DAMAGE_COLORS; /* DAMAGE COLORS: damage numbers blue/red by type advantage (entity_text.c), 1 = on; saved inverted in option byte 6 bit 0x08 */
 /* the damage `dmg` that `attacker` deals `defender` with the difficulty (`partner`: the partner's entity) */
 #define MOD_DIFF_DAMAGE(attacker, defender, partner, dmg)                                                              \

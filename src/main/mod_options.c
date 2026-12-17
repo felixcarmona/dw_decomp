@@ -80,6 +80,7 @@ int32_t MOD_OPT_QUICK_BATTLE = 1;
 int32_t MOD_OPT_WALK_ROOKIE = 0; /* WALK AS ROOKIE: the field shows the partner's Rookie, a fight its real form; OFF by default */
 int32_t MOD_OPT_STRENGTH = 1; /* DANGER ALERT: a mark above each wild Digimon in the field (mod_strength.c), ON */
 int32_t MOD_OPT_WILD_EVO = 1; /* WILD EVOLVE: wild Digimon can evolve mid-battle (battle_main.c weInit), ON */
+int32_t MOD_OPT_WEATHER = 1; /* WEATHER: rain, storm, blizzard, mist and sandstorm on the outdoor screens (overworld.c modWeatherOf), ON */
 int32_t MOD_OPT_DAMAGE_COLORS = 1; /* DAMAGE COLORS: type advantage colours the damage number (entity_text.c), ON */
 int32_t MOD_STORY_ARRIVE = 0;
 

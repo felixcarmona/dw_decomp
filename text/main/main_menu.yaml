@@ -413,6 +413,9 @@ MOD_OPTIONS:
     MOD_OPT_STR_COLORS:
       ja: "DAMAGE COLORS"
       en_us: "DAMAGE COLORS"
+    MOD_OPT_STR_WEATHER:
+      ja: "WEATHER"
+      en_us: "WEATHER"
     MOD_OPT_STR_FONT:
       ja: "FONT"
       en_us: "FONT"

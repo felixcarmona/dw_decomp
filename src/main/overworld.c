@@ -645,7 +645,7 @@ int32_t modWeatherOf(void)
 	uint32_t climate;
 	uint32_t draw;
 
-	if (entry->flags & 0x40) { /* no day and night: indoors */
+	if (!MOD_OPT_WEATHER || (entry->flags & 0x40)) { /* switched off in OPTIONS; no day and night: indoors */
 		return 0;
 	}
 	if (isNewScreen(CURRENT_SCREEN)) {
