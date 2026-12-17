@@ -9,6 +9,7 @@
 #include <dw/item.h>
 #include <dw/line.h>
 #include <dw/params.h>
+#include <dw/partner.h>
 #include <dw/types.h>
 #include <dw/ui.h>
 #include <dw/version.h>
@@ -564,6 +565,11 @@ void renderInventoryTop(int16_t boxId)
 				color = 8;
 			} else {
 				color = ITEM_PARA[type].itemColor + 5;
+			}
+			/* MOD: the partner's favourite food is gold here as in the Square care list (mod_feed.c) */
+			if (ITEM_FUNCTIONS[type] == (ItemFunction)handleFood &&
+			    type == RAISE_ROW(PARTNER_ENTITY.digimonEntity.entity.type).favoriteFood) {
+				color = 4; /* TEXT_COLORS: gold */
 			}
 			renderString(color, (i & 1) ? x + 0xad : x + 0x1d,
 			             y + 0xa + (i / 2) * 0x12, 0x60, 0xc,
