@@ -1103,6 +1103,27 @@ static void duelSheet(int32_t id, int32_t x, int32_t y)
 }
 
 /* Every text of the table as it stands, and the pictures it needs. */
+/* The practice duel (a rival with DUEL_Q_LESSON): the ribbon says what to do instead of the phase's words, two hints
+ * taking turns where the phase has two things to learn */
+static const char *duelHint(const Duel *d)
+{
+	int32_t second = (DS.anim >> 7) & 1;
+
+	if (d->phase == DUEL_PHASE_ATTACK) {
+		return second ? DUEL_STR_H_SHEET : DUEL_STR_H_ATTACK;
+	}
+	if (d->phase == DUEL_PHASE_SUPPORT) {
+		return duelSupportTurn(d) == 0 ? DUEL_STR_H_SUPPORT : DUEL_STR_H_SHEET;
+	}
+	if (d->turn != 0) {
+		return DUEL_STR_H_SHEET;
+	}
+	if (d->phase == DUEL_PHASE_PLACE) {
+		return DUEL_STR_H_PLACE;
+	}
+	return second ? DUEL_STR_H_EVOLVE : DUEL_STR_H_FEED;
+}
+
 static void duelCompose(void)
 {
 	const Duel *d = &DS.duel;
@@ -1140,8 +1161,14 @@ static void duelCompose(void)
 		/* the end's words, large: duelDrawTable shows them */
 		duelText(C_BIG, d->winner == 0 ? DUEL_STR_M_WIN : d->winner == 1 ? DUEL_STR_M_LOSE : DUEL_STR_M_DRAW,
 		         d->winner == 0 ? COL_TITLE : d->winner == 1 ? COL_RED : COL_WHITE);
+		if (d->side[1].quirk & DUEL_Q_LESSON) { /* the practice's last hint, under the account */
+			duelText(C_MSG, DUEL_STR_H_RESULT, COL_TITLE);
+			duelView(C_MSG, 160 - DS.cellW[C_MSG] / 2, 226);
+		}
 	} else if (DS.msg[0] != 0 && (DS.ui != UI_PLAY || DS.msgTimer != 0)) {
 		duelCell(C_MSG, DS.msg, DS.msgColour);
+	} else if (DS.ui == UI_PLAY && (d->side[1].quirk & DUEL_Q_LESSON)) {
+		duelCell(C_MSG, duelHint(d), COL_WHITE);
 	} else {
 		duelCell(C_MSG, phase, COL_TITLE);
 	}
