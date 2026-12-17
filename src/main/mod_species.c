@@ -751,7 +751,7 @@ int32_t getDigimonVballId(int32_t type)
 	if (((uint32_t)type < NUM_ORIGINAL_DIGIMON && !isRecordOriginal(type)) || (rec = getSpeciesRecord(type)) == NULL) {
 		return DIGIMON_VBALL_SOUND_ID[type];
 	}
-	return rec->vballId;
+	return rec->vballId | (rec->vballHigh << 8);
 }
 
 extern uint8_t SPECIES_BATTLE_MUSIC[NUM_ORIGINAL_DIGIMON];

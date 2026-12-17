@@ -191,11 +191,11 @@ typedef struct {
 	uint16_t texFile;		/* 0x048 SPECIES_TEX_* */
 	uint16_t texSectors;		/* 0x04A 9 (0x4800 bytes) */
 	int16_t originalType;		/* 0x04C getOriginalType: technique effect offsets, aura, condition icons */
-	uint8_t vballId;		/* 0x04E VBALL voice */
+	uint8_t vballId;		/* 0x04E VBALL voice, low byte */
 	uint8_t vlallId;		/* 0x04F VLALL voice (partners) */
 	uint16_t flags;			/* 0x050 SPECIES_FLAG_* */
 	uint8_t battleMusic;		/* 0x052 battle track (font 0x21) as a wild enemy: SPECIES_BATTLE_MUSIC */
-	uint8_t reserved53;
+	uint8_t vballHigh;		/* 0x053 VBALL voice, high byte: voices past 255 */
 	SkeletonBone bones[SPECIES_MAX_BONES]; /* 0x054 para.boneCount used */
 	/* partner block (SPECIES_FLAG_PARTNER) */
 	RaiseData raise;		/* 0x0D4 */
