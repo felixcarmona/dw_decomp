@@ -1277,13 +1277,16 @@ uint8_t routine;
 		SOME_SCRIPT_SYNC_BIT = 0;
 		break;
 	case 12:
+	case 15:
 		/* MOD: an evolution the partner has to have earned. The target (any id) comes in a wide register; it starts
 		   only when the options allow the species, its model fits and the partner has the stats the target asks for.
-		   p254 tells the script: 1 started, 0 refused. */
+		   p254 tells the script: 1 started, 0 refused. Routine 15 is routine 10 for any id: forced, so it does not
+		   ask for the stats, but the options and the model still decide. */
 		i = scriptEvolutionTarget();
 		writePStat(PSTAT_254, 0);
 		if (modSpeciesAllowed(i) && isPartnerModelFit(i) &&
-		    (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS)) {
+		    (routine == 15 ||
+		     (evoRequirementsMet(PARTNER_ENTITY.digimonEntity.entity.type, i, 0, 0) & EVO_MET_STATS))) {
 			EVOLUTION_TARGET = i;
 			partnerSetState(13);
 			writePStat(PSTAT_254, 1);
