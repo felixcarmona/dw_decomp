@@ -44,6 +44,7 @@
 /* Overlay bases (config/us/overlay.ld) */
 #define OVL_MOV_BASE		0x80010000	/* videos */
 #define OVL_BTL_BASE		0x80052AE0	/* BTL, STD, VS: TIM + TMD prefix, then code */
+#define OVL_MENU_BASE		0x80052000	/* MENU (card menus) and CARD_DATA: right above SAVE_EXT, world scratch */
 #define OVL_KAR_BASE		0x80053800
 #define OVL_EVL_BASE		0x80060000	/* EVL, ENDI, EAB */
 #define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
@@ -90,9 +91,9 @@
  * the title's TIMs end at 0x8002F000, the world keeps only the TFS ring below WORLD_SCRATCH_START.
  * It is above every sound bank staged at GENERAL_BUFFER (the largest: an ESALL chunk of 124 sectors,
  * to 0x8004E000; SB.VHB to 0x8004D000), the evolution model area (EVO_MMD_ADDR, to 0x80048800) and
- * DOOA_SHARD, and below the battle prefix (0x80052AE0). (A battle's EFE heap covers it: no card
- * operation runs in a battle.) The Cheats menu also keeps its lists' sort keys here while it is open
- * (LAB_KEYS, mod_lab_menu.inc); prepareSaveFile clears the extension before it writes one.
+ * DOOA_SHARD, and below the menu overlay (OVL_MENU_BASE, main.ld checks it; it ends exactly there). (A battle's EFE
+ * heap covers it: no card operation runs in a battle.) The Cheats menu also keeps its lists' sort keys here while it
+ * is open (LAB_KEYS, mod_lab_menu.inc); prepareSaveFile clears the extension before it writes one.
  */
 /* NPC CD reads are sector-rounded; compact in field scratch, then copy to
  * the heap. Never retain a pointer here. Drained sound staging may reuse it. */

@@ -506,7 +506,7 @@ void modSetLanguage(int32_t lang)
 	 * language it had then: read it again, in the new language's copy (modLangFile), or the menus stay in the old one
 	 * while the executable's cuts of them (YES_NO_PIECES, YES_NO_CROPS) are already the new one's ("Yes N" / "o").
 	 * Every caller runs from MENU_REL (the language picker, OPTIONS, the options read from the card or a save), so
-	 * that is the overlay at OVL_BTL_BASE. The copies differ only in their strings (tools/langpatch.py overlay checks
+	 * that is the overlay at OVL_MENU_BASE. The copies differ only in their strings (tools/langpatch.py overlay checks
 	 * the code), so the code that called this is read again byte for byte; its data are constant but the lab's text
 	 * (mod_lab.c), which nothing holds across a language change.
 	 */
