@@ -24,3 +24,24 @@ MESSAGES:
     MAIN_D_80122DF4:
       ja: メダルがおくられました！
       en_us: recors, they sent a Medal!
+# MOD (tamer perks): the line under "Tamer level went up/down": the perk of that level with the value it has now (%d),
+# ours, keyed so a text source can translate it (key main.TAMER_STR_PERK_*). `storage: define`: a literal where
+# src/main/tamer.c uses it. A line fits the award box (240 dots).
+MOD_TAMER_PERKS:
+  storage: define
+  strings:
+    TAMER_STR_PERK_RECOVERY:
+      ja: "Recovery on the move: %d%% an hour"
+      en_us: "Recovery on the move: %d%% an hour"
+    TAMER_STR_PERK_LINE:
+      ja: "Fishing line strength: +%d"
+      en_us: "Fishing line strength: +%d"
+    TAMER_STR_PERK_BITS:
+      ja: "Bits from battles: +%d%%"
+      en_us: "Bits from battles: +%d%%"
+    TAMER_STR_PERK_LEARN:
+      ja: "Learning techniques: +%d%%"
+      en_us: "Learning techniques: +%d%%"
+    TAMER_STR_PERK_LIFE:
+      ja: "Lifespan at birth: +%d h"
+      en_us: "Lifespan at birth: +%d h"

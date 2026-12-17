@@ -5,6 +5,7 @@
 #include <dw/caps.h> /* MOD (caps) */
 #include <dw/combat.h>
 #include <dw/entity.h>
+#include <dw/level.h>
 #include <dw/font.h>
 #include <dw/graphics.h>
 #include <dw/ids.h>
@@ -282,7 +283,9 @@ void battleMoveLearning(void)
 			continue;
 		}
 
-		if (MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] > randomLimit(100)) {
+		/* MOD (tamer perks): the perk's points on top of a chance the technique has (none stays none) */
+		j = MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx];
+		if (j != 0 && j + modTamerPerk(MOD_TL_PERK_LEARN) > randomLimit(100)) {
 			learnableMoves[count++] = moveId;
 		}
 	}
@@ -358,6 +361,7 @@ void handleBattleEndBox(void)
 		bits += BTL_wildEvolveBits(i, NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[i] - 2].bits); /* MOD (wild evolution) */
 	}
 	bits = bits * econPercent(MOD_ECON_BATTLE_BITS) / 100;
+	bits = bits * (100 + modTamerPerk(MOD_TL_PERK_BITS)) / 100; /* MOD (tamer perks): the perk's percent on top */
 	BITS_TO_GAIN = bits > 0xffff ? 0xffff : bits;
 
 	battleStatsGainsAndDrops(droppedItems);

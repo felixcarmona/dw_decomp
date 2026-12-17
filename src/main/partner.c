@@ -861,6 +861,19 @@ static int32_t partnerReviewedWalkCycleEnd(EntityAnim *anim)
 	       anim->animFrame >= 26 && (anim->animFrame - 2) % 24 == 0;
 }
 
+/* MOD (tamer perks): HP and MP back, never past the partner's own (the Health shoe's sum, shared) */
+static uint16_t PERK_RECOVERY_FRAMES;
+
+static void partnerRecover(int32_t hp, int32_t mp)
+{
+	Stats *s = &PARTNER_ENTITY.digimonEntity.stats;
+
+	hp += s->current.currentHP;
+	mp += s->current.currentMP;
+	s->current.currentHP = hp > s->base.hp ? s->base.hp : hp;
+	s->current.currentMP = mp > s->base.mp ? s->base.mp : mp;
+}
+
 void partnerTickWalking(void)
 {
 	EntityAnim *anim;
@@ -988,22 +1001,21 @@ void partnerTickWalking(void)
 	if ((TAMER_ENTITY.entity.anim.animId == 2) &&
 	    (getItemCount(0x25) != 0)) {
 		if (HEALTH_SHOE_FRAMES >= 20) {
-			PARTNER_ENTITY.digimonEntity.stats.current.currentHP += 5;
-			PARTNER_ENTITY.digimonEntity.stats.current.currentMP += 5;
-
-			if (PARTNER_ENTITY.digimonEntity.stats.current.currentHP >
-			    PARTNER_ENTITY.digimonEntity.stats.base.hp) {
-				PARTNER_ENTITY.digimonEntity.stats.current.currentHP =
-					PARTNER_ENTITY.digimonEntity.stats.base.hp;
-			}
-			if (PARTNER_ENTITY.digimonEntity.stats.current.currentMP >
-			    PARTNER_ENTITY.digimonEntity.stats.base.mp) {
-				PARTNER_ENTITY.digimonEntity.stats.current.currentMP =
-					PARTNER_ENTITY.digimonEntity.stats.base.mp;
-			}
+			partnerRecover(5, 5);
 			HEALTH_SHOE_FRAMES = 0;
 		}
 		HEALTH_SHOE_FRAMES++;
+	}
+
+	/* MOD (tamer perks): while the tamer walks or runs, the perk's percent of the partner's HP and MP comes back per game
+	 * hour (1200 frames), a hundredth at a time */
+	if (TAMER_ENTITY.entity.anim.animId == 2 || TAMER_ENTITY.entity.anim.animId == 3) {
+		PERK_RECOVERY_FRAMES += modTamerPerk(MOD_TL_PERK_RECOVERY);
+		if (PERK_RECOVERY_FRAMES >= 1200) {
+			PERK_RECOVERY_FRAMES -= 1200;
+			partnerRecover(PARTNER_ENTITY.digimonEntity.stats.base.hp / 100 + 1,
+			               PARTNER_ENTITY.digimonEntity.stats.base.mp / 100 + 1);
+		}
 	}
 }
 

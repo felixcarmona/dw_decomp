@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <dw/cards.h>
 #include <inline_n.h>
 #include <libetc.h>
@@ -1447,7 +1448,37 @@ uint8_t checkChestCollision(void)
 // clang-format off
 /* MOD (tamer level as data): the chances come from MOD_TAMER_LEVEL (-1 = the event does not exist), tools/balance.py build writes them
  * from content/tables/tamer-level.json */
-int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+int16_t MOD_TAMER_LEVEL[MOD_TAMER_LEVEL_SIZE] = { [0 ... MOD_TAMER_LEVEL_SIZE - 1] = -1 };
+
+/* MOD (tamer perks): the value of a perk at the tamer's level: its second step once reached, else its first, else 0 */
+int32_t modTamerPerk(int32_t slot)
+{
+	int16_t *p = &MOD_TAMER_LEVEL[slot];
+	int32_t level = TAMER_ENTITY.tamerLevel;
+
+	if (p[2] >= 0 && level >= p[2]) {
+		return p[3];
+	}
+	return p[0] >= 0 && level >= p[0] ? p[1] : 0;
+}
+
+/* MOD (tamer perks): under the level's line, the perk the level that was gained or lost holds, with the value it has now */
+static void drawTamerPerkLine(void)
+{
+	static const char *const text[MOD_TL_PERK_COUNT] = { TAMER_STR_PERK_RECOVERY, TAMER_STR_PERK_LINE, TAMER_STR_PERK_BITS,
+		                                             TAMER_STR_PERK_LEARN, TAMER_STR_PERK_LIFE };
+	char buf[64];
+	int32_t level = TAMER_ENTITY.tamerLevel + (TAMER_LEVELS_AWARDED != 1);
+	int32_t i;
+
+	for (i = 0; i < MOD_TL_PERK_COUNT * 2; i++) {
+		if (MOD_TAMER_LEVEL[MOD_TL_PERKS + i * 2] == level) {
+			sprintf(buf, text[i / 2], modTamerPerk(MOD_TL_PERKS + (i / 2) * 4));
+			drawString(buf, 0, 0x84);
+			break;
+		}
+	}
+}
 
 void modTamerLevelEvent(int32_t slot, int32_t amount)
 {
@@ -1906,8 +1937,7 @@ void tamerTickAwardSomething(void)
 				setTextColor(3);
 				drawString(MAIN_D_80122DAC, 0, 0x78);
 			}
-			setTextColor(1);
-			TAMER_SUB_STATE = 4;
+			TAMER_SUB_STATE = 6; /* MOD (tamer perks): the perk's line next frame, as the medal's lines */
 		} else {
 			TAMER_SUB_STATE = 4;
 		}
@@ -1925,6 +1955,11 @@ void tamerTickAwardSomething(void)
 	case 3:
 		drawString(MAIN_D_80122DF4, 0, 0x90);
 		setTextColor(1);
+		TAMER_SUB_STATE = 4;
+		break;
+	case 6: /* MOD (tamer perks) */
+		setTextColor(1);
+		drawTamerPerkLine();
 		TAMER_SUB_STATE = 4;
 		break;
 	case 4:
