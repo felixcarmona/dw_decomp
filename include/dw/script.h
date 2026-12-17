@@ -369,6 +369,7 @@ void playShopSoundOnlyInSavannah(void);
 void setDialogueOwner(int32_t owner);
 void createMonochromonMoodBubble(void);
 void loadShopLibrary(void);
+void modShopOverlayEnsure(void); /* MOD (shop overlay), script_common.c */
 void initializeTextbox(void);
 void closeAllTextboxes(void);
 void triggerBoxCloseFlag(int32_t boxId);
