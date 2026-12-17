@@ -534,6 +534,7 @@ static uint32_t partnerCupTag(int32_t type)
 
 static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t overLevel)
 {
+	int32_t i;
 	int32_t sameLevel;
 	int32_t level;
 	int32_t other;
@@ -544,12 +545,18 @@ static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t o
 		level = typePtr[1];
 		other = typePtr[2];
 		typePtr += 3;
-		while ((type = *typePtr++) < 0xfe) {
+		for (i = 0; (type = typePtr[i]) < 0xfe; i++) {
 			if (type == partnerType) {
 				return 1;
 			}
 		}
-		return cupRuleHolds(level, other, partnerCupTag(partnerType), DIGI_PARA(partnerType).level);
+		if (level != CUP_RULE_LEVEL_OR_LIST) {
+			return cupRuleHolds(level, other, partnerCupTag(partnerType), DIGI_PARA(partnerType).level);
+		}
+		/* MOD (Version 0 Cup): every species of that level, and the list read as an unmarked one as well */
+		if (DIGI_PARA(partnerType).level == other) {
+			return 1;
+		}
 	}
 	if (partnerType < NUM_ORIGINAL_DIGIMON && !isRecordOriginal(partnerType)) { /* MOD (record originals): by level */
 		while ((type = *typePtr++) < 0xfe) {
