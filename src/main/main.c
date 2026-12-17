@@ -3626,6 +3626,9 @@ int32_t main(void)
 				MAIN_STATE = 0;
 				loadStackedTIMFile(MAIN_D_8012CE8C);
 				initializeMusic();
+				/* the questions' last states (lookPageQuiz) are in EVL's tail, which the title reads (runMainMenu)
+				 * and any fight in the world overwrites: read it again, or the result box jumps into the battle's code */
+				loadTitleMenuOverlays();
 				goto cheats_loaded;
 			}
 			goto cheats_title;
