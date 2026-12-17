@@ -1520,7 +1520,8 @@ void EVL_applyEvolution(Entity *entity, Stats *stats, PartnerPara *para, int16_t
 			 * it leaves is inside the field limits */
 			modEvolveStats(&gains->hp, level);
 			if (IS_SCRIPT_PAUSED == 1 && !MOD_PARTNER_LINE.pending && !(MOD_PARTNER_LINE.rewound & (1 << DIGI_PARA(newId).level))) {
-				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg */
+				/* MOD (tamer level as data): the chances are MOD_TAMER_LEVEL's; MOD (partner rewind): once an egg; MOD (no tamer
+				 * level from items): pending is also set by an evolution item (handleEvoItems) */
 				if (DIGI_PARA(newId).level == 4) {
 					modTamerLevelEvent(MOD_TL_EVOLVE_CHAMPION_CHANCE, 1);
 				}

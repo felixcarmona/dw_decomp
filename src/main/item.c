@@ -25,6 +25,7 @@
 #include <dw/types.h>
 #include <dw/version.h>
 #include <dw/caps.h> /* MOD (caps) */
+#include <dw/mod_qol.h> /* MOD (no tamer level from items) */
 #include <dw/world_object.h>
 #include <text/main/item.h>
 
@@ -2278,6 +2279,10 @@ void handleEvoItems(int16_t item)
 	}
 	removeTamerItem();
 	closeInventoryBoxes();
+	/* MOD (no tamer level from items): an item's evolution gives no tamer-level roll. EVL_applyEvolution skips the roll
+	 * while the line's pending is set, and lineArrived clears it: the line's newest form is the one the item leaves,
+	 * never its target, so the evolution is not taken for a rewind */
+	MOD_PARTNER_LINE.pending = 1;
 	tamerSetState(6);
 	partnerSetState(0xd);
 }
