@@ -98,6 +98,20 @@ PSYQ_PLAIN_CODE := libapi libgte libmcrd
 $(BUILD_DIR)/asm/main/data/psyq/%.s.o $(PSYQ_PLAIN_CODE:%=$(BUILD_DIR)/asm/main/psyq/%.s.o): \
 	ASFLAGS += -Wa,--defsym,PLAIN_SECTIONS=1
 
+# MOD (VSync timeout): libetc's v_wait gives up waiting for the next vertical blank after
+# (timeout << 15) turns of its loop. A console or emulator running the CPU faster than the
+# original (an overclock) turns the loop faster and gives up before the blank comes, so every
+# VSync(0) returns early and menu loops run about twice per frame. The library is assembled
+# from a copy whose v_wait shifts by 18 (eight times as many turns); nothing else changes and
+# the code keeps its size. The check fails the build if the line is not there exactly once.
+$(BUILD_DIR)/asm/main/psyq/libetc.s.o: $(BUILD_DIR)/asm/main/psyq/libetc.vwait.s
+	$(assemble)
+
+$(BUILD_DIR)/asm/main/psyq/libetc.vwait.s: $(ASM_DIR)/main/psyq/libetc.s
+	@mkdir -p $(dir $@)
+	sed '/^glabel v_wait$$/,/^endlabel v_wait$$/s/C02B0500 \*\/  sll\( *\)\$$a1, \$$a1, 15$$/802C0500 *\/  sll\1$$a1, $$a1, 18/' $< > $@
+	test "$$(diff $< $@ | grep -c '^>')" = 1
+
 MAIN_ASM_EXCLUDE := shop vs
 
 $(eval $(call unit,MAIN,main))
