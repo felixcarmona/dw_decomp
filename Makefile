@@ -78,7 +78,9 @@ $(shell mkdir -p $(GEN_DIR); printf '#define MOD_LANG_BASE MOD_LANG_%s\n' '$(she
 # MOD (language): the disc files that have a copy per language (docs/mods/language.md), given by tools/build-full.sh:
 # LANG_FILES="NAME.EXT:ES.EXT:EN.EXT ..." (the Spanish copy, the copy with the map signs in English; - for none). Each
 # copy is also a NEW_FILES name. Empty by default: no copies, the files as before. A row is the name's hash and the
-# copies' places among the new files (tools/gen_lang_files.py: 8 bytes, not three names).
+# copies' places in the language file slot (tools/gen_lang_files.py: 7 bytes, not three names). The copies are not
+# resident rows of FILE_OFFSET_TABLE: each language's are the slot's rows (lang_slot.h, src/main/file_table_us.c
+# LANG_SLOT), written with the rest of the language by its LANGxx.BIN.
 LANG_FILES ?=
 
 # MOD (new files): the disc files with names the original never had (a new screen's .MAP/.TFS, models, textures), one
@@ -86,11 +88,8 @@ LANG_FILES ?=
 # tools/build-disc.py --relayout. NEW_FILES="RIFT01.MAP RIFT01.TFS ..." (8.3 upper-case names, given by tools/build-full.sh
 # from the content); empty by default: the table and the executable as before. About 24 bytes of .data per name.
 NEW_FILES ?=
-$(shell mkdir -p $(GEN_DIR); python3 tools/gen_file_table.py $(GEN_DIR)/file_table_new.h --new '$(NEW_FILES)')
-$(shell mkdir -p $(GEN_DIR); printf '#define NUM_NEW_FILES %s\n' '$(words $(NEW_FILES))' > $(GEN_DIR)/file_table_count.h.tmp; \
-	cmp -s $(GEN_DIR)/file_table_count.h.tmp $(GEN_DIR)/file_table_count.h && rm $(GEN_DIR)/file_table_count.h.tmp \
-	|| mv $(GEN_DIR)/file_table_count.h.tmp $(GEN_DIR)/file_table_count.h)
-$(shell python3 tools/gen_lang_files.py $(GEN_DIR)/lang_files.h --lang '$(LANG_FILES)' --new '$(NEW_FILES)' --table src/main/file_table_us.c >&2)
+$(shell mkdir -p $(GEN_DIR); python3 tools/gen_file_table.py $(GEN_DIR)/file_table_new.h --new '$(NEW_FILES)' --lang '$(LANG_FILES)')
+$(shell python3 tools/gen_lang_files.py $(GEN_DIR)/lang_files.h --lang '$(LANG_FILES)' --new '$(NEW_FILES)' --table src/main/file_table_us.c --slot $(GEN_DIR)/lang_slot.h >&2)
 
 # MOD (version): the release's version the title screen and the title menu show in a corner ("v0.1.0"; the project's
 # tools/version.py, given by its tools/build-full.sh). Digits, letters and . + - only, at most 31 characters; empty by
