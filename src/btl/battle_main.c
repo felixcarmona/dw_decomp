@@ -2653,6 +2653,17 @@ int32_t BTL_battleMain(void)
 	writePStat(PSTAT_BATTLE_TIMED_OUT, 0);
 	lateHP = modChallengeBattle(); /* MOD (resident challenges) */
 	BTL_onlineStart(); /* MOD (online battles): before the set-up, which reads the stats and options it replaces */
+	if (BTL_OL.active) { /* a fight before this one left its fighters in the combat data, a game with none fewer: both start
+		 * clean, but for the fighters and both fighters' effect slots (words 1-4 of each FighterData, 90 words): the field
+		 * set them, and its loader (modBattleLoadStep) can have filled them before this or fill them after it */
+		enemies[0] = COMBAT_DATA_PTR->player.entityIds[0];
+		enemies[1] = COMBAT_DATA_PTR->player.entityIds[1];
+		for (fighterIndex = 0; fighterIndex < (int32_t)(sizeof(CombatData) / 4); fighterIndex++) {
+			if (fighterIndex >= 2 * (int32_t)(sizeof(FighterData) / 4) || (uint32_t)(fighterIndex % (sizeof(FighterData) / 4) - 1) >= 4) ((uint32_t *)COMBAT_DATA_PTR)[fighterIndex] = 0;
+		}
+		COMBAT_DATA_PTR->player.entityIds[0] = enemies[0];
+		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
+	}
 	BTL_initializeCombat();
 	BTL_handleBattleIntro();
 	BTL_onlineBegin();
