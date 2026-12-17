@@ -245,9 +245,10 @@ typedef struct {
 SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
 /* Bound every record, including the optional swap and daily pickup bitmap. */
 #define SAVE_RECORDS_MAX (sizeof(SaveExtHead) + 12 * 4 + 4 + 60 + 4 + 32 + 80 + 200 + \
-                         2 * (NUM_DIGIMON / 8) + MOD_OPT_BYTES + 4 + sizeof(MOD_GROUND_PICKED) + 4 + 4 + 8 + CARD_EXTRA_BYTES + 12 + \
-                         4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ - \
-                         (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
+                         2 * (NUM_DIGIMON / 8) + MOD_OPT_BYTES + 4 + sizeof(MOD_GROUND_PICKED) + 4 + 4 + 8 + \
+                         CARD_EXTRA_BYTES /* SAVE_TAG_CARD_COPIES, in the place of SAVE_TAG_CARD_COUNTS */ + 12 + \
+                         4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
+                         4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
 SAVE_LAYOUT_CHECK(recordsFit, SAVE_RECORDS_MAX <= SAVE_INLINE_BYTES);
 SAVE_LAYOUT_CHECK(inlinePadding, sizeof(((RegisteredDigimon *)0)->unk24) == 28 &&
                   __builtin_offsetof(RegisteredDigimon, unk24) == 0x24 && sizeof(RegisteredDigimon) == 0x40);
@@ -5245,7 +5246,8 @@ static void prepareSaveFile(int32_t fromRam)
 		/* Retain the old tag's meaning (an empty location list) for older readers. */
 		p = putRecord(p, SAVE_TAG_GROUND_PICKED, 0, 0);
 		p = putRecord(p, SAVE_TAG_GROUND_PICKUP_BITS, MOD_GROUND_PICKED, sizeof(MOD_GROUND_PICKED));
-		p = putRecord(p, SAVE_TAG_CARD_COUNTS, MOD_CARD_EXTRA, sizeof(MOD_CARD_EXTRA));
+		/* MOD (99 copies): the counts' high parts and the new cards; SAVE_TAG_CARD_COUNTS is no longer written */
+		p = putRecord(p, SAVE_TAG_CARD_COPIES, MOD_CARD_EXTRA, sizeof(MOD_CARD_EXTRA));
 		p = putRecord(p, SAVE_TAG_CARD_STOCK, MOD_CARD_STOCK, sizeof(MOD_CARD_STOCK));
 		p = putRecord(p, SAVE_TAG_TAMER_LOOK, MOD_TAMER_STATE, TAMER_STATE_SIZE); /* MOD (tamer looks) */
 		{ uint8_t line[MOD_LINE_RECORD]; modPartnerLineRecord(line, 0); p = putRecord(p, SAVE_TAG_PARTNER_LINE, line, sizeof(line)); } /* MOD (partner rewind) */
@@ -5532,6 +5534,7 @@ static int32_t isRecordKnown(int32_t tag)
 	case SAVE_TAG_VANILLA_SWAP:
 	case SAVE_TAG_GROUND_PICKED:
 	case SAVE_TAG_CARD_COUNTS:
+	case SAVE_TAG_CARD_COPIES:
 	case SAVE_TAG_CARD_STOCK:
 	case SAVE_TAG_TAMER_LOOK:
 	case SAVE_TAG_PARTNER_LINE:
@@ -5618,7 +5621,10 @@ static void applyRecords(uint8_t *e)
 				MOD_SWAP_TO = readRecord16(d + 2);
 			}
 			break;
-		case SAVE_TAG_CARD_COUNTS:
+		case SAVE_TAG_CARD_COUNTS: /* MOD (99 copies): an older save's four bits a card from 66 on, moved over */
+			for (i = 0; i < 2 * len && i < CARD_COUNTED_END - 66; i++) modCardCount(66 + i, d[i / 2] >> (i & 1) * 4 & 0xf);
+			break;
+		case SAVE_TAG_CARD_COPIES:
 			for (i = 0; i < len && i < CARD_EXTRA_BYTES; i++) MOD_CARD_EXTRA[i] = d[i];
 			break;
 		case SAVE_TAG_CARD_STOCK:
