@@ -237,7 +237,7 @@ void handleBattleInjury(void)
 	hpRatio = (100 * PARTNER_ENTITY.digimonEntity.stats.current.currentHP) / PARTNER_ENTITY.digimonEntity.stats.base.hp;
 	chance = PARTNER_PARA.tiredness - hpRatio;
 	roll = randomLimit(100);
-	if (roll < chance) {
+	if (roll < chance && PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
 		PARTNER_PARA.condition |= 0x20;
 	}
 }

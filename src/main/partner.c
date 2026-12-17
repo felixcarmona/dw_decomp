@@ -272,7 +272,9 @@ void partnerTickNormal(void)
 	partnerTickCollision();
 	partnerTickWalking();
 	tickConditions();
-	tickPoopingMechanic();
+	if (PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner): no poop */
+		tickPoopingMechanic();
+	}
 	tickPoopDetection();
 	handleConditionBubble();
 }

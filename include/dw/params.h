@@ -13,6 +13,11 @@
 #define CONDITION_INJURED	(1 << 5)
 #define CONDITION_SICK		(1 << 6)
 
+/* MOD (care-free partner): a partner of this species needs no care: it is never sleepy, tired, hungry, poopy, injured
+ * or sick, eats no food and cannot be praised or scolded (its discipline is fixed by its species' care rules) */
+#define MOD_CARE_FREE_SPECIES	289
+#define MOD_CARE_FREE_NEEDS	(CONDITION_SLEEPY | CONDITION_TIRED | CONDITION_HUNGRY | CONDITION_POOPY | CONDITION_INJURED | CONDITION_SICK)
+
 typedef struct {
 #if !VERSION_IS(EU)
 	char name[20];
