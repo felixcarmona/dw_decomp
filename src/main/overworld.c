@@ -593,16 +593,17 @@ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
  *
  * What the weather is comes from the calendar alone: every four game hours each climate draws again, from the date,
  * so the answer needs no state, is the same on every screen of a region and survives a save. A screen has a climate
- * when it has a day and night cycle: the original areas by their name (MapEntry.loadingName), a new screen by its
- * record's flags (SCREEN_FLAG_CLIMATE). Everything is drawn without textures (lines, tiles and shaded sheets over the
- * picture) and each particle's place is a function of its number and the time, so nothing is kept per particle either.
+ * when it has a day and night cycle (and Overdell Cemetery, which has none): the original areas by their name
+ * (MapEntry.loadingName), a new screen by its record's flags (SCREEN_FLAG_CLIMATE). Everything is drawn without
+ * textures (lines, tiles and shaded sheets over the picture) and each particle's place is a function of its number and
+ * the time, so nothing is kept per particle either.
  */
 #define SCREEN_FLAG_CLIMATE_SHIFT 4 /* ScreenRecordHead.flags bits 4-7: the climate of a new screen */
 
 /* the climate of each original area, two per byte (low nibble first): 0 none, 1 temperate, 2 jungle, 3 mountain,
  * 4 desert, 5 savanna, 6 cold, 7 misty woods, 8 wasteland */
 static const uint8_t MOD_AREA_CLIMATE[35] = {
-	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x00, 0x00, 0x00, 0x03, /* 0-19 */
+	0x11, 0x11, 0x21, 0x32, 0x30, 0x33, 0x00, 0x00, 0x00, 0x83, /* 0-19 */
 	0x44, 0x44, 0x04, 0x00, 0x00, 0x25, 0x31, 0x06, 0x01, 0x47, /* 20-39 */
 	0x26, 0x11, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x08, 0x02, /* 40-59 */
 	0x00, 0x00, 0x00, 0x00, 0x11,                               /* 60-69 */
@@ -705,7 +706,9 @@ int32_t modWeatherAt(int32_t screen)
 	uint32_t climate;
 	uint32_t draw;
 
-	if (!MOD_OPT_WEATHER || (entry->flags & 0x40)) { /* switched off in OPTIONS; no day and night: indoors */
+	/* switched off in OPTIONS; no day and night: indoors. Overdell Cemetery (area 19, screen 35) is outdoors without
+	 * day and night: it has its climate all the same */
+	if (!MOD_OPT_WEATHER || ((entry->flags & 0x40) && (uint8_t)entry->loadingName != 19)) {
 		return 0;
 	}
 	if (isNewScreen(screen)) {
