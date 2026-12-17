@@ -400,6 +400,9 @@ int32_t tickScript(void)
 				openSellCardMenu();
 			}
 			break;
+		case 3:
+			buyFarmFood(); /* MOD (amounts): the meat farm's counter */
+			break;
 		case 11:
 			tickItemKeeper();
 			break;
@@ -476,7 +479,6 @@ int32_t tickScript(void)
 				longjmp(SCRIPT_JMP_BUF, 2);
 			}
 			/* fall through */
-		case 3:
 		case 4:
 		case 5:
 		case 12:
@@ -1650,6 +1652,7 @@ void scriptInstruction64to7E(op)
 		case 0x00:
 		case 0x01:
 		case 0x02:
+		case 0x03: /* MOD (amounts): the meat farm's counter */
 		case 0x06:
 		case 0x08:
 		case 0x09:
@@ -1659,7 +1662,7 @@ void scriptInstruction64to7E(op)
 		case 0x12:
 		case 0x2f:
 			/* MOD (shop overlay): these routines run code from the SHOP slot (script_common.c) */
-			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
+			if (byteArg1 == 0x01 || byteArg1 == 0x02 || byteArg1 == 0x03 || byteArg1 == 0x09 || byteArg1 == 0x0a || byteArg1 == 0x0b ||
 			    byteArg1 == 0x0e || (byteArg1 == 0x08 && isTriggerSet(TRIGGER_3))) {
 				modShopOverlayEnsure();
 			}
@@ -1715,7 +1718,6 @@ void scriptInstruction64to7E(op)
 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
 			SCRIPT_TEXTBOX_MODE = 0;
 			longjmp(SCRIPT_JMP_BUF, 2);
-		case 0x03:
 		case 0x04:
 		case 0x05:
 		case 0x11:

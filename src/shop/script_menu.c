@@ -781,6 +781,61 @@ void rollCardPack(void)
 	}
 }
 
+/*
+ * MOD (amounts): routine 3, the meat farm's counter (libraries/s207): p247 the food, p248 its price in hundreds of
+ * bits. Asks how many (at most what the bits buy and the stack holds), charges and gives them. p249 is how many were
+ * bought (0: none); TRIGGER_0, the script's "did not fit", is set when the inventory takes none.
+ */
+void buyFarmFood(void)
+{
+	int32_t i;
+	int32_t n;
+	int32_t room;
+
+	switch (SCRIPT_STATE_2) {
+	case 0:
+		SHOP_ITEM_TYPE = readPStat(PSTAT_247);
+		SHOP_ITEM_PRICE = readPStat(PSTAT_248) * 100;
+		/* as giveItem: the item's own stack, else a free slot */
+		room = 0;
+		for (i = 0; i < INVENTORY.size; i++) {
+			if (INVENTORY.types.array[i] == SHOP_ITEM_TYPE) {
+				room = econCap(MOD_ECON_STACK_CAP, 255) - INVENTORY.amounts.array[i];
+				break;
+			}
+			if (INVENTORY.types.array[i] == ITEM_NONE) {
+				room = econCap(MOD_ECON_STACK_CAP, 255);
+			}
+		}
+		n = MONEY / SHOP_ITEM_PRICE;
+		if (n > room) {
+			n = room;
+		}
+		writePStat(PSTAT_249, 0);
+		unsetTrigger(0);
+		if (n <= 0) {
+			setTrigger(0);
+			ACTIVE_INSTRUCTION = 0;
+			break;
+		}
+		MAX_SHOP_AMOUNT = n > 99 ? 99 : n;
+		openAmountBox(5);
+		SCRIPT_STATE_2 = 1;
+		SCRIPT_TEXTBOX_MODE = 0;
+		break;
+	case 9:
+		MONEY -= SHOP_AMOUNT * SHOP_ITEM_PRICE;
+		UPDATE_SHOP_BIT_BOX = 1;
+		giveItem(SHOP_ITEM_TYPE, SHOP_AMOUNT);
+		writePStat(PSTAT_249, SHOP_AMOUNT);
+		/* fallthrough */
+	case 8:
+		setInputRepeatMask(0);
+		ACTIVE_INSTRUCTION = 0;
+		break;
+	}
+}
+
 void openBuyCardMenu(void)
 {
 	uint8_t owner = readPStat(PSTAT_254);
@@ -3519,12 +3574,13 @@ void renderNamingUnderscore(uint8_t boxId, int16_t x, int16_t y, int16_t w)
  *   2, card packs (rollCardPack): "Card pack", the price, the amount and what they cost; ✕ goes to case 9, △ to 8
  *   3, cards for merit and 4, items for merit (openMeritShop): as 2 with the card or the item; ✕ goes to case 8 or 0xc,
  *      △ back to the list, which stays open behind the box
+ *   5, the meat farm's food (buyFarmFood): as 4; ✕ goes to case 9, △ to 8
  * The text is one row (ITEM_MENU_SUB_TEXTBOX_LINE: the dialogue box's spare page), in columns: the name at 0, the price at
  * 0x60, the amount at 0x9c and the cost at 0xb4 (as the shop's).
  */
 static uint8_t AMOUNT_KIND;
-static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc };
-static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1 };
+static const uint8_t AMOUNT_CONFIRM_STATE[] = { 0, 0, 9, 8, 0xc, 9 };
+static const uint8_t AMOUNT_CANCEL_STATE[] = { 0, 0, 8, 1, 1, 8 };
 
 static uint8_t *amountName(uint8_t *out, char *name)
 {
