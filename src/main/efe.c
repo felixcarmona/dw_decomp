@@ -611,7 +611,7 @@ int32_t addEntityParticleFX(Entity *owner, int32_t timer)
 	}
 	fx = &ENTITY_PARTICLE_FX_DATA[i];
 	fx->timer = timer;
-	fx->boneId = ((int32_t)rand() % (DIGI_PARA(owner->type).boneCount - 1)) + 1;
+	fx->boneId = ((int32_t)rand() % (DIGI_PARA(modShownType(owner)).boneCount - 1)) + 1;
 	fx->unk8 = 0;
 	fx->owner = owner;
 	addObject(0x502, i, tickEntityParticleFX, renderEntityParticleFX);
@@ -633,7 +633,7 @@ void tickEntityParticleFX(int32_t id)
 		return;
 	}
 	if ((fx->timer % 4) == 0) {
-		fx->boneId = (rand() % (DIGI_PARA(fx->owner->type).boneCount - 1)) + 1;
+		fx->boneId = (rand() % (DIGI_PARA(modShownType(fx->owner)).boneCount - 1)) + 1;
 		fx->unk8 = rand() % 9;
 	}
 	fx->timer--;

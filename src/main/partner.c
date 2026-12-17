@@ -838,7 +838,7 @@ void partnerTickDying2(void)
  * stationary, but may yield to a slow-follow request at any field tick. */
 static int32_t partnerReviewedIdleMayWalk(EntityAnim *anim)
 {
-	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+	int32_t type = modShownType(&PARTNER_ENTITY.digimonEntity.entity); /* MOD (walk form): the model's clips */
 	return (type == 189 || type == 201) && anim->animId == 0 &&
 	       anim->frameCount == 73;
 }
@@ -848,7 +848,7 @@ static int32_t partnerReviewedIdleMayWalk(EntityAnim *anim)
  * complete native head/tail acting continues during ordinary slow following. */
 static int32_t partnerReviewedWalkCycleEnd(EntityAnim *anim)
 {
-	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+	int32_t type = modShownType(&PARTNER_ENTITY.digimonEntity.entity); /* MOD (walk form): the model's clips */
 	/* Other long imported field walks yield to a pending navigation or needs
 	 * change after 24 logic ticks, reusing animation state: no timer, no allocation. */
 	if (type >= 180 && type != 189 && type != 201 &&

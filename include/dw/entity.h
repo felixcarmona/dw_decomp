@@ -135,4 +135,19 @@ extern TamerEntity TAMER_ENTITY;
 extern PartnerEntity PARTNER_ENTITY;
 extern NPCEntity NPC_ENTITIES[8];
 
+/*
+ * MOD (walk form): WALK AS ROOKIE draws the partner in the field as its Rookie. entity.type stays the real species
+ * (care, evolution, saves read it); MOD_PARTNER_SHOWN is the species whose model PARTNER_MODEL_BUFFER holds when it is
+ * not the partner's own (0 otherwise). Whatever walks the bones against the skeleton (render, animation, bone
+ * counts) asks modShownType; model.c.
+ */
+extern int16_t MOD_PARTNER_SHOWN;
+int32_t modShownType(Entity *e);
+void modWalkReal(int32_t hold);	/* the partner's own model back (hold: until the next screen) */
+void modWalkTick(void);		/* the world, the tamer free to walk: the Rookie, when it is due */
+void modWalkScreen(int32_t apply);
+void modWalkBattle(void);		/* loadBattleData: the real model, whatever started the battle */
+int32_t modWalkBattleGate(void);	/* SCRIPT_OP_START_BATTLE: 1 while the change back plays in the field */
+void modWalkDrain(void);		/* no background read of the walk stage left in flight */	/* loadMap: 0 before the screen's overlays, 1 at its end (the Rookie again) */
+
 #endif

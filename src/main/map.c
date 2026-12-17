@@ -4222,6 +4222,8 @@ void loadMap(int16_t mapId)
 
 	MapEntry *entry = getScreenEntry(mapId); /* MOD (screens beyond 255): MAP_ENTRIES or the record */
 
+	modWalkDrain(); /* MOD (walk form): no read lands in the world scratch after this */
+
 	offsets = (int32_t *)GENERAL_BUFFER_PTR;
 	if (SKIP_MAP_FILE_READ == 0) {
 		buildMapPath(path, entry->filename, MAP_FILE_EXT_MAP, mapId);
@@ -4284,10 +4286,12 @@ void loadMap(int16_t mapId)
 	initializePartnerWaypoint();
 	initializeTamerWaypoints();
 	MOD_BTL_PRELOAD_BLOCKED = 0; /* MOD (quick battle start): the overlays these read block it again */
+	modWalkScreen(0); /* MOD (walk form): a new screen; its overlays may ask for the real model again */
 	checkFishingMap(CURRENT_SCREEN, 0);
 	checkCurlingMap(CURRENT_SCREEN);
 	checkShopMap(CURRENT_SCREEN);
 	checkArenaMap(CURRENT_SCREEN);
+	modWalkScreen(1); /* MOD (walk form): the Rookie, behind the loading card */
 
 	SKIP_MAP_FILE_READ = 0;
 }
@@ -6308,7 +6312,7 @@ void calculateBoneMatrix(Entity *entity, int32_t boneId, MATRIX *out)
 	GsCOORDINATE2 *coord;
 	GsCOORDINATE2 *bone;
 
-	if (boneId >= DIGI_PARA(entity->type).boneCount) {
+	if (boneId >= DIGI_PARA(modShownType(entity)).boneCount) {
 		boneId = 0;
 	}
 

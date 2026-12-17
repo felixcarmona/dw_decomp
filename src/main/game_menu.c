@@ -2176,6 +2176,7 @@ void tickTriangleMenu(void)
 	case 3:
 		closeUIBoxIfOpen(0);
 		if (UI_BOX_DATA[0].frame == 0) {
+			modWalkReal(0); /* MOD (walk form): the status page shows the partner's own form */
 			createMenuBox(1, -0x96, -0x59, 300, 0xbe, 0,
 			              tickDigimonMenu, renderDigimonMenu);
 			clearTextArea();
@@ -7166,7 +7167,7 @@ int8_t entityId;
 	type = entity->type;
 	anim = entity->anim.animId;
 	pos = entity->posData;
-	count = DIGI_PARA(type).boneCount;
+	count = DIGI_PARA(modShownType(entity)).boneCount;
 	modInterpUnapplyEntity(entityId); /* MOD (fps): its own position */
 	savedPos = pos->location;
 	savedRot = pos->rotation;

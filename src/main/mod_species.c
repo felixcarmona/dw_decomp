@@ -289,7 +289,7 @@ static int32_t isSpeciesInUse(int32_t type)
 	int32_t i;
 
 	if (PARTNER_ENTITY.digimonEntity.entity.type == type || EVOLUTION_TARGET == type ||
-	    EVO_SEQUENCE_DATA.digimonId == type) {
+	    EVO_SEQUENCE_DATA.digimonId == type || MOD_PARTNER_SHOWN == type) { /* MOD (walk form): the Rookie drawn */
 		return 1;
 	}
 	for (i = 0; i < 5; i++) {
@@ -993,7 +993,7 @@ int32_t modProbeRam(void)
 /* From the partner's normal field tick: once for each species, while nothing else is reading */
 void refreshColdCache(void)
 {
-	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+	int32_t type = modShownType(&PARTNER_ENTITY.digimonEntity.entity); /* MOD (walk form): the model's, not the partner's */
 	char *file;
 	int32_t sector;
 	int32_t size;
@@ -1043,6 +1043,9 @@ extern uint8_t TAMER_MODEL_BUFFER[];
 void uploadModelTexture(void *textureData, void *component);
 void modSmoothMapReset(void);
 uint8_t MOD_TAMER_STATE[TAMER_STATE_SIZE] __attribute__((section(".sbss"), aligned(4)));
+/* MOD (walk form): model.c's WALK AS ROOKIE state (that file's small data is not linked) */
+int16_t MOD_PARTNER_SHOWN;
+int16_t MOD_WALK_SWAP_VBLANKS;
 static uint32_t TAMER_COLD_READY;	/* the entry the buffer's tail holds */
 static uint16_t TAMER_COLD_SECTOR;	/* 0: the loaded tamer has no cold entries */
 static uint8_t TAMER_COLD_CACHED;
@@ -1509,14 +1512,14 @@ uint8_t *loadColdAnimation(void *ent, uint32_t entry, int32_t animId)
 	}
 	offset = (entry & 0xFFFF) * 4;
 	length = ((entry >> 16) & 0x7FFF) * 4;
-	if (entity->type == MOD_COLD_CACHE_TYPE && offset + length <= COLD_CACHE_SECTORS << 11) {
+	if (modShownType(entity) == MOD_COLD_CACHE_TYPE && offset + length <= COLD_CACHE_SECTORS << 11) { /* MOD (walk form) */
 		return COLD_CACHE + offset;
 	}
 	if (entry == COLD_READY && animId == COLD_PENDING_ANIM && !COLD_READ_BUSY) {
 		MOD_COLD_PENDING = 0;
 		return COLD_ANIM_BUFFER + (offset & 0x7FF);
 	}
-	if (!getDigimonModelRef(entity->type, &file, &sector, &size) || file == NULL) {
+	if (!getDigimonModelRef(modShownType(entity), &file, &sector, &size) || file == NULL) {
 		return NULL;
 	}
 	count = ((offset & 0x7FF) + length + 0x7FF) >> 11;

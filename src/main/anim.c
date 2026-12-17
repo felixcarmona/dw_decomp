@@ -85,7 +85,7 @@ void animateEntityTexture(Entity *entity, EntityAnim *anim)
 	RECT rect;
 
 	/* MOD (species rules as data): the species with an animated texture (the flames) and the width of the animated strip */
-	texX = modAnimatedTextureWidth(entity->type);
+	texX = modAnimatedTextureWidth(modShownType(entity)); /* MOD (walk form) */
 	if (texX == 0) {
 		return;
 	}
@@ -135,7 +135,7 @@ void tickMomentum(Entity *entity, MomentumData *momentumBase)
 	int32_t updateLoc;
 
 	posData = entity->posData;
-	boneCount = DIGI_PARA(entity->type).boneCount;
+	boneCount = DIGI_PARA(modShownType(entity)).boneCount; /* MOD (walk form) */
 
 	for (i = 0; i < boneCount; i++, momentumBase++, posData++) {
 		updateLoc = 0;
@@ -205,6 +205,10 @@ void startAnimation(entity, animId)
 	EntityAnim *anim;
 	uint8_t boneCount;
 
+	/* MOD (walk form): a technique's motion is the partner's own model's (WALK AS ROOKIE) */
+	if (animId >= 0x2E && MOD_PARTNER_SHOWN > 0 && entity == (Entity *)&PARTNER_ENTITY.digimonEntity.entity) {
+		modWalkReal(1);
+	}
 	animTable = (uint32_t *)entity->animPtr;
 	if (animTable[animId] == 0)
 		return;
@@ -229,7 +233,7 @@ void startAnimation(entity, animId)
 		MOD_NPC_STUB_LAST = (entity->type << 8) | animId;
 	}
 	anim = &entity->anim;
-	boneCount = DIGI_PARA(entity->type).boneCount;
+	boneCount = DIGI_PARA(modShownType(entity)).boneCount; /* MOD (walk form) */
 	posData = entity->posData;
 	model = getEntityModelComponent(entity->type, getEntityType(entity));
 
