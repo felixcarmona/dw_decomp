@@ -122,6 +122,13 @@ typedef struct {
  * much, for the partner and the enemies alike. Called after the damage is known; returns the icon bit to show. */
 #define ENTITY_TEXT_CRIT 0x40
 #define MOD_CRIT_PERCENT 10
+
+/* MOD (type advantage): with one of these bits in the icon of addEntityText a technique's damage number is blue, for a
+ * hit the type advantage favours, or red, for one it resists (dw/type_advantage.h, entity_text.c). The icon's own index
+ * keeps the low four bits. */
+#define ENTITY_TEXT_ADV 0x20
+#define ENTITY_TEXT_DIS 0x10
+#define ENTITY_TEXT_ICON(icon) ((icon) & 0x0F)
 extern int32_t randomLimit(int32_t limit);
 static inline uint8_t modRollCrit(int32_t move, int32_t *dmg)
 {

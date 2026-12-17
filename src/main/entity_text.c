@@ -263,6 +263,12 @@ static __attribute__((noinline)) void modCritNumber(int32_t color, int16_t n, in
 	MOD_ETEXT_DY = 0;
 }
 
+/* MOD (type advantage): a technique's damage number the type advantage favours (ENTITY_TEXT_ADV) is blue, one it
+ * resists (ENTITY_TEXT_DIS) red, through the same tint as the critical number (0xBBGGRR, the digits' black outline
+ * stays black); a critical number keeps its yellow and red, whatever the type. */
+#define MOD_TYPE_TINT_ADV 0xff5820 /* blue (0x20, 0x58, 0xff) */
+#define MOD_TYPE_TINT_DIS 0x2420ff /* red (0xff, 0x20, 0x24) */
+
 void renderEntityText(instanceId)
 	int16_t instanceId;
 {
@@ -276,6 +282,8 @@ void renderEntityText(instanceId)
 		/* MOD (smooth motion): the number moves between its last two ticks' places */
 		y = modTickLerp(entry->y - entry->step, entry->y);
 
+		MOD_ETEXT_TINT = entry->icon & ENTITY_TEXT_ADV ? MOD_TYPE_TINT_ADV
+				: entry->icon & ENTITY_TEXT_DIS ? MOD_TYPE_TINT_DIS : -1; /* MOD (type advantage) */
 		/* In battle, the number follows its fighter. */
 		if (GAME_STATE == 4) {
 			getEntityScreenPos(ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[instanceId]],
@@ -293,15 +301,17 @@ void renderEntityText(instanceId)
 			}
 		}
 
-		if ((entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) != 0) {
+		MOD_ETEXT_TINT = -1; /* MOD (type advantage) */
+
+		if (ENTITY_TEXT_ICON(entry->icon) != 0) {
 			if (GAME_STATE != 4) {
 				drawEntityTextIcon(entry->x - 8, y,
-						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
+						   ENTITY_TEXT_ICON_U[ENTITY_TEXT_ICON(entry->icon) - 1],
 						   14 - i);
 			} else {
 				drawEntityTextIcon(screenPos.vx + entry->x - 8,
 						   screenPos.vy - 8 + y,
-						   ENTITY_TEXT_ICON_U[(entry->icon & ~(ENTITY_TEXT_RISE | ENTITY_TEXT_CRIT)) - 1],
+						   ENTITY_TEXT_ICON_U[ENTITY_TEXT_ICON(entry->icon) - 1],
 						   14 - i);
 			}
 		}
