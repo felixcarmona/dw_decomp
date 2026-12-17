@@ -81,7 +81,8 @@ char *const LAB_HAIR_TEXT[] = {
 char *const LOOK_PAGE_TEXT[] = { LAB_STR_HAIRSTYLE, LAB_STR_HAIR_COLOUR, LAB_STR_SIMPLE_ADJUST, LAB_STR_LOOK_TURN,
                                  LAB_STR_LOOK_OPEN, LAB_STR_LOOK_SAVE, LAB_STR_LOOK_EXIT,
                                  LAB_STR_KEY_CONFIRM, LAB_STR_KEY_CANCEL, LAB_STR_LOOK_FACE,
-                                 LAB_STR_CHOOSE, LAB_STR_BACK };
+                                 LAB_STR_CHOOSE, LAB_STR_BACK,
+                                 LAB_STR_PERKS_OPEN, LAB_STR_KEY_SQUARE }; /* MOD (tamer perks): the Perks page's button */
 
 static char *appendStr(char *dst, const char *src)
 {
