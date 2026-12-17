@@ -1701,7 +1701,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
 			    tamerGetState() == 0) {
 				entity->anim.animFlag |= 2;
-				if (NPC_ENTITIES[instanceId - 2].autotalk == 1 &&
+				if (NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */ &&
 				    IS_SCRIPT_PAUSED == 1) {
 					removeTriangleMenu();
 					closeInventoryBoxes();
@@ -1715,7 +1715,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
 #else
 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
 			    tamerGetState() == 0 &&
-			    NPC_ENTITIES[instanceId - 2].autotalk == 1) {
+			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
 				entity->anim.animFlag |= 2;
 				if (IS_SCRIPT_PAUSED == 1) {
 					removeTriangleMenu();

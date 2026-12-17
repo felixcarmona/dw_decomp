@@ -3391,7 +3391,7 @@ static void weInit(int32_t timeLimit)
 		     (BTL_WILD_EVOLUTION[BTL_WE_LOW_CHANCE] > 0 && BTL_WILD_EVOLUTION[BTL_WE_LOW_HP] > 0)) &&
 		    timeLimit <= 0 && !BTL_OL.active && !BTL_WE.challenge && !FLEE_DISABLED[0] &&
 		    IS_PREDEFINED_BATTLE != 1 && !IS_TAMERLESS_BATTLE &&
-		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk == 1;
+		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk != 0; /* MOD: 2 too (btl.c) */
 }
 
 static void weTick(void)
