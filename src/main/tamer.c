@@ -724,6 +724,9 @@ int32_t modMedalHidden(int32_t medal)
 {
 	int32_t i;
 
+	if (medal == MOD_MEDAL_HARD_CLEAR) {
+		return 1; /* no medal asks for a difficulty: slot 26 stays, never awarded and never shown */
+	}
 	for (i = 0; i < MOD_MEDAL_MAX; i++) {
 		if (MOD_MEDALS[i].medal == medal && (MOD_MEDALS[i].flags & MOD_MEDAL_HIDE) && !modMedalSwitchOn(&MOD_MEDALS[i])) {
 			return 1;

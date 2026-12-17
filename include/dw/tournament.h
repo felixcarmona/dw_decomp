@@ -37,7 +37,7 @@ int32_t checkTournamentMedalConditions(void);
 #define MOD_MEDAL_HIDE		64
 /* where the original game's residents end: the ids from here on are Horizon's (the City page marks them) */
 #define MOD_ORIGINAL_RESIDENTS_END	59
-#define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+#define MOD_MEDAL_HARD_CLEAR	26 /* retired: never awarded, never shown (modMedalHidden); a save that has it keeps the bit */
 #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
 #define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
 #define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (every card duel rival beaten, trigger 639); no MOD_MEDALS row */
