@@ -1597,6 +1597,7 @@ static void starterPageOpen(void)
 	RECT rect;
 	int32_t x;
 
+	memset(&starterPageState, 0, sizeof starterPageState); /* it lies outside the overlay's file (overlay.ld) */
 	starterPageState.n = starterPageList(starterPageState.list);
 	for (x = 0; x < starterPageState.n; x++) {
 		memcpy(starterPageState.names[x], DIGIMON_NAME(MOD_QUIZ_STARTERS[starterPageState.list[x]]), 19);

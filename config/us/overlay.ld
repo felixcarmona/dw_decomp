@@ -235,10 +235,17 @@ SECTIONS
 			shop_SEAL = .;
 			LONG(0);
 			shop_END = .;
-			/* MOD (partner in mind): the page's state, past the seal (it changes while the overlay runs) */
-			BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
-			. = ALIGN(., 4);
 		}
+	}
+	/*
+	 * MOD (partner in mind): the page's state, in the slot right after SHOP_REL.BIN and outside the file (NOLOAD). It
+	 * changes while the overlay runs, so it stays out of the image the seal covers: the seal is the file's last word.
+	 * A read of the overlay writes whole sectors, so it can land here; starterPageOpen sets every field. Lower case: no
+	 * file of its own (the release tools take an upper-case section for a _REL.BIN).
+	 */
+	.shop_state shop_END (NOLOAD) : {
+		BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
+		. = ALIGN(., 4);
 	}
 
 	OVERLAY OVL_FISH_BASE : NOCROSSREFS
