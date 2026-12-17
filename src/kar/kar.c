@@ -24,6 +24,7 @@
 #include <dw/map.h>
 #include <dw/mod_fps.h>
 #include <dw/mod_options.h>
+#include <dw/mod_wide.h>
 #include <dw/memmap.h>
 #include <dw/script.h>
 #include <dw/sound.h>
@@ -1850,6 +1851,15 @@ void KAR_flushTiles(void)
 	int32_t row, col, tile, cell;
 	RECT rect;
 
+	/* MOD (wide view): the map load put every tile in video memory and nothing
+	 * streams (handleTileUpdate returns too). The cell test below cannot see
+	 * those slots (TFS_CELL stays -1 and tiles past the twelfth sit below line
+	 * 512), so every render pass re-read the window's tiles from the CD:
+	 * curling ran at about 4 ticks a second in Horizon Play's wide picture. */
+	if (MOD_WIDE_W) {
+		PREV_TILE_Y = MAP_TILE_Y;
+		return;
+	}
 	for (row = 0; row < 3 && row < MAP_TILE_DATA.height; row++) {
 		for (col = 0; col < count; col++) {
 			tile = first + row * stride + col;
