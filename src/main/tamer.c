@@ -897,6 +897,7 @@ extern int8_t MOD_TFS_SAME_MAP; /* tfs_stream.c */
 void modResumeFieldMusic(void); /* sound_async.c */
 void tfsStreamHoldPrefetch(void); /* tfs_stream.c */
 void deinitializeFishing(void);
+void setUpFishingMap(uint32_t mapId);
 
 int8_t startBattle(int16_t instanceId)
 {
@@ -918,6 +919,12 @@ int8_t startBattle(int16_t instanceId)
 	result = BTL_battleMain();
 
 	GAME_STATE = 0;
+
+	/* MOD (fishing maps): won or fled, the tamer stays on the screen and gets the fishing world back; read before
+	 * the TFS ring is asked to hold anything. A lost fight reloads a map, which sets it up itself. */
+	if (result != -1) {
+		setUpFishingMap(CURRENT_SCREEN);
+	}
 
 	if (result == -1) {
 		PARTNER_PARA.happiness -= careAmt(MOD_CARE_LOST_HAPPY); /* MOD (care rules as data) */

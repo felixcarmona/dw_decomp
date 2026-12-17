@@ -114,7 +114,9 @@ void deinitializeFishing(void)
 	}
 }
 
-void checkFishingMap(uint32_t mapId)
+/* MOD (fishing maps): FISH_REL and the fishing world of the current screen, without touching game time (a battle
+ * that returns to the screen is still inside its script) */
+void setUpFishingMap(uint32_t mapId)
 {
 	int32_t i;
 	uint8_t loadComplete;
@@ -138,6 +140,10 @@ void checkFishingMap(uint32_t mapId)
 		}
 
 	}
+}
 
+void checkFishingMap(uint32_t mapId)
+{
+	setUpFishingMap(mapId);
 	startGameTime();
 }
