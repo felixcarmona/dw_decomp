@@ -1,6 +1,8 @@
 #ifndef DW_CAPS_H
 #define DW_CAPS_H
 
+#include <dw/types.h>
+
 /* MOD (caps): the number limits. The original capped Offense, Defense, Speed
  * and Brains at 999, max HP/MP at 9999, and one hit and the pending damage
  * (hpDamageBuffer) at 9999. Every stat field stays an int16_t (the partner,
@@ -14,6 +16,36 @@
 
 #define OLD_STAT_CAP 999
 #define OLD_HPMP_CAP 9999
+
+/* MOD (mega ceiling): how far a raised partner's own stats grow. Up to
+ * Ultimate the original limits; a Mega a fifth more. STAT_CAP / HPMP_CAP
+ * above stay what the fields and the battle (buffs, enemies, HARD) hold.
+ * A stat already above its ceiling (an older save, the laboratory) is kept
+ * and gains nothing. */
+#define RAISE_STAT_CAP 999
+#define RAISE_HPMP_CAP 9999
+#define MEGA_STAT_CAP 1200
+#define MEGA_HPMP_CAP 12000
+
+/* the ceiling of a partner of this level; hpmp: max HP / MP, else the four stats */
+#define RAISE_CAP_OF_LEVEL(level, hpmp)                                        \
+	((level) == 6 /* LEVEL_MEGA */ ? ((hpmp) ? MEGA_HPMP_CAP : MEGA_STAT_CAP) \
+	                               : ((hpmp) ? RAISE_HPMP_CAP : RAISE_STAT_CAP))
+
+/* a gain cut so that current + gain stays under the ceiling of that level */
+#define RAISE_CUT_GAIN(cap, current, gain)                                     \
+	(((gain) > 0 && (current) + (gain) > (cap)) ? ((current) < (cap) ? (cap) - (current) : 0) : (gain))
+
+/* resident (item.c): the same for the partner as it is now */
+int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain);
+/* base stat += gain, under the partner's ceiling */
+void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp);
+/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes) */
+void modCapStatsGains(void);
+/* evolution (EVL_applyEvolution): the partner's six stats through the evolution formula with the new species'
+ * values (hp, mp, offense, defense, speed, brains); a stat the formula raised stays under the ceiling of the level
+ * it evolves to, one already above it is kept, a lowered one is lowered */
+void modEvolveStats(const int16_t *values, int32_t level);
 
 /* a stat index of INITIAL_COMBAT_STATS / STATS_GAINS (hp, mp, off, def,
  * speed, brains): its cap */

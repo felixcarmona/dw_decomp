@@ -3,6 +3,7 @@
 
 #include <libcd.h>
 
+#include <dw/caps.h> /* MOD (mega ceiling) */
 #include <dw/clock.h>
 #include <dw/mod_rules.h>
 #include <dw/mod_qol.h>
@@ -1165,7 +1166,10 @@ void scriptInstruction28to3F(op)
 		statPtr = getStatsPointer(byteArg1);
 		/* MOD (caps): the sum in 32 bits, so that a stat near the new
 		 * limits cannot wrap past 32767 before it is clamped */
-		{
+		if (byteArg1 <= SCRIPT_STAT_MAX_MP) {
+			/* MOD (mega ceiling): the partner's own stats stay under its ceiling */
+			modAddPartnerStat(statPtr, value, byteArg1 >= SCRIPT_STAT_MAX_HP);
+		} else {
 			int32_t sum = *statPtr + value;
 
 			if ((*statPtr >= 0) && (sum > 0x7fff)) {
