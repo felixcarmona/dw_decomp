@@ -27,6 +27,8 @@
 #include <dw/screen.h>
 #include <dw/mod_qol.h>
 
+void modWireNpcStart(int32_t slot); /* model.c */
+
 extern int32_t HAS_BUTTERFLY;
 extern int32_t BUTTERFLY_ID;
 extern int8_t PARTNER_STATE;
@@ -1408,6 +1410,9 @@ uint8_t routine;
 		if (i != 0xff) learnMove(i);
 		writePStat(PSTAT_254, i);
 		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
+		break;
+	case 20: /* MOD (data transformation): the NPC of slot 1 comes apart into wireframe data */
+		modWireNpcStart(1);
 		break;
 	case 19:
 		/* MOD (new digimon check): p254 = 1 with the NEW DIGIMON option on, 0 with it off (a scene of imported

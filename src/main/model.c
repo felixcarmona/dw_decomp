@@ -60,6 +60,29 @@ static int8_t walkSwapping __attribute__((section(".bss.walk")));
 void renderFlatDigimon(Entity *entity);
 void renderDigimon(/* int32_t instanceId */);
 void renderWireframed(GsDOBJ2 *obj, int32_t wireFrameShare);
+
+/* MOD (data transformation): a script turns one NPC into wireframe data, or builds one up out of it (partner.c).
+ * By the vblank count, so it takes about two seconds whatever the frame rate; it ends by itself. */
+static uint8_t modWireNpc __attribute__((section(".bss.walk"))); /* render instance id (NPC slot + 2), 0 = none */
+static int32_t modWireStart __attribute__((section(".bss.walk")));
+
+void modWireNpcStart(int32_t slot)
+{
+	modWireNpc = slot + 2;
+	modWireStart = VSync(-1);
+}
+
+static int32_t modWireNpcShare(void)
+{
+	int32_t time = VSync(-1) - modWireStart;
+	int32_t share = time < 128 ? time / 8 : 16;
+
+	if (time > 240) { /* the script has despawned a dissolved NPC by now */
+		modWireNpc = 0;
+		return 16;
+	}
+	return 16 - share;
+}
 void uploadModelTexture(void *textureData, ModelComponent *component);
 
 static void *model_functions[] = {
@@ -2995,6 +3018,14 @@ void renderDigimon(instanceId)
 		 * per primitive (attribute 0, no subdivision) */
 		if (!modPacketFits(((struct TMD_STRUCT *)pos->obj.tmd)->primn * sizeof(POLY_GT4))) {
 			continue;
+		}
+		if (instanceId == modWireNpc) { /* MOD (data transformation) */
+			int32_t share = modWireNpcShare();
+
+			if (share != 0x10) {
+				renderWireframed(&pos->obj, share);
+				continue;
+			}
 		}
 		if (instanceId == 1) {
 			if (wire != 0x10) {
