@@ -21,7 +21,8 @@ typedef struct
 	uint16_t flags; /* MOD: was unk (0 in every original row); ITEM_FLAG_* */
 } Item;
 
-/* MOD: never lost to a lost battle and never stored at the Item Keeper (quest items that must stay in the bag) */
+/* MOD: never lost to a lost battle (quest items); droppable 0 and itemColor 0xFF keep them from drops, sales and use.
+ * The Item Keeper stores them as it stores the Frig Key. */
 #define ITEM_FLAG_KEPT 1
 #define ITEM_IS_KEPT(type) (ITEM_PARA[type].flags & ITEM_FLAG_KEPT)
 
@@ -89,6 +90,11 @@ void setInventorySize(uint8_t size);
 int32_t giveItem(ItemId type, uint8_t amount);
 void removeItem(ItemId type, uint8_t amount);
 uint8_t getItemCount(ItemId type);
+/* MOD: the Item Keeper's stored amount of an item (0..NUM_ITEMS-1): SCRIPT_STATE.smth[0x54 + id] for the disc's 128,
+ * MOD_KEEPER_NEW for the items past them (saved in the v1 payload's bytes 0x4E1.., main_menu.c) */
+#define NUM_KEEPER_NEW (NUM_ITEMS - NUM_ORIGINAL_ITEMS)
+extern uint8_t MOD_KEEPER_NEW[NUM_KEEPER_NEW];
+uint8_t *keeperCount(int32_t item);
 void sortItemsById(ItemId *data, long count);
 void swapItemId(ItemId *a, ItemId *b);
 

@@ -3071,7 +3071,12 @@ static int32_t scriptCompareWide(uint8_t condOp)
 		pollNextScriptUShort(&id);
 		pollNextTwoScriptBytes(&op, &pad);
 		pollNextScriptUShort(&value);
-		return scriptCompareValue(op, getItemCount(id), value);
+		/* MOD: bit 0 of the byte after the comparison (0 in every older script) adds the Item Keeper's count */
+		res = getItemCount(id);
+		if ((pad & 1) && id < NUM_ITEMS) {
+			res += *keeperCount(id);
+		}
+		return scriptCompareValue(op, res, value);
 	}
 	pollNextTwoScriptBytes(&pad, &op);
 	pollNextScriptUShort(&value);
