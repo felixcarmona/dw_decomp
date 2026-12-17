@@ -3642,6 +3642,49 @@ int16_t entityCheckCollision(Entity *source, Entity *entity, int32_t arg2,
 	return -1;
 }
 
+/* MOD (stuck inside a Digimon): collisionGrace checks only the four straight headings, then turns the tamer at most
+ * 0x50 toward the first free one, and the walk takes that turned heading unchecked: the forward check had stopped at
+ * the wall, before the Digimon. Pushing a diagonal into a wall corner next to a Digimon (the Green Gym Koromon) slid the
+ * tamer into its box. The turned step, with the axes grace locked, is now checked against the Digimon like a normal
+ * step (the partner is skipped, as in checkMapInteraction). */
+static int32_t modGraceStepHitsDigimon(Entity *entity, uint8_t locks)
+{
+	VECTOR *loc;
+	VECTOR saved;
+	Entity *other;
+	int32_t dx;
+	int32_t dz;
+	int32_t i;
+
+	loc = &entity->posData->location;
+	saved = *loc;
+	entityMoveForward(entity);
+	dx = loc->vx - saved.vx;
+	dz = loc->vz - saved.vz;
+	if ((((locks & 8) != 0) && (dz < 0)) || (((locks & 0x20) != 0) && (dz > 0))) {
+		loc->vz = saved.vz;
+		dz = 0;
+	}
+	if ((((locks & 0x10) != 0) && (dx < 0)) || (((locks & 0x40) != 0) && (dx > 0))) {
+		loc->vx = saved.vx;
+		dx = 0;
+	}
+	for (i = 2; i < 10; i++) {
+		other = ENTITY_TABLE[i];
+		if ((isInvisible(other) != 0) || (other == entity) ||
+		    (((DigimonEntity *)other)->stats.current.currentHP == 0)) {
+			continue;
+		}
+		if ((entityCheckEntityCollision(entity, other, dx, dz) != 0) &&
+		    !modTamerStepsOut(entity, other, &saved)) {
+			*loc = saved;
+			return 1;
+		}
+	}
+	*loc = saved;
+	return 0;
+}
+
 void collisionGrace(Entity *target, Entity *entity, int32_t dx, int32_t dy)
 {
 	int16_t *rotY;
@@ -3693,6 +3736,10 @@ void collisionGrace(Entity *target, Entity *entity, int32_t dx, int32_t dy)
 			}
 
 			entity->anim.animFlag |= flags;
+			if ((GAME_STATE == 0) && (entity == ENTITY_TABLE[0]) &&
+			    (modGraceStepHitsDigimon(entity, flags) != 0)) {
+				entity->anim.animFlag |= 2; /* MOD (stuck inside a Digimon) */
+			}
 			return;
 		} else {
 			flags |= (uint8_t)(8 << (*rotY / 1024));
