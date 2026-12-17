@@ -6,7 +6,7 @@
 /*
  * MOD (traits, docs/mods/traits.md): every Rookie has a raising trait and every Champion, Ultimate and Mega a battle
  * one (DigimonPara.trait, from the species files). The partner keeps the trait of every form of its line
- * (MOD_PARTNER_LINE): the raising one works while it is a Rookie or a Champion, the battle ones for life. Only the
+ * (MOD_PARTNER_LINE) for life, the Rookie's raising one too (at Ultimate and Mega as well). Only the
  * partner has them; in VS each fighter has its own form's; an online battle has none (the referee does not know the
  * lines). Finishers and Counter are never changed by a trait.
  */

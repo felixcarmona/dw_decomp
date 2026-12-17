@@ -434,22 +434,19 @@ traits:
 }
 
 /* MOD (traits, traits.h): the traits the partner has now: its own form's and those of the forms of its line (a form
- * the line does not hold, Sukamon, counts while the partner is it). The raising ones stop at Ultimate */
+ * the line does not hold, Sukamon, counts while the partner is it). They add up for life: the Rookie's raising trait
+ * keeps working at Ultimate and Mega (a road has at most three forms after the Rookie, so the line of MOD_LINE_MAX
+ * holds it; as for any old form, only a run of Sukamon detours could push it out) */
 uint32_t MOD_TRAITS;
 
 void modTraitsRefresh(void)
 {
 	ModPartnerLine *l = &MOD_PARTNER_LINE;
-	DigimonPara *para = &DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type);
-	int32_t level = para->level;
-	uint32_t m = 1 << para->trait;
+	uint32_t m = 1 << DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).trait;
 	int32_t i;
 
 	for (i = 0; i < l->count; i++) {
 		m |= 1 << DIGI_PARA(l->entry[i].species).trait;
-	}
-	if (level > LEVEL_CHAMPION) {
-		m &= ~TRAIT_RAISING_MASK;
 	}
 	MOD_TRAITS = m & ~1;
 }
