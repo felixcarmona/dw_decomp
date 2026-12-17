@@ -791,10 +791,12 @@ void updateMapLightState(void)
  * built here cost the field its memory all the time. `t` is the cup and room for the seven species.
  */
 /* MOD (cup win triggers): the trigger a won cup sets, or -1. The original cups are 15..37 (id + 15); the eight Field
- * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids; cups 23..29 keep none. */
+ * cups (30..37) and the Dark, Holy, Aqua, Blade and Gaia cups (38..42) took free ids, and so did cups 23..29. */
 int32_t modCupWonTrigger(int32_t cup)
 {
 	static const uint8_t field[8] = { 57, 62, 63, 85, 99, 102, 119, 138 };
+
+	static const uint8_t early[7] = { 145, 146, 156, 157, 177, 183, 184 }; /* cups 23..29 */
 
 	if (cup < 23) {
 		return cup + 15;
@@ -802,7 +804,10 @@ int32_t modCupWonTrigger(int32_t cup)
 	if (cup >= 38 && cup <= 42) {
 		return cup - 38 + 314;
 	}
-	return cup >= 30 && cup <= 37 ? field[cup - 30] : -1;
+	if (cup >= 30 && cup <= 37) {
+		return field[cup - 30];
+	}
+	return cup >= 23 && cup <= 29 ? early[cup - 23] : -1;
 }
 
 void startTournament(void)

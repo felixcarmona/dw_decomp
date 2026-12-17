@@ -4393,7 +4393,8 @@ extern int32_t MOD_CHEATS_TRANSITION;
 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t))
 /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
 #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
-			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318))
+			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || \
+			    (t) == 145 || (t) == 146 || (t) == 156 || (t) == 157 || (t) == 177 || (t) == 183 || (t) == 184)
 
 void modNewGamePlusReset(void)
 {
