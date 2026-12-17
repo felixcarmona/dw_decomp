@@ -1,3 +1,4 @@
+#include <dw/mod_options.h>
 #include <dw/mod_wide.h>
 #include <dw/species.h>
 #include <inline_n.h>
@@ -1108,6 +1109,18 @@ void loadMapDigimon(int16_t *data, int16_t mapId)
 			stats->base.speed = *data++;
 			stats->base.brain = *data++;
 			NPC_ENTITIES[i].bits = *data++;
+			if (!MOD_OPT_NEW_DIGIMON && MAP_DIGIMON_TABLE[i].typeId >= 478 && MAP_DIGIMON_TABLE[i].typeId <= 480) {
+				/* MOD (Chaos Generals): with NEW DIGIMON off the rematch slot is the original Machinedramon, sheet and bits included */
+				stats->base.hp = 9999;
+				stats->base.mp = 9999;
+				stats->current.currentHP = 9999;
+				stats->current.currentMP = 9999;
+				stats->base.off = 999;
+				stats->base.def = 800;
+				stats->base.speed = 800;
+				stats->base.brain = 800;
+				NPC_ENTITIES[i].bits = 9999;
+			}
 			stats->current.chargeMode = *data++;
 			NPC_ENTITIES[i].unk1 = *data++;
 			stats->base.moves[0] = *data++;
