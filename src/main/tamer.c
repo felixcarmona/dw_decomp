@@ -880,6 +880,7 @@ void renderItemPickupTextbox(int32_t instanceId)
 extern int8_t MOD_TFS_SAME_MAP; /* tfs_stream.c */
 void modResumeFieldMusic(void); /* sound_async.c */
 void tfsStreamHoldPrefetch(void); /* tfs_stream.c */
+void deinitializeFishing(void);
 
 int8_t startBattle(int16_t instanceId)
 {
@@ -888,6 +889,8 @@ int8_t startBattle(int16_t instanceId)
 
 	GAME_STATE = 1;
 	tfsStreamInvalidate(); /* MOD (memreclaim): the battle reuses the load area */
+	/* MOD (fishing maps): BTL_REL is read over FISH_REL's code; the fishing world object must not outlive it */
+	deinitializeFishing();
 	copyVector(&STORED_TAMER_POS, &TAMER_ENTITY.entity.posData->location);
 
 	unsetCameraFollowPlayer();
