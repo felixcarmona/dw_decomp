@@ -808,6 +808,20 @@ int32_t modMedalCount(ModMedal *m, int32_t *need)
 	case MOD_MEDAL_RESIDENTS:
 		have = modCityResidents(m->a, need);
 		break;
+	case MOD_MEDAL_ALL_CUPS: /* MOD (milestone medals) */
+		*need = 0;
+		for (i = 0; i < 64; i++) {
+			if (((uint32_t)(i < 32 ? m->a : m->b) >> (i & 31)) & 1) {
+				++*need;
+				end = modCupWonTrigger(i);
+				have += end >= 0 && isTriggerSet(end) != 0;
+			}
+		}
+		break;
+	case MOD_MEDAL_TAMER_LEVEL:
+		*need = m->a;
+		have = TAMER_ENTITY.tamerLevel;
+		break;
 	}
 	return have > *need ? *need : have;
 }
