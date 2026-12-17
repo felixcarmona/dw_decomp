@@ -11,12 +11,13 @@ largest group; a shorter group ends with empty rows. LANGxx.BIN patches just the
 seven-byte route rows and its slot rows. All filenames in the original table and NEW_FILES must have
 distinct nonzero keys.
 
-  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA] ..."
+  gen_lang_files.py OUT.h --lang "NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID] ..."
                          --new "NAME ..." --table src/main/file_table_us.c [--slot SLOT.h]
 """
 import argparse, os, re, sys
 
-LANGS = 9   # en es pt-br fr de it ja ca zh-hans (MOD_LANG_*); zh-hans reads its copies from its container
+LANGS = 10  # en es pt-br fr de it ja ca zh-hans id (MOD_LANG_*); zh-hans reads its copies from its container, so its
+            # column (the ninth copy) is always '-'
 
 
 def fnv1a(name):
@@ -34,15 +35,17 @@ def groups(lang, new):
     slots = [[] for _ in range(LANGS)]
     for spec in lang.split():
         parts = spec.split(':')
-        if not 3 <= len(parts) <= 9:
-            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA], got {spec}')
+        if not 3 <= len(parts) <= LANGS + 1:
+            sys.exit(f'gen_lang_files: expected NAME:ES:EN[:PT:FR:DE:IT:JA:CA:-:ID], got {spec}')
         key = parts[0]
-        copies = parts[1:] + ['-'] * (9 - len(parts))
+        copies = parts[1:] + ['-'] * (LANGS + 1 - len(parts))
+        if copies[8] != '-':
+            sys.exit(f'gen_lang_files: {key} has a zh-hans copy in LANG_FILES: its copies are in LANGZH.BIN')
         for c in copies:
             if c != '-' and c not in new:
                 sys.exit(f'gen_lang_files: {c} (a copy of {key}) is not in NEW_FILES')
         for lang_ in range(LANGS):
-            c = copies[1 if lang_ == 0 else 0 if lang_ == 1 else lang_] if lang_ < 8 else '-'
+            c = copies[1 if lang_ == 0 else 0 if lang_ == 1 else lang_]
             c = None if c == '-' else c
             o = '_' + c[1:] if c and '_' + c[1:] in new else None
             for n in (c, o):
