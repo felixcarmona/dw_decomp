@@ -5770,14 +5770,31 @@ void BTL_spawnEFESubEffect(void)
 
 	src = EFE_SCRIPT_CONTEXT->sourceEntity;
 	tgt = EFE_SCRIPT_CONTEXT->targetEntity;
-	for (;;) {
-		if (EFE_SCRIPT_CONTEXT->inst == NULL) {
-			break;
+	/* MOD (sub-effect table bound): the free context is looked for inside the effect's own table. The
+	 * original stopped at its TMD (model->modelPtr), which is NULL for an effect without one, so a spawn
+	 * from a late context walked past the table into the next slot's script and sub-effects (issue 784,
+	 * Tylomon's Torpedo Attack overwriting Meramon's effect). It still looks forward first, as the
+	 * original did, and then from the start of the table up to the spawning context. */
+	{
+		EfeSubEffect *first = EFE_DATA_ITERATOR->subEffects;
+		EfeSubEffect *end = first + EFE_DATA_ITERATOR->numSubEffects;
+		EfeSubEffect *from = EFE_SCRIPT_CONTEXT;
+
+		if (from < first || from >= end) {
+			EFE_SCRIPT_CONTEXT = from = first; /* a context outside the table: search all of it */
 		}
-		EFE_SCRIPT_CONTEXT++;
-		if ((int32_t)EFE_SCRIPT_CONTEXT >= (int32_t)EFE_DATA_ITERATOR->model->modelPtr) {
-			BTL_returnFromEFESubroutine();
-			return;
+		while (EFE_SCRIPT_CONTEXT < end && EFE_SCRIPT_CONTEXT->inst != NULL) {
+			EFE_SCRIPT_CONTEXT++;
+		}
+		if (EFE_SCRIPT_CONTEXT >= end) {
+			for (EFE_SCRIPT_CONTEXT = first; EFE_SCRIPT_CONTEXT < from && EFE_SCRIPT_CONTEXT->inst != NULL;
+			     EFE_SCRIPT_CONTEXT++) {
+			}
+			if (EFE_SCRIPT_CONTEXT >= from) {
+				EFE_SCRIPT_CONTEXT = from;
+				BTL_returnFromEFESubroutine();
+				return;
+			}
 		}
 	}
 
