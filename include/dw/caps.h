@@ -40,8 +40,17 @@
 int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain);
 /* base stat += gain, under the partner's ceiling */
 void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp);
-/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes) */
-void modCapStatsGains(void);
+/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes). A macro that each overlay
+ * expands, not a function: a function in battle_ui.c is linked into BTL, and TRN and TRN2 jumped into it when BTL
+ * was not loaded (a training after loading a save froze the game at its end) */
+#define MOD_CAP_STATS_GAINS()                                                                                   \
+	do {                                                                                                    \
+		int32_t capStat_;                                                                               \
+		for (capStat_ = 0; capStat_ < 6; capStat_++) {                                                  \
+			STATS_GAINS[capStat_] =                                                                 \
+			    modCapGain(capStat_ < 2, INITIAL_COMBAT_STATS[0][capStat_], STATS_GAINS[capStat_]); \
+		}                                                                                               \
+	} while (0)
 /* evolution (EVL_applyEvolution): the partner's six stats through the evolution formula with the new species'
  * values (hp, mp, offense, defense, speed, brains); a stat the formula raised stays under the ceiling of the level
  * it evolves to, one already above it is kept, a lowered one is lowered */

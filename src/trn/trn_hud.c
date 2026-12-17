@@ -148,7 +148,7 @@ void TRN_applyBaseStats(void)
 /* MOD (training block, src/trn/trn_block.h): a block opens the box once, after its last session */
 void TRN_createPostTrainingStatsBox(void)
 {
-	modCapStatsGains(); /* MOD (mega ceiling): every session, a block's too */
+	MOD_CAP_STATS_GAINS(); /* MOD (mega ceiling): every session, a block's too; expanded here, as BTL may not be loaded */
 	if (TRN_MOD_QUIET) {
 		return;
 	}
