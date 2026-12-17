@@ -4847,7 +4847,7 @@ static void modOptionBytes(uint8_t *d)
 	d[2] = 0xA0 + MOD_OPT_FPS; /* Distinguish new choices from every legacy save. */
 	d[3] = 1; /* Reserved care-HUD byte: always enabled, including for older readers. */
 #if FONT_SWITCH
-	d[4] = MOD_FONT == MOD_FONT_NEW ? 1 : MOD_FONT == MOD_FONT_CLASSIC ? 2 : 0; /* FONT */
+	d[4] = MOD_FONT == MOD_FONT_CLASSIC ? 2 : 1; /* FONT */
 #else
 	d[4] = 0;
 #endif
@@ -4881,7 +4881,8 @@ static void modApplyOptions(const uint8_t *d, int32_t len)
     /* Bytes 1, 3 and 13 remain reserved. */
 #if FONT_SWITCH
 	if (len >= 5) {
-		modSetFont(d[4] == 0 ? MOD_FONT_ORIGINAL : d[4] == 2 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
+		/* 1 NEW; 2 CLASSIC, and 0, the removed ORIGINAL font's byte in older saves, also CLASSIC (its closest) */
+		modSetFont(d[4] == 1 ? MOD_FONT_NEW : MOD_FONT_CLASSIC);
 	}
 #endif
 	if (len >= 6) {
@@ -6264,7 +6265,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
 	{ MOD_OPT_STR_STRENGTH, MOD_OPT_STR_OFF, MOD_OPT_STR_ON }, /* MOD (danger mark) */
     { MOD_OPT_STR_FPS, MOD_OPT_STR_AUTO, MOD_OPT_STR_60, MOD_OPT_STR_20 },
 #if FONT_SWITCH
-	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC, MOD_OPT_STR_ORIGINAL },
+	{ MOD_OPT_STR_FONT, MOD_OPT_STR_NEW, MOD_OPT_STR_CLASSIC },
 #endif
 	{ MOD_OPT_STR_LANG }, /* MOD (language) */
 	{ MOD_OPT_STR_SIGNS, MOD_OPT_STR_ORIGINAL, MOD_OPT_STR_TRANSLATED },
@@ -6272,7 +6273,7 @@ static char *MOD_OPT_TEXT[MOD_OPT_ROWS][4] = {
 };
 /* the text area place of each value, its row + 0x100 in the right half: a value two rows share (OFF, ON, ORIGINAL) is
  * drawn once (drawOptionsText) */
-/* FONT's third value uses language slot 0; HARD uses language slot 1.
+/* HARD uses language slot 1 (FONT, with two values, needs none).
  * Language values have separate shared storage, so neither adds resident arrays. */
 typedef char mod_options_hard_slot[(MOD_OPT_ROW_LANG > MOD_OPT_ROW_DIFF) ? 1 : -1];
 #if FONT_SWITCH
@@ -6329,7 +6330,7 @@ static int32_t modOptionCount(int32_t row)
     if (row == MOD_OPT_ROW_DIFF || row == MOD_OPT_ROW_FPS) return 3;
     if (row == MOD_OPT_ROW_LANG) return modLanguageCount();
 #if FONT_SWITCH
-    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 3;
+    if (row == MOD_OPT_ROW_FONT) return MOD_LANG == MOD_LANG_ZH ? 1 : 2;
 #endif
     return 2;
 }
@@ -6357,8 +6358,8 @@ static int32_t modOptionValue(int32_t row)
 	case MOD_OPT_ROW_STRENGTH: /* MOD (danger mark) */
 		return MOD_OPT_STRENGTH != 0;
 #if FONT_SWITCH
-	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC, ORIGINAL */
-		return MOD_FONT == MOD_FONT_NEW ? 0 : MOD_FONT == MOD_FONT_CLASSIC ? 1 : 2;
+	case MOD_OPT_ROW_FONT: /* NEW, CLASSIC */
+		return MOD_FONT == MOD_FONT_CLASSIC ? 1 : 0;
 #endif
 	case MOD_OPT_ROW_LANG: /* MOD (language) */
 		{
@@ -6415,7 +6416,7 @@ static void __attribute__((noinline)) modSetOption(int32_t row, int32_t value)
 		break;
 #if FONT_SWITCH
 	case MOD_OPT_ROW_FONT:
-		modSetFont(value == 0 ? MOD_FONT_NEW : value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_ORIGINAL);
+		modSetFont(value == 1 ? MOD_FONT_CLASSIC : MOD_FONT_NEW);
 		break;
 #endif
 	case MOD_OPT_ROW_LANG: /* MOD (language) */

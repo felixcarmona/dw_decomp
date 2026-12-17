@@ -4,9 +4,9 @@
 /*
  * MOD (font): the build's font (Makefile `FONT=original|b`, generated font_sel.h; docs/mods/font.md "Fonts").
  * FONT_SWITCH: a FONT=b build carries both fonts, and the title menu's OPTIONS (FONT) chooses at run time: NEW (font
- * b), CLASSIC (the original letters placed to the pixel, evenly spaced) or ORIGINAL (the original code). FONT_PROPORTIONAL
- * is then true for NEW and CLASSIC: glyphs placed to the pixel (font.c drawGlyph), their width their advance in pixels;
- * otherwise (ORIGINAL, or a FONT=original build) the original code: a 12-pixel cell on the 4-pixel grid of the text
+ * b) or CLASSIC (the original letters placed to the pixel, evenly spaced). FONT_PROPORTIONAL is then always
+ * true: glyphs placed to the pixel (font.c drawGlyph), their width their advance in pixels; in a FONT=original build
+ * it is false and the original code runs: a 12-pixel cell on the 4-pixel grid of the text
  * area.
  */
 #include <font_sel.h>
@@ -16,10 +16,9 @@
 #if defined(FONT_B) && VERSION_IS(US)
 #define FONT_SWITCH 1
 #define MOD_FONT_NEW		0 /* font b */
-#define MOD_FONT_ORIGINAL	1 /* the original font, as the original draws it */
 #define MOD_FONT_CLASSIC	2 /* the original letters placed to the pixel */
 extern int8_t MOD_FONT; /* OPTIONS' FONT (font.c) */
-#define FONT_PROPORTIONAL (MOD_FONT != MOD_FONT_ORIGINAL)
+#define FONT_PROPORTIONAL 1
 /* the font changes (OPTIONS, a loaded save): the text from now on is drawn in it, and the script text is read from the
  * files paged for it (script_interp.c modFontScriptsChanged; CLASSIC reads the original font's, which it draws narrower) */
 void modSetFont(int32_t font);

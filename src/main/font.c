@@ -1890,7 +1890,7 @@ void modSetFont(int32_t font)
     if (MOD_LANG == MOD_LANG_ZH) font = MOD_FONT_NEW;
 	int32_t files;
 
-	if (font != MOD_FONT_ORIGINAL && font != MOD_FONT_CLASSIC) {
+	if (font != MOD_FONT_CLASSIC) {
 		font = MOD_FONT_NEW;
 	}
 	if (font == MOD_FONT) {
